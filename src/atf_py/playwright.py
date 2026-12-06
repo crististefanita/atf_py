@@ -49,17 +49,15 @@ class PlaywrightBrowser:
         self.page.locator(selector).first.select_option(label=label)
 
     def observe(self, selector: str) -> Observation:
-        locator = self.page.locator(selector)
-        count = locator.count()
-        if not count:
-            return Observation()
         try:
-            values = locator.first.evaluate(OBSERVE_ELEMENT, timeout=250)
+            values = self.page.locator(selector).evaluate_all(
+                f"elements => elements.length ? {{count: elements.length, ...({OBSERVE_ELEMENT})(elements[0])}} : null"
+            )
         except Error as error:
-            if "Timeout" not in str(error) and "detached" not in str(error):
+            if "Execution context was destroyed" not in str(error):
                 raise
             return Observation()
-        return Observation(count=count, **values)
+        return Observation(**values) if values is not None else Observation()
 
     def current_url(self) -> str:
         self.page.evaluate("location.href")

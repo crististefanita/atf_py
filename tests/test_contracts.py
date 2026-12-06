@@ -10,6 +10,7 @@ from atf_py import rag, shop_contracts
 from atf_py.api import Exchange, Traffic, exchange, safe_json
 from atf_py.core import Configuration, compare, project_root
 from atf_py.governance import match_run, native_outcome, verify_publications
+from atf_py.playwright import PlaywrightBrowser
 from atf_py.reporting import sha256
 from atf_py.shop import SCENARIOS
 from atf_py.ui import Ui
@@ -121,6 +122,20 @@ def test_actions_keep_values_private_and_failed_comparison_remains_auditable():
         ui.validate("Compare totals", [compare("Expected amount", 30, 25)])
     assert "private" not in repr(observed)
     assert observed[1].image == b"checkpoint" and observed[1].comparisons[0].actual == "25"
+
+
+def test_playwright_reads_count_and_layout_in_one_observation():
+    calls = []
+
+    def evaluate_all(script):
+        calls.append(script)
+        return {"count": 2, "visible": True, "display": "block"}
+
+    browser = object.__new__(PlaywrightBrowser)
+    browser.page = SimpleNamespace(locator=lambda selector: SimpleNamespace(evaluate_all=evaluate_all))
+    snapshot = browser.observe("select")
+    assert snapshot.count == 2 and snapshot.visible and snapshot.display == "block"
+    assert len(calls) == 1 and "elements.length" in calls[0]
 
 
 def test_identity_and_native_outcome_contract():
