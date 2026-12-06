@@ -287,7 +287,7 @@ class Journey:
         )
         detail = (
             self._network(
-                marker, "selected product detail", lambda row: row.path == f"/products/{product_id}"
+                marker, "selected product detail", lambda row: rules.is_product_detail(row, product_id)
             )
             if self.api
             else None

@@ -89,6 +89,10 @@ def is_catalog_search(row: Exchange) -> bool:
     return row.path == "/products/search" and row.method in {"GET", "QUERY"}
 
 
+def is_product_detail(row: Exchange, product_id: str) -> bool:
+    return row.method == "GET" and row.path == f"/products/{product_id}"
+
+
 def search(row: Exchange, name: str, identity: str) -> NetworkValidation:
     query = _object(row.request_json).get("q") or parse_qs(urlsplit(row.url).query).get("q", [""])[0]
     found = any(

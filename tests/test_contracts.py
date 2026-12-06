@@ -123,6 +123,15 @@ def test_catalog_search_admits_original_requests_and_excludes_preflight(method, 
     assert shop_contracts.is_catalog_search(candidate) is accepted
 
 
+def test_product_detail_requires_the_selected_get_and_excludes_preflight():
+    url = "https://shop.example.test/products/selected"
+    preflight = Exchange(1, "OPTIONS", url, 204, "", "", "", 1)
+    detail = Exchange(2, "GET", url, 200, "", "{}", "application/json", 1)
+    assert not shop_contracts.is_product_detail(preflight, "selected")
+    assert shop_contracts.is_product_detail(detail, "selected")
+    assert not shop_contracts.is_product_detail(detail, "different")
+
+
 def test_actions_keep_values_private_and_failed_comparison_remains_auditable():
     observed = []
     browser = SimpleNamespace(fill=lambda *_: None, screenshot=lambda: b"checkpoint")
