@@ -10,11 +10,11 @@
     "producerSource": "https://github.com/crististefanita/atf_j0/tree/b26a24d3a6ac3d8a793aa3a45a37aee8ffa0abe4/atf-reporting"
   },
   "governance": {
-    "coordinate": "atf.api:atf-governance-kit:1.0.0-g17",
-    "jar": "lib/atf-governance-kit-1.0.0-g17.jar",
-    "pom": "lib/atf-governance-kit-1.0.0-g17.pom",
-    "jarSha256": "3421be64211d4a7e01576a266423016bdc87b994827a79fd537524640ed5d1e3",
-    "pomSha256": "8d6c9af3d9cb5229e22379f1b136ecf81099fe52f22faec6209733628433c22a"
+    "coordinate": "atf.api:atf-governance-kit:1.0.0-g18",
+    "jar": "lib/atf-governance-kit-1.0.0-g18.jar",
+    "pom": "lib/atf-governance-kit-1.0.0-g18.pom",
+    "jarSha256": "50dcd518ead64c3c924b38bcfe1a6d358caaf33990ed14ae0003da13bf6be873",
+    "pomSha256": "5aacf48ef6b71be3831032716b5014907e23e314c0f8b399a77bf4bc2de33c1f"
   },
   "lexicalCore": {
     "coordinate": "atf.api:atf-core:1.0.0-c6",

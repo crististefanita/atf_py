@@ -16,6 +16,8 @@ Un caz de testare are o intenție și așteptări independente. Un verdict negat
 
 [Căile protejate](../../config/test-change-paths.txt) acoperă configurația pytest și testele. Controlul comun le verifică față de o bază Git imuabilă.
 
+[Puntea ATF-PY](../../bridges/governance/src/main/java/com/atf/governance/bridge/TestChangeAudit.java) verifică biblioteca fixată și transmite codul de ieșire. Proba nativă verifică acceptarea pe stdout și respingerea pe stderr cu codul 1.
+
 - Păstrează XML-ul original pentru același caz și aceeași amprentă pregătită.
 - Rulează cu controlul activ pentru a dovedi acceptarea. Scoate-l și verifică dacă respingerea numește o cale protejată.
 - Pune amprenta SHA-256 în [registrul verificat](ATF_Test_Changes_Baseline.md).
