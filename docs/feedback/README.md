@@ -4,6 +4,7 @@
 
 | ID | Schimbare | Dovadă |
 |---|---|---|
+| PY-011 | Limitează cleanup-ul Extent și verifică paritatea Shop din rapoartele păstrate ale ambelor motoare. | [Raportare](../Reporting.md) · [Strategia de testare](../testing/README.md) |
 | PY-010 | Integrează Governance Kit g19 și îl verifică pe dovezile RAG și Extent păstrate. | [Publicarea J0](https://github.com/crististefanita/atf_j0/commit/98b18ad0baa03785e233be0db5d03f09b71d9ddd) · [Amprentele bibliotecilor](../../lib/publications.json) |
 | PY-009 | Leagă RAG de dovezi verificate pytest și Extent și mapează contractele la testele existente. | [RAG](../RAG.md) · [Strategia de testare](../testing/README.md) |
 | PY-008 | Verificare automată pe Windows și Linux, plus proveniența rapoartelor din catalog. | [Strategie](../testing/README.md) · [Catalog](../../artifacts/reports/README.md) |

@@ -6,14 +6,17 @@ import subprocess
 from base64 import b64encode
 from dataclasses import asdict, dataclass
 from hashlib import file_digest
+from io import BufferedReader, BufferedWriter
 from pathlib import Path
 from queue import Empty, Queue
 from threading import Thread
+from time import monotonic
 
 from .core import Configuration
 from .ui import AuditEvent
 
 _FRAME_LIMIT = 16 * 1024 * 1024
+_SHUTDOWN_TIMEOUT = 5.0
 _ENTRY = "com.atf.reporting.bridge.Bridge"
 _REPORTING = "atf.api:atf-reporting:1.0.0-j31"
 _PUBLICATION_BUDGETS = {"hello": 120, "open": 120, "close": 300, "flush": 300, "audit": 300}
@@ -40,30 +43,49 @@ class Transport:
             cwd=root,
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
-            stderr=subprocess.DEVNULL,
-            text=True,
-            encoding="utf-8",
+            stderr=subprocess.PIPE,
+            bufsize=0,
         )
-        self.requests: Queue[str | None] = Queue()
+        self.requests: Queue[bytes | None] = Queue()
         self.responses: Queue[dict | Exception] = Queue()
-        self.worker = Thread(target=self._serve, name="extent-protocol", daemon=True)
-        self.worker.start()
         self.count = 0
         self.closed = False
+        self.stderr_bytes = 0
+        self.worker = Thread(target=self._serve, name="extent-protocol", daemon=True)
+        self.diagnostics = Thread(target=self._drain_stderr, name="extent-stderr", daemon=True)
+        try:
+            self.worker.start()
+            self.diagnostics.start()
+        except BaseException as error:
+            self.abort(error)
+            raise
 
     def _serve(self) -> None:
         assert self.process.stdin is not None and self.process.stdout is not None
-        while (frame := self.requests.get()) is not None:
-            try:
-                self.process.stdin.write(frame)
-                self.process.stdin.flush()
-                response = self.process.stdout.readline(_FRAME_LIMIT + 1)
-                if not response.endswith("\n") or len(response) > _FRAME_LIMIT:
-                    raise ValueError("Missing or oversized response from the Extent process.")
-                self.responses.put(json.loads(response))
-            except Exception as error:
+        try:
+            with (
+                BufferedWriter(self.process.stdin) as requests,
+                BufferedReader(self.process.stdout) as responses,
+            ):
+                while (frame := self.requests.get()) is not None:
+                    requests.write(frame)
+                    requests.flush()
+                    response = responses.readline(_FRAME_LIMIT + 1)
+                    if not response.endswith(b"\n") or len(response) > _FRAME_LIMIT:
+                        raise ValueError("Missing or oversized response from the Extent process.")
+                    self.responses.put(json.loads(response.decode("utf-8")))
+        except Exception as error:
+            if not self.closed:
                 self.responses.put(error)
-                return
+
+    def _drain_stderr(self) -> None:
+        assert self.process.stderr is not None
+        try:
+            while chunk := self.process.stderr.read(4096):
+                self.stderr_bytes += len(chunk)
+        except (OSError, ValueError):
+            # Shutdown can close this pipe while the reader is still waiting.
+            return
 
     def send(self, operation: str, **payload) -> dict:
         if self.closed:
@@ -72,7 +94,7 @@ class Transport:
         frame = json.dumps({"version": 1, "id": self.count, "op": operation, "payload": payload}) + "\n"
         if len(frame) > _FRAME_LIMIT:
             raise ValueError("The Extent request exceeds the protocol frame limit.")
-        self.requests.put(frame)
+        self.requests.put(frame.encode("utf-8"))
         try:
             publication = _PUBLICATION_BUDGETS.get(operation, 0)
             evidence = 180 if operation in {"event", "failure"} and payload.get("screenshot") else 0
@@ -80,42 +102,93 @@ class Transport:
             response = self.responses.get(timeout=deadline)
         except Empty as problem:
             error = TimeoutError(f"Extent operation '{operation}' exceeded its deadline.")
-            try:
-                self.close(abort=True)
-            except Exception as cleanup:
-                error.add_note(f"Extent process cleanup: {cleanup}")
+            self.abort(error)
             raise error from problem
-        if isinstance(response, Exception):
-            raise RuntimeError(f"Extent protocol failed during '{operation}'.") from response
-        if response.get("version") != 1 or response.get("id") != self.count:
-            raise ValueError("Extent returned an unexpected protocol version or request identity.")
-        if response.get("ok") is not True:
+        try:
+            if isinstance(response, Exception):
+                raise RuntimeError(f"Extent protocol failed during '{operation}'.") from response
+            if (
+                not isinstance(response, dict)
+                or response.get("version") != 1
+                or response.get("id") != self.count
+            ):
+                raise ValueError("Extent returned an unexpected protocol version or request identity.")
+            if type(response.get("ok")) is not bool or (
+                response["ok"] and not isinstance(response.get("result"), dict)
+            ):
+                raise ValueError("Extent returned an invalid response envelope.")
+        except (RuntimeError, ValueError) as error:
+            self.abort(error)
+            raise
+        if not response["ok"]:
             raise RuntimeError(f"Extent rejected '{operation}': {response.get('error', '')}")
         return response["result"]
+
+    def abort(self, failure: BaseException) -> None:
+        if self.closed:
+            return
+        try:
+            self.close(abort=True)
+        except Exception as cleanup:
+            failure.add_note(f"Extent process cleanup: {cleanup}")
+            for note in getattr(cleanup, "__notes__", ()):
+                failure.add_note(note)
+        if self.stderr_bytes:
+            failure.add_note(f"Extent diagnostics: {self.stderr_bytes} stderr bytes withheld.")
+
+    def _stop_process(self, abort: bool) -> None:
+        if abort and self.process.poll() is None:
+            self.process.kill()
+        try:
+            self.process.wait(timeout=_SHUTDOWN_TIMEOUT)
+        except subprocess.TimeoutExpired as cause:
+            failure = TimeoutError("Extent did not exit within its shutdown deadline.")
+            try:
+                self.process.kill()
+                self.process.wait(timeout=_SHUTDOWN_TIMEOUT)
+            except Exception as cleanup:
+                failure.add_note(f"Extent forced shutdown: {cleanup}")
+            raise failure from cause
+        if not abort and self.process.returncode:
+            raise RuntimeError(f"Extent process exited with status {self.process.returncode}.")
 
     def close(self, *, abort: bool = False) -> None:
         if self.closed:
             return
         self.closed = True
         self.requests.put(None)
+        failures: list[BaseException] = []
         try:
-            if abort and self.process.poll() is None:
-                self.process.kill()
-            try:
-                self.process.wait(timeout=5)
-            except subprocess.TimeoutExpired:
-                self.process.kill()
-                self.process.wait(timeout=5)
-                raise TimeoutError("Extent did not exit after its terminal response.") from None
-            if not abort and self.process.returncode:
-                raise RuntimeError(f"Extent process exited with status {self.process.returncode}.")
-        finally:
-            self.worker.join(timeout=5)
-            if self.worker.is_alive():
-                raise RuntimeError("The Extent transport worker did not stop.")
-            for stream in (self.process.stdin, self.process.stdout):
-                if stream is not None:
+            self._stop_process(abort)
+        except BaseException as error:
+            failures.append(error)
+
+        deadline = monotonic() + _SHUTDOWN_TIMEOUT
+        for worker in (self.worker, self.diagnostics):
+            if worker.ident is not None:
+                try:
+                    worker.join(timeout=max(0.0, deadline - monotonic()))
+                except BaseException as error:
+                    failures.append(error)
+            if worker.is_alive():
+                failures.append(RuntimeError(f"The {worker.name} worker did not stop."))
+
+        # Close the raw pipes even if a worker outlived its budget. The worker's
+        # buffered wrappers never own this part of shutdown.
+        for stream in (self.process.stdin, self.process.stdout, self.process.stderr):
+            if stream is not None:
+                try:
                     stream.close()
+                except Exception as error:
+                    failures.append(error)
+
+        if failures:
+            failure, *additional = failures
+            for error in additional:
+                failure.add_note(f"Extent process cleanup: {error}")
+            if not abort and self.stderr_bytes:
+                failure.add_note(f"Extent diagnostics: {self.stderr_bytes} stderr bytes withheld.")
+            raise failure
 
 
 @dataclass(frozen=True, slots=True)
@@ -156,10 +229,7 @@ class Report:
             if self.path.parent.parent != config.reports or self.path.name != "extent-report.html":
                 raise ValueError("The returned Extent path does not belong to this run.")
         except BaseException as error:
-            try:
-                self.transport.close(abort=True)
-            except Exception as cleanup:
-                error.add_note(f"Extent process cleanup: {cleanup}")
+            self.transport.abort(error)
             raise
 
     def case(self, identity: CaseIdentity) -> None:
@@ -213,9 +283,6 @@ class Report:
             if closed.get("inspected") is not True:
                 raise ValueError("The original Extent artifact was not accepted by its publisher.")
         except BaseException as error:
-            try:
-                self.transport.close(abort=True)
-            except Exception as cleanup:
-                error.add_note(f"Extent process cleanup: {cleanup}")
+            self.transport.abort(error)
             raise
         self.transport.close()

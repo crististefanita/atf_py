@@ -12,6 +12,26 @@ Java inspectează HTML-ul original după închidere. Python reconciliază verdic
 
 Când două capturi au octeți identici, Extent inserează prima la punctul de control inițial. Auditul păstrează fiecare captură, iar inspectorul verifică ordinea imaginilor inserate.
 
+## Închiderea transportului
+
+Puntea de raportare transmite cereri și răspunsuri pe linii JSON. O depășire a termenului sau un răspuns invalid oprește puntea.
+
+Închiderea eliberează cele două canale de protocol și canalul de diagnoză chiar dacă un fir depășește timpul de așteptare.
+
+Eroarea inițială a operației rămâne vizibilă. Problemele de cleanup apar ca note.
+
+Cititorul golește stderr și consemnează numărul de octeți, ca ieșirea procesului să nu blocheze publicarea sau să expună datele raportului în mesajul de eroare.
+
+## Paritate Shop offline
+
+Testul de paritate confruntă cele șase identități native Shop, ordinea pașilor, căile și stările API, comparațiile business și prezența capturilor.
+
+Verifică legăturile dintre identificatorii generați și factură în fiecare rulare.
+
+Inventarul surselor și dimensiunea zonei vizibile trebuie să coincidă între motoare. Verificarea citește recipisele native, auditurile și amprentele HTML publicate pentru cohorta Shop existentă.
+
+[Testele de componentă ale transportului](../tests/test_extent_transport.py) · [Testul de paritate Shop](../tests/governance/test_shop_report_parity.py)
+
 ## Perimetrul verificării
 
 | Mod | Întrebare | Criterii |

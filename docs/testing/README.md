@@ -17,6 +17,8 @@ Același job construiește punțile Java, verifică documentația, auditează ra
 
 [Workflow de verificare](../../.github/workflows/verify.yml) · [Perimetrul auditului](../Reporting.md)
 
+Selecția implicită verifică defectele de transport Extent și compară offline dovezile Shop păstrate pentru Playwright și Selenium.
+
 ## Contract, test și dovadă
 
 Alege cel mai mic test care observă comportamentul. Pentru o execuție reală în browser, deschide catalogul. Rapoartele păstrate descriu commiturile producătoare indicate acolo.

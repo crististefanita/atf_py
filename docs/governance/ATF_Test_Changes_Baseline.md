@@ -116,3 +116,32 @@ testChanges:
 ```
 
 </details>
+
+<details>
+<summary><strong>Recipise originale pentru închiderea Extent și paritatea Shop offline</strong></summary>
+
+```yaml
+testChanges:
+  - id: PY-011-EXTENT-PARITY-EN
+    status: VERIFIED
+    base: 651a11d2f8269b26c71902d1262e56e7ed7f43ea
+    expires: 2027-01-03
+    reason: Protect the local Extent shutdown probes and offline parity for the original Shop evidence.
+    proof: 'python -m pytest -o junit_family=xunit1 tests/governance/change_proof.py::test_accepts_reviewed_test_changes'
+    evidenceSha256: a5240599ec0d422f8b6deb82bfc1c091356bcc87b1c00c2365094e90068a75f5
+    paths:
+      - tests/test_extent_transport.py
+      - tests/governance/test_shop_report_parity.py
+  - id: PY-011-EXTENT-PARITY-RO
+    status: VERIFIED
+    base: ce43efecf1160292197d156fc8bd13887740b97d
+    expires: 2027-01-03
+    reason: Protect the local Extent shutdown probes and offline parity for the original Shop evidence.
+    proof: 'python -m pytest -o junit_family=xunit1 tests/governance/change_proof.py::test_accepts_reviewed_test_changes'
+    evidenceSha256: a6f97b21ab6fd235432129157cc3d7a1256d4115c0e7d7aa1e22d70697636df2
+    paths:
+      - tests/test_extent_transport.py
+      - tests/governance/test_shop_report_parity.py
+```
+
+</details>
