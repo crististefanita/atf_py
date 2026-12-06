@@ -1,5 +1,5 @@
-# Report catalog
+# Catalogul rapoartelor
 
-Each publication retains the original Extent HTML alongside the Java inventory and native pytest verdict. Verification runs against the retained files.
+Fiecare publicare păstrează HTML-ul Extent original alături de inventarul Java și de verdictul nativ pytest. Verificarea se face pe fișierele păstrate.
 
-[Reporting contract](../../docs/Reporting.md) · [Verification selections](../../docs/testing/README.md)
+[Contractul de raportare](../../docs/Reporting.md) · [Selecțiile de verificare](../../docs/testing/README.md)

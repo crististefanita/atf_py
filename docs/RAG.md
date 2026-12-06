@@ -1,15 +1,15 @@
-# Review with Git citations
+# Revizie cu citări Git
 
-A review searches admitted sources at the commit and attaches the path, line and short text. The verdict comes from the pytest receipt exit code.
+Revizia caută în sursele admise ale commitului și atașează calea, linia și textul scurt. Verdictul vine din codul de ieșire al recipisei pytest.
 
-| Stage | Contract |
+| Etapă | Contract |
 |---|---|
-| Admission | Tracked files at the commit, under admitted roots. |
-| Capture | Commit, excerpts and native receipt digest. |
-| Replay | Rejects changed source, citation or evidence. |
+| Admitere | Fișiere urmărite în commit, sub rădăcinile acceptate. |
+| Captură | Commit, fragmente și amprenta recipisei native. |
+| Reluare | Respinge schimbarea sursei, citării sau dovezii. |
 
 <details>
-<summary><strong>Capture and replay</strong></summary>
+<summary><strong>Captură și reluare</strong></summary>
 
 ```powershell
 uv run --locked python -m atf_py.rag --capture "invoice comparison" path/to/native.json
@@ -18,4 +18,4 @@ uv run --locked python -m atf_py.rag --replay path/to/review.json
 
 </details>
 
-[Review engine](../src/atf_py/rag.py) · [Component checks](../tests/test_contracts.py)
+[Motor de revizie](../src/atf_py/rag.py) · [Verificări de componentă](../tests/test_contracts.py)

@@ -1,16 +1,16 @@
-# Practice Shop contract
+# Contractul Practice Shop
 
-| Identity | Experience | Main verdict |
+| Identitate | Experiență | Verdict principal |
 |---|---|---|
-| `CatalogUiIT` | First product in the catalog | Name and route remain consistent. |
-| `ShopPurchaseUiIT` | Guest purchase, UI and API | One order, exact total and correlated invoice. |
-| `ShopUiOnlyPurchaseUiIT` | Guest purchase, UI evidence | UI comparisons across checkpoints. |
-| `ShopSingleFlowUiIT` | Guest purchase, consolidated flow | One consolidated UI checkpoint. |
-| `ShopNewAccountUiIT` | Registration and purchase | Active session and correlated order. |
-| `ShopAuthenticatedUiIT` | Existing account and purchase | Known identity and correlated order. |
+| `CatalogUiIT` | Primul produs din catalog | Numele și ruta se păstrează. |
+| `ShopPurchaseUiIT` | Achiziție ca invitat, UI și API | O comandă, total exact și factură corelată. |
+| `ShopUiOnlyPurchaseUiIT` | Achiziție ca invitat, dovezi UI | Comparații UI pe puncte de control. |
+| `ShopSingleFlowUiIT` | Achiziție ca invitat, flux consolidat | Un singur punct de control UI. |
+| `ShopNewAccountUiIT` | Înregistrare și achiziție | Sesiune activă și comandă corelată. |
+| `ShopAuthenticatedUiIT` | Cont existent și achiziție | Identitate cunoscută și comandă corelată. |
 
-Payment is a demo operation. The unit price observed before adding and the configured quantity determine the independent total. UI+API paths check the mutation and invoice from the same session.
+Plata este demo. Prețul unitar observat înainte de adăugare și cantitatea configurată determină totalul independent. Pe traseele UI+API verificăm mutația și factura din aceeași sesiune.
 
-UI evidence paths can use traffic for synchronization. The existing account is prepared separately and stays local.
+Traseele cu dovezi exclusiv UI pot folosi trafic pentru sincronizare. Contul existent se pregătește separat și rămâne local.
 
-[Cases and steps](../src/atf_py/shop.py) · [Application comparisons](../src/atf_py/shop_contracts.py)
+[Cazuri și pași](../src/atf_py/shop.py) · [Comparații de aplicație](../src/atf_py/shop_contracts.py)

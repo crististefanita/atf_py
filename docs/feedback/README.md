@@ -1,14 +1,14 @@
-# Feedback and decisions
+# Feedback și decizii
 
-## Open
+## Deschis
 
-| ID | Finding | Closure condition |
+| ID | Observație | Criteriu de închidere |
 |---|---|---|
-| PY-001 | The shared protected-change gate needs native pytest receipt admission. | Qualify the parser at the producer with positive and negative receipts. |
+| PY-001 | Controlul modificărilor cu recipise native pytest cere admitere în biblioteca comună. | Califică parserul la producător cu probe pozitive și negative. |
 
-## Delivered
+## Livrat
 
-| ID | Change | Evidence |
+| ID | Schimbare | Dovadă |
 |---|---|---|
-| PY-BASE | One neutral contract for two engines, six Shop identities and a shared Extent bridge. | [Testing strategy](../testing/README.md) |
-| PY-RAG | Git citations and replay rejection for changed evidence. | [RAG contract](../RAG.md) |
+| PY-BASE | Un contract neutru pentru două motoare, șase identități Shop și punte Extent comună. | [Strategia de testare](../testing/README.md) |
+| PY-RAG | Citări din Git și respingere la reluare cu dovadă schimbată. | [Contractul RAG](../RAG.md) |

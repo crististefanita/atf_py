@@ -1,13 +1,13 @@
-# Portable configuration
+# Configurație portabilă
 
-| Setting | Authority | Validation |
+| Setare | Autoritate | Validare |
 |---|---|---|
-| Engine | `ui.engine` or `--engine` | Playwright or Selenium. |
-| Viewport and deadline | `ui.viewport.*`, `ui.timeout.seconds` | Explicit integer ranges. |
-| Target | `app.base.url` and `shop.api.url` | HTTP(S), without credentials in the URL. |
-| Files | `reports.directory`, optional binaries | Project-relative and validated before allocation. |
-| Existing account | `shop.account.file` | Under `config/*.local.properties`, ignored by Git. |
+| Motor | `ui.engine` sau `--engine` | Playwright sau Selenium. |
+| Fereastră și termen | `ui.viewport.*`, `ui.timeout.seconds` | Domenii întregi și limite explicite. |
+| Țintă | `app.base.url` și `shop.api.url` | HTTP(S), fără credențiale în URL. |
+| Fișiere | `reports.directory`, executabile opționale | Relative la proiect și verificate înaintea alocării. |
+| Cont existent | `shop.account.file` | Numai `config/*.local.properties`, ignorat de Git. |
 
-For Playwright, install Chromium with the command shipped with the SDK. Selenium can use Selenium Manager or locally configured Chrome and ChromeDriver binaries.
+Pe Playwright, instalează Chromium prin comanda distribuită cu SDK-ul. Selenium poate utiliza Selenium Manager sau binare Chrome și ChromeDriver configurate local.
 
-[General properties](../../config/atf.properties) · [Shop properties](../../config/practice-shop.properties) · [Implementation](../../src/atf_py/core.py)
+[Proprietăți generale](../../config/atf.properties) · [Proprietăți Shop](../../config/practice-shop.properties) · [Implementare](../../src/atf_py/core.py)

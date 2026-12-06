@@ -1,16 +1,16 @@
-# UI catalog
+# Catalogul UI
 
-A case uses the Ui type. At startup the adapter selects a provider; browser SDK calls stay in their respective modules.
+Un caz folosește tipul Ui. La pornire, adaptorul selectează un provider; API-urile browserelor rămân în modulele lor.
 
-| Purpose | Contract | Interpretation |
+| Scop | Contract | Interpretare |
 |---|---|---|
-| Navigation | `open(url)` | HTTP(S) URL validated before opening. |
-| Interaction | `click`, `fill`, `select` | CSS or XPath. Entered values stay out of action records. |
-| Read | `observe`, `wait` | Explicit DOM state and a bounded wait. |
-| Validation | `validate` | Expected and observed values plus viewport capture. |
-| Traffic | `capture_traffic`, `traffic_since` | Original requests fenced by a marker. |
+| Navigare | `open(url)` | URL HTTP(S) verificat înainte de deschidere. |
+| Interacțiune | `click`, `fill`, `select` | CSS sau XPath. Valorile introduse lipsesc din jurnalul acțiunilor. |
+| Citire | `observe`, `wait` | Stare DOM explicită și așteptare cu termen. |
+| Validare | `validate` | Valori așteptate și observate, plus captura viewportului. |
+| Trafic | `capture_traffic`, `traffic_since` | Cereri originale, delimitate prin marcaj. |
 
-## One common example
+## Un exemplu comun
 
 ```python
 from atf_py.core import compare
@@ -27,6 +27,6 @@ ui.validate(
 )
 ```
 
-Playwright allocates an isolated Chromium context. Selenium allocates a Chrome driver and adjusts the window against the desired viewport.
+Playwright alocă un context Chromium izolat. Selenium alocă un driver Chrome și ajustează dimensiunea ferestrei după viewport.
 
-[Playwright](../../src/atf_py/playwright.py) · [Selenium](../../src/atf_py/selenium.py) · [Component check](../../tests/browser/test_provider.py)
+[Playwright](../../src/atf_py/playwright.py) · [Selenium](../../src/atf_py/selenium.py) · [Proba de componentă](../../tests/browser/test_provider.py)

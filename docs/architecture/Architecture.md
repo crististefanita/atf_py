@@ -1,40 +1,40 @@
-# Architecture
+# Arhitectură
 
-The Python distribution has one installable package. Modules isolate ownership and dependencies without a separate release process for each file.
+Distribuția Python are un singur pachet instalabil. Modulele izolează proprietatea și dependențele fără să impună un proces de distribuire pentru fiecare fișier.
 
-## Who owns the session
+## Cine deține sesiunea
 
 ```mermaid
 %%{init: {"theme":"neutral","themeVariables":{"fontSize":"15px"},"flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":20,"padding":8}}}%%
 flowchart LR
-    Native["pytest"] -->|starts| Adapter["Adapter"]
-    Adapter -->|opens| Engine["UI provider"]
-    Adapter -->|executes| Shop["Shop case"]
-    Shop -->|uses| Engine
-    Adapter -->|publishes| Artifact["Extent"]
+    Native["pytest"] -->|declanșează| Adapter["Adaptor"]
+    Adapter -->|deschide| Engine["Provider UI"]
+    Adapter -->|execută| Shop["Caz Shop"]
+    Shop -->|folosește| Engine
+    Adapter -->|publică| Artifact["Extent"]
 ```
 
 <details>
-<summary><strong>Legend — lifecycle</strong></summary>
+<summary><strong>Legendă — durată de viață</strong></summary>
 
-- A case owns a browser and releases it even when preparation or validation fails.
-- The Extent adapter serializes observations through the Java bridge. pytest retains its own verdict.
+- Un caz deține un browser și îl eliberează chiar dacă pregătirea sau verificarea eșuează.
+- Adaptorul Extent serializează observațiile prin puntea Java. pytest păstrează verdictul propriu.
 
 </details>
 
 
 <details>
-<summary><strong>References — owners</strong></summary>
+<summary><strong>Referințe — proprietari</strong></summary>
 
-[Setup and release](../../src/atf_py/pytest_adapter.py) · [UI contract](../../src/atf_py/ui.py)
+[Inițializare și eliberare](../../src/atf_py/pytest_adapter.py) · [Contract UI](../../src/atf_py/ui.py)
 
 </details>
 
-## Boundaries
+## Granițe
 
-| Boundary | Design rule |
+| Graniță | Regula de proiectare |
 |---|---|
-| Case → UI | Locators and observations work on both engines. |
-| UI → API | Real traffic is observed and redacted at ingestion. |
-| pytest → Extent | Native phases reconcile with the published identities. |
-| RAG → Git | Citations come from admitted blobs at a commit. |
+| Caz → UI | Locatorii și observațiile pot fi folosite cu ambele motoare. |
+| UI → API | Traficul real este observat și redactat la sursă. |
+| pytest → Extent | Fazele native se reconciliază cu identitățile publicate. |
+| RAG → Git | Citările provin din blob-uri validate ale commitului. |

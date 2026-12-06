@@ -1,17 +1,17 @@
-# Reporting and audit
+# Raportare și audit
 
-| File | Owner | What it retains |
+| Fișier | Proprietar | Ce păstrează |
 |---|---|---|
-| `extent-report.html` | Extent j31 publisher | Steps, comparisons, screenshots and result. |
-| `audit.json` | Java bridge | Case inventory and HTML digest. |
-| `native.json` | pytest | Identities, phases and native exit code. |
+| `extent-report.html` | Publicatorul Extent j31 | Pași, comparații, capturi și rezultat. |
+| `audit.json` | Puntea Java | Inventarul cazurilor și amprenta HTML. |
+| `native.json` | pytest | Identități, faze și codul de ieșire nativ. |
 
-A new run reserves a `<engine>-<UUID>` directory. The catalog can retain a validated copy under the stable engine name.
+Rularea nouă își rezervă directorul `<motor>-<UUID>`. Catalogul poate păstra o copie verificată sub numele stabil al motorului.
 
-Java inspects the original HTML after closure. Python reconciles the verdict with pytest phases, identities, and file digests.
+Java inspectează HTML-ul original după închidere. Python reconciliază verdictul cu fazele pytest, identitățile și amprentele fișierelor.
 
 <details>
-<summary><strong>Verify a publication</strong></summary>
+<summary><strong>Verificarea unei publicări</strong></summary>
 
 ```powershell
 uv run --locked python -m atf_py.governance reports path/to/run
@@ -19,4 +19,4 @@ uv run --locked python -m atf_py.governance reports path/to/run
 
 </details>
 
-[Report catalog](../artifacts/reports/README.md) · [Publication pins](../lib/publications.json)
+[Catalogul de rapoarte](../artifacts/reports/README.md) · [Amprentele publicațiilor](../lib/publications.json)

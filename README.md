@@ -1,75 +1,75 @@
 # ATF-PY
 
-A Shop case declares what it expects and what it observes. Configuration selects Playwright or Selenium before browser startup.
+Un caz Shop declară ce așteaptă și ce a observat. Configurația selectează Playwright sau Selenium înaintea pornirii browserului.
 
-The native pytest run records the verdict. Extent explains the result with actions, comparisons and screenshots taken at checkpoints.
+Rularea nativă pytest înregistrează verdictul. Extent explică rezultatul prin acțiuni, comparații și capturi realizate la punctele de control.
 
-## At a glance
+## Pe scurt
 
-| Perspective | What ATF-PY provides | Evidence |
+| Perspectivă | Ce oferă ATF-PY | Dovadă |
 |---|---|---|
-| Application | Catalog and five checkout paths | The same six identities |
-| Runtime | One UI contract for two engines | Explicit session ownership |
-| Reporting | Original Extent and pytest verdict | Reconciliation after closure |
+| Aplicație | Catalog și cinci achiziții | Același set de șase identități |
+| Execuție | Un contract UI pentru două motoare | Proprietar explicit al sesiunii |
+| Raport | Extent original și verdict pytest | Reconciliere după închidere |
 
-## Evidence flow
+## Traseul dovezii
 
 ```mermaid
 %%{init: {"theme":"neutral","themeVariables":{"fontSize":"15px"},"flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":20,"padding":8}}}%%
 flowchart LR
-    Py["pytest"] -->|selects| Shop["Shop case"]
-    Shop -->|observes| UI["Browser"]
-    UI -->|supplies| Rows["Comparisons"]
-    Rows -->|explain| Extent["Extent HTML"]
-    Rows -->|support| Verdict["pytest verdict"]
+    Py["pytest"] -->|selectează| Shop["Caz Shop"]
+    Shop -->|observă| UI["Browser"]
+    UI -->|furnizează| Rows["Comparații"]
+    Rows -->|explică| Extent["Extent HTML"]
+    Rows -->|susține| Verdict["Verdict pytest"]
 ```
 
 <details>
-<summary><strong>Legend — ownership and evidence</strong></summary>
+<summary><strong>Legendă — proprietate și dovezi</strong></summary>
 
-- The runner adapter closes the browser before the final verdict.
-- The Shop case owns arithmetic and acceptance criteria.
-- The receipt binds pytest phases to the HTML report inventory.
+- Adaptorul de testare închide browserul înainte de verdictul final.
+- Calculele și criteriile de acceptare aparțin cazului Shop.
+- Recipisa leagă fazele pytest de inventarul raportului HTML.
 
 </details>
 
 
 <details>
-<summary><strong>References — sources</strong></summary>
+<summary><strong>Referințe — surse</strong></summary>
 
-[pytest adapter](src/atf_py/pytest_adapter.py) · [Shop scenario owner](src/atf_py/shop.py)
+[Adaptor pytest](src/atf_py/pytest_adapter.py) · [Implementarea scenariilor Shop](src/atf_py/shop.py)
 
 </details>
 
-## Technology stack
+## Tehnologii
 
 <details>
-<summary><strong>Technology stack — runtime, reporting and verification</strong></summary>
+<summary><strong>Tehnologii — execuție, raportare și verificare</strong></summary>
 
-| Technology | Role |
+| Tehnologie | Rol |
 |---|---|
-| Python 3.13 and uv | Installable package and locked dependencies |
-| pytest | Selection, phases and native verdict |
-| Playwright · Selenium | Desktop Chromium and Chrome |
-| Java 21 · Maven · Extent j31 | Local bridge and auditable HTML |
-| Governance Kit g14 and Ruff | Documentation and Python quality rules |
+| Python 3.13 și uv | Pachet instalabil și dependențe blocate |
+| pytest | Selecție, faze și verdict nativ |
+| Playwright · Selenium | Chromium și Chrome desktop |
+| Java 21 · Maven · Extent j31 | Punte locală și HTML auditabil |
+| Governance Kit g14 și Ruff | Reguli de documentație și calitate Python |
 
 </details>
 
-## Module ownership
+## Responsabilitățile componentelor
 
-| Component | Responsibility | Source |
+| Componentă | Responsabilitate | Sursă |
 |---|---|---|
-| Core and API | Configuration, deadlines and passive traffic | [Core](src/atf_py/core.py), [API](src/atf_py/api.py) |
-| UI and engines | Shared actions, two native sessions | [UI](docs/architecture/UI.md) |
-| Shop and contracts | Six cases, arithmetic and invoice correlation | [Shop](docs/PracticeShop.md) |
-| pytest and Extent | Lifecycle, verdict and HTML | [Reporting](docs/Reporting.md) |
-| RAG and governance | Git citations, rules and reconciliation | [RAG](docs/RAG.md), [Governance](docs/governance/README.md) |
+| Core și API | Configurație, termene și trafic pasiv | [Core](src/atf_py/core.py), [API](src/atf_py/api.py) |
+| UI și motoare | Acțiuni comune, două sesiuni native | [UI](docs/architecture/UI.md) |
+| Shop și contracte | Șase cazuri, calcule și corelare factură | [Shop](docs/PracticeShop.md) |
+| pytest și Extent | Ciclul de viață, verdict și HTML | [Raportare](docs/Reporting.md) |
+| RAG și guvernanță | Citări Git, reguli și reconciliere | [RAG](docs/RAG.md), [Guvernanță](docs/governance/README.md) |
 
-## Getting started and reading routes
+## Pornire și orientare
 
 <details>
-<summary><strong>Install and run default checks</strong></summary>
+<summary><strong>Instalare și teste implicite</strong></summary>
 
 ```powershell
 uv sync --locked
@@ -80,6 +80,6 @@ uv run --locked pytest
 
 </details>
 
-For browser and Shop runs, follow the testing strategy selections. The UI guide shows the same operations on both engines.
+Pentru browser și Shop, urmează selecțiile din strategia de testare. Ghidul UI arată aceleași operații pe ambele motoare.
 
-[Documentation map](docs/README.md) · [Testing strategy](docs/testing/README.md) · [Evidence catalog](artifacts/reports/README.md)
+[Harta documentației](docs/README.md) · [Strategia de testare](docs/testing/README.md) · [Catalogul dovezilor](artifacts/reports/README.md)

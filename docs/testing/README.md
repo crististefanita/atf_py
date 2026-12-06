@@ -1,16 +1,16 @@
-# Testing strategy
+# Strategia de testare
 
-| Selection | What it checks | Dependencies |
+| Selecție | Ce verifică | Dependențe |
 |---|---|---|
-| Default | Configuration, API, Shop contracts, RAG and evidence | Python and Git |
-| Browser component | Actions, traffic and capture in a real browser | Browser SDK and Java 21 |
-| Shop | Catalog and five purchases on the demo target | Browser, Java 21 and synthetic account |
-| Documentation | Links, diagrams, legends and editions | Governance Kit g14 |
+| Implicită | Configurație, API, contracte Shop, RAG și dovezi | Python și Git |
+| Componentă browser | Acțiuni, trafic și captură în browser real | SDK browser și Java 21 |
+| Shop | Catalog și cinci achiziții pe ținta demo | Browser, Java 21 și cont sintetic |
+| Documentație | Linkuri, scheme, legende și ediții | Governance Kit g14 |
 
-The default run does not open a browser. Shop qualification requires all six cases together in one run per engine.
+Rularea implicită nu deschide un browser. Calificarea Shop cere toate cele șase cazuri în aceeași rulare pe fiecare motor.
 
 <details>
-<summary><strong>Explicit selection commands</strong></summary>
+<summary><strong>Comenzi pentru selecții explicite</strong></summary>
 
 ```powershell
 uv run --locked playwright install chromium
@@ -23,4 +23,4 @@ uv run --locked pytest --shop --engine selenium
 
 </details>
 
-[Application contract](../PracticeShop.md) · [Published evidence](../../artifacts/reports/README.md)
+[Contractul aplicației](../PracticeShop.md) · [Dovezi publicate](../../artifacts/reports/README.md)

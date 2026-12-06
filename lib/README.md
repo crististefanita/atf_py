@@ -1,11 +1,11 @@
-# Published libraries
+# Biblioteci publicate
 
-| Package | Role |
+| Pachet | Rol |
 |---|---|
-| Extent adapter j31 | Java publisher for actions, screenshots and comparisons. |
-| Governance Kit g14 | Shared documentation and edition rules. |
-| Core c6 | Lexical library consumed by the Governance Kit. |
+| Extent adapter j31 | Publicator Java pentru pași, capturi și comparații. |
+| Governance Kit g14 | Reguli comune pentru documentație și ediții. |
+| Core c6 | Biblioteca lexicală folosită de Governance Kit. |
 
-JAR/POM pairs and the publisher source archive carry SHA-256 digests. The adapter checks that the Java process loaded the declared binary.
+Perechile JAR/POM și arhiva sursă a publicatorului au amprente SHA-256. Adaptorul confirmă că procesul Java a încărcat binarul declarat.
 
-[Coordinates and digests](publications.json) · [Governance](../docs/governance/README.md)
+[Coordonate și amprente](publications.json) · [Guvernanță](../docs/governance/README.md)
