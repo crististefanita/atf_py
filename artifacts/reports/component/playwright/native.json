@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "runner": "pytest",
+  "engine": "playwright",
+  "runId": "playwright-b906994d-6934-4ee2-8dac-2c6c0c1b9634",
+  "exitCode": 0,
+  "htmlSha256": "f608fe3365cc8c97fbd6d2ddb01048402b91bb75d73bf692384a3b643b96e5e9",
+  "auditSha256": "68229fba4fce8cbe89cccb33a81a13af1eec521f03f1dd7c5d7a34cc1f2012fa",
+  "sourceInputs": {
+    "bridges/governance/cli/pom.xml": "481ab8630c43debeb5d1ed91e7a5a21418dc5030be73b5bb2956b218e2d46693",
+    "bridges/governance/pom.xml": "c70cfcede4a5c63256601e08857a749d5308d5e724af5ac0192111de6bc4d984",
+    "bridges/governance/src/main/java/com/atf/governance/bridge/DocumentationProfile.java": "baf6fc325e344dddc51d2d185045cb594ca2fd2f8fcd2b9da9fa3916ecfab853",
+    "bridges/governance/src/main/java/com/atf/governance/bridge/GovernancePublication.java": "3fcd158355abe25c5edde594011572d3f2b878b41171dcf39c632217b0003e19",
+    "bridges/governance/src/main/java/com/atf/governance/bridge/MarkdownLinkAudit.java": "d63815176562d80dea5306b8b6513cf97aaf48280cf1365bfd9cd0e6bb635e2e",
+    "bridges/reporting/pom.xml": "367c66496134950cc57badb28d4568ffb30029483a9bfd88617fea00f801ee61",
+    "bridges/reporting/src/main/java/com/atf/reporting/bridge/Bridge.java": "2490c069e5b7a49b114e4b5ee930d93772157cc5512edfb2f7f9f571e13d1435",
+    "bridges/reporting/src/main/java/com/atf/reporting/bridge/BrowserApiEvidence.java": "f378c3903b74715f40023a00a0f1abf3bf069dd717aa275350320ad7354ef2ef",
+    "bridges/reporting/src/main/java/com/atf/reporting/bridge/PublishedEvidenceAudit.java": "02c1992b5fde544f7d3e96231f97da367538d5f1f093de51b999ecfed8f8ee37",
+    "bridges/reporting/src/main/java/com/atf/reporting/bridge/ReportCase.java": "ad8a050eaaade73127094d58e97e8957c50afdda5c3c76c579621d17dbb5dae8",
+    "bridges/reporting/src/main/java/com/atf/reporting/bridge/ReportRun.java": "0c5613bfd6ceba8b5544d5e1bc66da1e22c40c8593f898d3a3db4f62ef146ed4",
+    "bridges/reporting/src/main/java/com/atf/reporting/ReportEvidenceReview.java": "f944f66c662b530eddcc18c7354111a3dbb3616ff814e3781494c7a145ef8753",
+    "config/atf.properties": "9a0230da38c5a51c5e801cdf4eb4a563157bcef3912df66abc59517ebbab039c",
+    "config/practice-shop.properties": "cf694968f54949f15b5f3d205c497f2cc375aaaf96c52e04ae17ee8d38967183",
+    "lib/publications.json": "0287e8f9b2d8ed819d490ffcf7a0d6ed1a4f507e2530930bed8618fc2e2a0d58",
+    "pyproject.toml": "cba3e6f27693b2df6258a5f85221929a5167524077c70651bfd05cdec1be5a50",
+    "src/atf_py/__init__.py": "274af6a14f772fae9781c9a042210cf2c570a6d6aa10be036ffff9927d255c05",
+    "src/atf_py/api.py": "955a134f7d75424303cc3357e001786544978c0da7e5722e32fb36c04302dcd3",
+    "src/atf_py/core.py": "c490ec31b45f8d7ab59491b385acab8cbbc7ded39b5e51ed511bf53fd19b358d",
+    "src/atf_py/governance.py": "ad08dfad70d13b765a8c837e3203f2fcdd8725c1934eb718aa9875e57dbf69d7",
+    "src/atf_py/playwright.py": "b58dfd2d78ee78a52a147855a175ab23ee249528a1dfb7bd6a673702ab1f20aa",
+    "src/atf_py/pytest_adapter.py": "bebeb9d40415933dbd2b33a63e3a1699fd5be0b218d2f4c3312240310728f606",
+    "src/atf_py/rag.py": "a22e9d0eff213aaa5a42e5b09f5ec5dfa1ce05a19f629e360cb1573d807a8fb4",
+    "src/atf_py/reporting.py": "b4c7a5ffea7cbe1e767934dcf237075e427701876f81fe4c5a6d5742f65dbd02",
+    "src/atf_py/selenium.py": "6ee8d29dcc9e3e24d12c442c41ef363b7e5cba7029776c36be559c3179963c01",
+    "src/atf_py/shop.py": "c02da35bcfe3fa324bbb4ace89022f50bf80cfff60a6d047b4b4b075b486747d",
+    "src/atf_py/shop_contracts.py": "b660b5c8dabe727a57b9a4d3363885cfe50292e11a4681e2ce8afafc8054102f",
+    "src/atf_py/shop_controls.py": "72e540f128181fdfda20cb240fcc777562f2472936a53c84964007e9f2684250",
+    "src/atf_py/shop_settings.py": "c4437c592c8b1f34e9ee7d766e1683e9d3d90eb38ba138d839cc7ffcecf75589",
+    "src/atf_py/ui.py": "3150c20cc1729f72282fd3a0cbce9654df44d89c8210639b73acdfefafe99157",
+    "tests/browser/test_provider.py": "226d8721c0bc21523fcca8403fa332692da5c63dd46a727da571edafe1af32a4",
+    "tests/conftest.py": "fb9168291f42ee16e83de8d3246edb3c686b7abb7ded70150491e7f7f5fcb754",
+    "tests/shop/test_shop.py": "d013f39b06f0af7f463398cf925d9a1cfb051dee4169f14fe90eb44c66a942de",
+    "tests/test_contracts.py": "cee6f04435e58bcb81793d9d0e48cf1d9c6b121ffbeb5b7548495da6dce46fcd",
+    "uv.lock": "ad771048cf3d95f090c0467249ff836a0db1c0d598281825a8839e87674a003b"
+  },
+  "cases": [
+    {
+      "nodeid": "tests/browser/test_provider.py::test_real_provider_contract",
+      "testClass": "ProviderComponent",
+      "method": "test_real_provider_contract",
+      "outcome": "PASS",
+      "phases": {
+        "setup": "passed",
+        "call": "passed",
+        "teardown": "passed"
+      }
+    }
+  ]
+}
