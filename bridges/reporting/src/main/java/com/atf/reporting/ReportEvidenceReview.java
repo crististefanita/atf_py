@@ -6,7 +6,9 @@ import java.nio.file.Path;
 import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.util.Base64;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import org.jsoup.nodes.Element;
 
 /** Checks original Tests-view values and checkpoint ownership, including nested browser API evidence. */
@@ -48,6 +50,7 @@ public final class ReportEvidenceReview {
         }
         if (!audit.path("cases").isArray() || audit.path("cases").isEmpty())
             findings.add("REPORT-CASE: Repair hint: retain the original source-authored scenario inventory.");
+        var ownedDigests = new HashSet<String>();
         for (var test : audit.path("cases")) {
             if (!test.path("testClass").isTextual() || !test.path("title").isTextual()) {
                 findings.add("REPORT-CASE: Repair hint: retain the source-authored class and scenario title.");
@@ -59,7 +62,7 @@ public final class ReportEvidenceReview {
                 findings.add("REPORT-CASE: Repair hint: restore the rendered scenario for " + test.path("testClass").asText() + " / " + test.path("title").asText() + '.');
                 continue;
             }
-            for (String finding : inspectCase(matches.removeFirst(), test))
+            for (String finding : inspectCase(matches.removeFirst(), test, ownedDigests))
                 findings.add(finding + " Case: " + test.path("testClass").asText() + " / " + test.path("title").asText() + '.');
         }
         if (rendered.values().stream().anyMatch(matches -> !matches.isEmpty()))
@@ -74,13 +77,15 @@ public final class ReportEvidenceReview {
         return testClass.replaceAll("\\s+", " ").strip() + '\0' + title.replaceAll("\\s+", " ").strip();
     }
 
-    private static List<String> inspectCase(Element scenario, JsonNode test) throws Exception {
+    private static List<String> inspectCase(Element scenario, JsonNode test, Set<String> ownedDigests) throws Exception {
         var findings = new ArrayList<String>();
         var groups = scenario.select(".atf-ui-assertions[data-atf-evidence-owner=ui], .atf-ui-assertions[data-atf-evidence-owner=api]");
         int index = 0;
         var expectedImages = new ArrayList<String>();
         for (var event : test.path("events")) {
-            String image = event.path("screenshotSha256").asText(); if (!image.isBlank()) expectedImages.add(image);
+            String image = event.path("screenshotSha256").asText();
+            // The publisher embeds identical PNG bytes only at their first authored checkpoint.
+            if (!image.isBlank() && ownedDigests.add(image)) expectedImages.add(image);
             if (event.path("kind").asText().equals("FAILURE")) {
                 if (index >= groups.size()) { findings.add("REPORT-FAILURE: Repair hint: preserve the original diagnostic group."); continue; }
                 var group = groups.get(index++);

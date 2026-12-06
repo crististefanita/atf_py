@@ -10,6 +10,8 @@ Rularea nouă își rezervă directorul `<motor>-<UUID>`. Catalogul poate păstr
 
 Java inspectează HTML-ul original după închidere. Python reconciliază verdictul cu fazele pytest, identitățile și amprentele fișierelor.
 
+Când două capturi au octeți identici, Extent inserează prima la punctul de control inițial. Auditul păstrează fiecare captură, iar inspectorul verifică ordinea imaginilor inserate.
+
 Folosește verificarea surselor când califici o publicare pentru checkout-ul curent. Recipisa nativă păstrează amprentele adaptorului, testelor, configurației și punților.
 
 <details>

@@ -5,7 +5,8 @@ Fiecare publicare păstrează HTML-ul Extent original alături de inventarul Jav
 | Selecție | Motor | Dovezi originale |
 |---|---|---|
 | Componentă în browser real | Playwright | [Extent](component/playwright/extent-report.html), [Audit](component/playwright/audit.json), [Verdict pytest](component/playwright/native.json) |
+| Componentă în browser real | Selenium | [Extent](component/selenium/extent-report.html), [Audit](component/selenium/audit.json), [Verdict pytest](component/selenium/native.json) |
 
-Recipisa publicată corespunde celor 35 de fișiere de intrare din commitul Git `e2ff95b`.
+Fiecare recipisă păstrează amprentele a 35 de fișiere sursă. Playwright a rulat la `e2ff95b`, iar Selenium la `de603ac`.
 
 [Contractul de raportare](../../docs/Reporting.md) · [Selecțiile de verificare](../../docs/testing/README.md)

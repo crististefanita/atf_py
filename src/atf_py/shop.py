@@ -251,9 +251,7 @@ class Journey:
         marker = self._marker()
         self._fill("SEARCH", product)
         self._click("SEARCH_SUBMIT", "Submit product search")
-        search = self._network(
-            marker, "catalog search", lambda row: row.path == "/products/search" and row.method == "GET"
-        )
+        search = self._network(marker, "catalog search", rules.is_catalog_search)
         pieces = product.split("'")
         literal = "concat(" + ',"\'",'.join(f"'{part}'" for part in pieces) + ",'')"
         selected = (

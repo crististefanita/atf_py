@@ -85,6 +85,10 @@ def _validation(row: Exchange, *comparisons: Comparison, status: int | None = 20
     )
 
 
+def is_catalog_search(row: Exchange) -> bool:
+    return row.path == "/products/search" and row.method in {"GET", "QUERY"}
+
+
 def search(row: Exchange, name: str, identity: str) -> NetworkValidation:
     query = _object(row.request_json).get("q") or parse_qs(urlsplit(row.url).query).get("q", [""])[0]
     found = any(
