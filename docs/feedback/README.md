@@ -5,6 +5,7 @@
 | ID | Finding | Closure condition |
 |---|---|---|
 | PY-001 | The shared protected-change gate needs native pytest receipt admission. | Qualify the parser at the producer with positive and negative receipts. |
+| PY-002 | Windows runs exposed Chromium startup delays, locked Selenium profiles and Extent deadlines. | Qualify the real component and all six Shop cases on each engine, then reconcile the original HTML and receipts. |
 
 ## Delivered
 
