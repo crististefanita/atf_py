@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.jar binary
+lib/*.pom binary
+artifacts/reports/**/*.html binary
+artifacts/reports/**/*.json binary
+artifacts/reports/**/*.xml binary

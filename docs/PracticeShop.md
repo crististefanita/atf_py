@@ -1,0 +1,16 @@
+# Practice Shop contract
+
+| Identity | Experience | Main verdict |
+|---|---|---|
+| `CatalogUiIT` | First product in the catalog | Name and route remain consistent. |
+| `ShopPurchaseUiIT` | Guest purchase, UI and API | One order, exact total and correlated invoice. |
+| `ShopUiOnlyPurchaseUiIT` | Guest purchase, UI evidence | UI comparisons across checkpoints. |
+| `ShopSingleFlowUiIT` | Guest purchase, consolidated flow | One consolidated UI checkpoint. |
+| `ShopNewAccountUiIT` | Registration and purchase | Active session and correlated order. |
+| `ShopAuthenticatedUiIT` | Existing account and purchase | Known identity and correlated order. |
+
+Payment is a demo operation. The unit price observed before adding and the configured quantity determine the independent total. UI+API paths check the mutation and invoice from the same session.
+
+UI evidence paths can use traffic for synchronization. The existing account is prepared separately and stays local.
+
+[Cases and steps](../src/atf_py/shop.py) · [Application comparisons](../src/atf_py/shop_contracts.py)

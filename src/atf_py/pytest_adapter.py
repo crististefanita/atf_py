@@ -1,0 +1,208 @@
+"""pytest selection, browser ownership, and an independent native outcome receipt."""
+
+import json
+from collections.abc import Callable
+from dataclasses import dataclass, field
+
+import pytest
+
+from .core import Configuration, project_root
+from .governance import match_run, native_outcome, runner_inputs
+from .playwright import PlaywrightBrowser
+from .reporting import CaseIdentity, Report, sha256
+from .selenium import SeleniumBrowser
+from .ui import Browser, Ui
+
+
+def open_browser(config: Configuration) -> Browser:
+    return PlaywrightBrowser(config) if config.engine == "playwright" else SeleniumBrowser(config)
+
+
+def execute(
+    config: Configuration,
+    report: Report,
+    identity: CaseIdentity,
+    body: Callable[[Ui], None],
+    prepare: Callable[[Ui], None] | None = None,
+    provider: Callable[[Configuration], Browser] = open_browser,
+) -> None:
+    report.case(identity)
+    send = report.transport.send
+    primary: BaseException | None = None
+    browser: Browser | None = None
+    prepared = False
+    status = "PASS"
+
+    def retain(error: BaseException) -> None:
+        nonlocal primary, status
+        if primary is None or isinstance(primary, pytest.skip.Exception):
+            primary = error
+        else:
+            primary.add_note(f"{type(error).__name__}: {error}")
+        status = "FAIL"
+
+    def attempt(operation: Callable):
+        try:
+            return operation()
+        except Exception as error:
+            retain(error)
+            return None
+
+    try:
+        browser = provider(config)
+        ui = Ui(browser, report.event, config.timeout)
+        send("begin-preparation", browser=browser.description)
+        if prepare:
+            prepare(ui)
+        send("complete-preparation")
+        prepared = True
+        body(ui)
+    except pytest.skip.Exception as error:
+        primary, status = error, "SKIP"
+        attempt(lambda reason=str(error): send("skip", reason=reason))
+    except BaseException as error:
+        retain(error)
+        image = attempt(browser.screenshot) if browser else None
+        title = "Test failure diagnostic" if prepared else "Setup failed; test body was not executed"
+        attempt(lambda failure=error: report.failure(title, failure, image or b""))
+    finally:
+        attempt(lambda: send("cleanup", outcome=status))
+        if browser:
+            try:
+                browser.close()
+            except Exception as error:
+                retain(error)
+                attempt(lambda failure=error: report.failure("Browser cleanup failed", failure))
+            else:
+                attempt(lambda: send("released", browser=browser.description))
+        terminal = attempt(lambda: send("finish", outcome=status))
+        if terminal and terminal.get("outcome") != status:
+            retain(AssertionError("The published report rejected the invocation outcome."))
+    if primary is not None:
+        raise primary
+
+
+@dataclass(slots=True)
+class _Run:
+    configuration: Configuration
+    report: Report
+    source_inputs: dict[str, str]
+    cases: dict[str, CaseIdentity] = field(default_factory=dict)
+    phases: dict[str, dict[str, str]] = field(default_factory=dict)
+
+
+_RUN = pytest.StashKey[_Run]()
+
+
+def pytest_addoption(parser):
+    group = parser.getgroup("atf")
+    group.addoption("--engine", choices=("playwright", "selenium"))
+    group.addoption("--browser", action="store_true", help="Run the real browser component contract.")
+    group.addoption("--shop", action="store_true", help="Run the existing six demo Shop scenarios.")
+    group.addoption("--case", action="append", default=[], help="Select a declared Shop case class.")
+
+
+def pytest_collection_modifyitems(config, items):
+    browser, shop = config.getoption("--browser"), config.getoption("--shop")
+    chosen = set(config.getoption("--case"))
+    if (browser and shop) or (chosen and not shop):
+        raise pytest.UsageError("Select one of --browser or --shop. Use --case only with --shop.")
+    if chosen:
+        from .shop import SCENARIOS
+
+        if unknown := chosen - {item.identity.test_class for item in SCENARIOS}:
+            raise pytest.UsageError(f"Unknown Shop cases: {', '.join(sorted(unknown))}.")
+    keep, remove = [], []
+    for item in items:
+        if shop:
+            selected = bool(item.get_closest_marker("shop")) and (not chosen or item.callspec.id in chosen)
+        elif browser:
+            selected = bool(item.get_closest_marker("browser"))
+        else:
+            selected = not (item.get_closest_marker("browser") or item.get_closest_marker("shop"))
+        (keep if selected else remove).append(item)
+    if remove:
+        config.hook.pytest_deselected(items=remove)
+        items[:] = keep
+
+
+@pytest.fixture(scope="session")
+def configuration(pytestconfig) -> Configuration:
+    engine = pytestconfig.getoption("--engine")
+    return Configuration.load(project_root(), {"ui.engine": engine} if engine else None)
+
+
+@pytest.fixture
+def audited_case(request, configuration):
+    config = request.config
+    owner = config.stash.get(_RUN, None)
+    if owner is None:
+        name = "Practice Shop" if config.getoption("--shop") else "Browser component contract"
+        source_inputs = runner_inputs(configuration.root)
+        owner = _Run(configuration, Report(configuration, name), source_inputs)
+        config.stash[_RUN] = owner
+
+    def invoke(
+        identity: CaseIdentity, body: Callable[[Ui], None], prepare: Callable[[Ui], None] | None = None
+    ):
+        if request.node.nodeid in owner.cases:
+            raise ValueError("An audited test item owns exactly one browser invocation.")
+        owner.cases[request.node.nodeid] = identity
+        execute(configuration, owner.report, identity, body, prepare)
+
+    return invoke
+
+
+@pytest.hookimpl(wrapper=True)
+def pytest_runtest_makereport(item, call):
+    native = yield
+    owner = item.config.stash.get(_RUN, None)
+    if owner is not None:
+        owner.phases.setdefault(native.nodeid, {})[native.when] = native.outcome
+    return native
+
+
+@pytest.hookimpl(trylast=True)
+def pytest_sessionfinish(session, exitstatus):
+    owner = session.config.stash.get(_RUN, None)
+    if owner is None:
+        return
+    report = owner.report
+    try:
+        report.close()
+        if owner.source_inputs != runner_inputs(owner.configuration.root):
+            raise ValueError(
+                "REPORT-SOURCE: the runner inputs changed during execution. Run the selection again."
+            )
+        path = report.path
+        receipt = {
+            "schemaVersion": 1,
+            "runner": "pytest",
+            "engine": owner.configuration.engine,
+            "runId": path.parent.name,
+            "exitCode": int(exitstatus),
+            "htmlSha256": sha256(path),
+            "auditSha256": sha256(path.with_name("audit.json")),
+            "sourceInputs": owner.source_inputs,
+            "cases": [
+                {
+                    "nodeid": node,
+                    "testClass": identity.test_class,
+                    "method": identity.method,
+                    "outcome": native_outcome(owner.phases[node]),
+                    "phases": owner.phases[node],
+                }
+                for node, identity in owner.cases.items()
+            ],
+        }
+        match_run(path.parent, receipt)
+        with path.with_name("native.json").open("x", encoding="utf-8") as file:
+            file.write(json.dumps(receipt, indent=2) + "\n")
+        reporter = session.config.pluginmanager.get_plugin("terminalreporter")
+        if reporter:
+            reporter.write_line(f"Extent: {path}")
+    except Exception as error:
+        session.exitstatus = pytest.ExitCode.TESTS_FAILED
+        terminal = session.config.pluginmanager.get_plugin("terminalreporter")
+        if terminal:
+            terminal.write_line(f"REPORT-NATIVE: {error}", red=True)

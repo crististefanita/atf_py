@@ -1,0 +1,22 @@
+# Reporting and audit
+
+| File | Owner | What it retains |
+|---|---|---|
+| `extent-report.html` | Extent j31 publisher | Steps, comparisons, screenshots and result. |
+| `audit.json` | Java bridge | Case inventory and HTML digest. |
+| `native.json` | pytest | Identities, phases and native exit code. |
+
+A new run reserves a `<engine>-<UUID>` directory. The catalog can retain a validated copy under the stable engine name.
+
+Java inspects the original HTML after closure. Python reconciles the verdict with pytest phases, identities, and file digests.
+
+<details>
+<summary><strong>Verify a publication</strong></summary>
+
+```powershell
+uv run --locked python -m atf_py.governance reports path/to/run
+```
+
+</details>
+
+[Report catalog](../artifacts/reports/README.md) · [Publication pins](../lib/publications.json)

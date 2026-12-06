@@ -1,0 +1,14 @@
+# Feedback and decisions
+
+## Open
+
+| ID | Finding | Closure condition |
+|---|---|---|
+| PY-001 | The shared protected-change gate needs native pytest receipt admission. | Qualify the parser at the producer with positive and negative receipts. |
+
+## Delivered
+
+| ID | Change | Evidence |
+|---|---|---|
+| PY-BASE | One neutral contract for two engines, six Shop identities and a shared Extent bridge. | [Testing strategy](../testing/README.md) |
+| PY-RAG | Git citations and replay rejection for changed evidence. | [RAG contract](../RAG.md) |

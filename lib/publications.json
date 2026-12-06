@@ -1,0 +1,26 @@
+{
+  "reporting": {
+    "coordinate": "atf.api:atf-reporting:1.0.0-j31",
+    "jar": "lib/atf-reporting-1.0.0-j31.jar",
+    "pom": "lib/atf-reporting-1.0.0-j31.pom",
+    "jarSha256": "51ae7dc147990dedc67ed7b443acd51df1ff164ab6b56266d85ba386392a567f",
+    "pomSha256": "5c9b68b7f58b582aee24206a15e29884ecd1fa8b92c51804c17c620704545582",
+    "sourceArchive": "lib/atf-reporting-1.0.0-j31-sources.jar",
+    "sourceArchiveSha256": "4c0362247dcde5842b5550817c284a38862fbe0012748af9d941e6fbd48a58cd",
+    "producerSource": "https://github.com/crististefanita/atf_j0/tree/b26a24d3a6ac3d8a793aa3a45a37aee8ffa0abe4/atf-reporting"
+  },
+  "governance": {
+    "coordinate": "atf.api:atf-governance-kit:1.0.0-g14",
+    "jar": "lib/atf-governance-kit-1.0.0-g14.jar",
+    "pom": "lib/atf-governance-kit-1.0.0-g14.pom",
+    "jarSha256": "b3ae839a2bf01814279926d7ad9baf76bd8d9b5c81e04dde3ae73c9f596a3c03",
+    "pomSha256": "bcbd97968fc8343297565bc7aa4bd0e20e3664381abaaffe876820f1daa11b4c"
+  },
+  "lexicalCore": {
+    "coordinate": "atf.api:atf-core:1.0.0-c6",
+    "jar": "lib/atf-core-1.0.0-c6.jar",
+    "pom": "lib/atf-core-1.0.0-c6.pom",
+    "jarSha256": "77918aeb75acf938f081933d3511ac7a907919eb22b45c083cd8003f8968c9e6",
+    "pomSha256": "8d6b8be24d9be7992f649a30041e3d66bc49d0e0ab869e856cb7131390f109ba"
+  }
+}

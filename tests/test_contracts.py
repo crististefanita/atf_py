@@ -1,0 +1,207 @@
+import asyncio
+import json
+import subprocess
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+
+from atf_py import rag, shop_contracts
+from atf_py.api import Exchange, Traffic, exchange, safe_json
+from atf_py.core import Configuration, compare, project_root
+from atf_py.governance import match_run, native_outcome, verify_publications
+from atf_py.reporting import sha256
+from atf_py.shop import SCENARIOS
+from atf_py.ui import Ui
+
+
+@pytest.mark.parametrize(
+    "key,value",
+    [
+        ("ui.engine", "phantom"),
+        ("ui.headless", "yes"),
+        ("ui.timeout.seconds", "-1"),
+        ("ui.viewport.width", "0"),
+        ("ui.viewport.height", "4000"),
+        ("reports.directory", "../foreign"),
+        ("reports.directory", "C:\\foreign"),
+        ("app.base.url", "https://customer:password@example.test"),
+    ],
+)
+def test_configuration_rejects_invalid_values_before_allocation(key, value):
+    with pytest.raises(ValueError, match=key):
+        Configuration.load(overrides={key: value})
+
+
+def test_configuration_resolves_output_from_an_alternate_checkout(tmp_path, monkeypatch):
+    root = project_root()
+    (tmp_path / "config").mkdir()
+    for name in ("pyproject.toml", "config/atf.properties"):
+        (tmp_path / name).write_bytes((root / name).read_bytes())
+    monkeypatch.chdir(tmp_path / "config")
+    assert Configuration.load().reports == tmp_path.resolve() / "target/atf-reports"
+
+
+def test_passive_traffic_filters_origins_and_redacts_every_retained_payload():
+    traffic = Traffic()
+    traffic.capture("https://api.example.test")
+
+    def network(event, request):
+        assert event == "Network.getResponseBody" and request == {"requestId": "owned"}
+        return {"body": '{"token":"private","total":12.5}', "base64Encoded": False}
+
+    for identifier, origin in [
+        ("foreign", "https://other.example.test"),
+        ("owned", "https://api.example.test"),
+    ]:
+        traffic.observe(
+            "requestWillBeSent",
+            {
+                "requestId": identifier,
+                "request": {
+                    "method": "POST",
+                    "url": origin + "/orders?email=private",
+                    "postData": '{"password":"private"}',
+                },
+            },
+            network,
+        )
+        traffic.observe(
+            "responseReceived",
+            {"requestId": identifier, "response": {"status": 201, "mimeType": "application/json"}},
+            network,
+        )
+        traffic.observe("loadingFinished", {"requestId": identifier}, network)
+    (result,) = traffic.since(0)
+    assert result.path == "/orders" and result.status == 201 and not traffic.since(result.sequence)
+    assert "private" not in result.url + result.request_json + result.response_json
+    assert json.loads(result.response_json) == {"token": "[redacted]", "total": 12.5}
+    assert safe_json("invalid-json containing private data") == ""
+
+
+def test_http_rejects_negative_budget_before_network_allocation():
+    with pytest.raises(ValueError, match="HTTP timeout"):
+        asyncio.run(exchange("GET", "http://127.0.0.1:1/", -1))
+
+
+@pytest.mark.parametrize(
+    "confirmation", ["INV-", "INVOICE-12", "INV-1 and INV-2", "INV-ABC/DEF", "prefix-INV-12"]
+)
+def test_invoice_rejects_incomplete_ambiguous_or_embedded_codes(confirmation):
+    assert not shop_contracts.invoice(confirmation)
+
+
+def test_order_contract_keeps_an_independent_total_and_correlates_invoice():
+    order = shop_contracts.OrderExpectation.from_price("12.50", 2)
+    assert order.total == 2500 and shop_contracts.money("Line total", 2500, "$25.00").passed
+    event = Exchange(
+        1,
+        "POST",
+        "https://shop.example.test/invoices",
+        201,
+        '{"cart_id":"c1"}',
+        '{"id":"1","invoice_number":"INV-A-2","total":25}',
+        "application/json",
+        1,
+    )
+    assert all(
+        row.passed for row in shop_contracts.order(event, "Thanks! INV-A-2.", order, "c1").comparisons
+    )
+    assert not all(
+        row.passed for row in shop_contracts.order(event, "Thanks! INV-A-3.", order, "c1").comparisons
+    )
+
+
+def test_actions_keep_values_private_and_failed_comparison_remains_auditable():
+    observed = []
+    browser = SimpleNamespace(fill=lambda *_: None, screenshot=lambda: b"checkpoint")
+    ui = Ui(browser, observed.append, 1)
+    ui.fill("Enter credentials", "#password", "private")
+    with pytest.raises(AssertionError, match="Expected amount"):
+        ui.validate("Compare totals", [compare("Expected amount", 30, 25)])
+    assert "private" not in repr(observed)
+    assert observed[1].image == b"checkpoint" and observed[1].comparisons[0].actual == "25"
+
+
+def test_identity_and_native_outcome_contract():
+    assert len({case.identity.test_class for case in SCENARIOS}) == 6
+    assert {case.policy for case in SCENARIOS} == {
+        "catalog",
+        "guest-api",
+        "guest-ui",
+        "guest-flow",
+        "new-account",
+        "existing-account",
+    }
+    assert native_outcome({"setup": "passed", "call": "passed", "teardown": "failed"}) == "FAIL"
+    assert native_outcome({"setup": "skipped"}) == "SKIP"
+    with pytest.raises(ValueError, match="complete native"):
+        native_outcome({"call": "passed"})
+
+
+def test_library_files_match_the_pinned_producer_publications():
+    verify_publications(project_root())
+
+
+def test_native_reconciliation_rejects_a_modified_original_report(tmp_path):
+    html = tmp_path / "extent-report.html"
+    html.write_text("original", encoding="utf-8")
+    identity = "playwright-aa1be668-184a-4a56-bc83-b5db69c2a61e"
+    case = {"testClass": "SameIdentity", "method": "sameMethod", "outcome": "PASS"}
+    audit = tmp_path / "audit.json"
+    audit.write_text(
+        json.dumps(
+            {
+                "schemaVersion": 2,
+                "engine": "playwright",
+                "runId": identity,
+                "htmlSha256": sha256(html),
+                "cases": [case],
+            }
+        ),
+        encoding="utf-8",
+    )
+    native = {
+        "schemaVersion": 1,
+        "runner": "pytest",
+        "engine": "playwright",
+        "runId": identity,
+        "htmlSha256": sha256(html),
+        "auditSha256": sha256(audit),
+        "exitCode": 0,
+        "cases": [
+            case
+            | {
+                "nodeid": "test_component",
+                "phases": {key: "passed" for key in ("setup", "call", "teardown")},
+            }
+        ],
+    }
+    assert match_run(tmp_path, native)["runId"] == identity
+    html.write_text("replacement", encoding="utf-8")
+    with pytest.raises(ValueError, match="restore the original HTML"):
+        match_run(tmp_path, native)
+
+
+def test_rag_cites_only_committed_blobs_and_rejects_changed_evidence(tmp_path):
+    def git(*args):
+        subprocess.run(["git", *args], cwd=tmp_path, check=True, capture_output=True)
+
+    git("init", "-q")
+    docs = tmp_path / "docs"
+    docs.mkdir()
+    (docs / "design.md").write_text("checkout committed design\n", encoding="utf-8")
+    git("add", ".")
+    git("-c", "user.name=ATF", "-c", "user.email=atf@example.test", "commit", "-qm", "Baseline")
+    (docs / "design.md").write_text("checkout changed\n", encoding="utf-8")
+    (docs / "untracked.md").write_text("checkout checkout checkout\n", encoding="utf-8")
+    (tmp_path / "native.json").write_text('{"runner":"pytest","exitCode":1}', encoding="utf-8")
+    evidence = [Path("native.json")]
+    review = rag.capture(tmp_path, "checkout", evidence)
+    assert review.native_verdict == "FAIL" and [entry.text for entry in review.citations] == [
+        "checkout committed design"
+    ]
+    assert rag.replay(tmp_path, review) == review
+    (tmp_path / "native.json").write_text('{"runner":"pytest","exitCode":0}', encoding="utf-8")
+    with pytest.raises(ValueError, match="RAG-REPLAY"):
+        rag.replay(tmp_path, review)

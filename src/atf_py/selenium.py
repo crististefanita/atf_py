@@ -1,0 +1,138 @@
+"""Selenium Chrome provider with CDP evidence from the original browser requests."""
+
+import json
+
+from selenium import webdriver
+from selenium.common.exceptions import StaleElementReferenceException
+from selenium.webdriver.chrome.service import Service
+from selenium.webdriver.common.by import By
+from selenium.webdriver.support.ui import Select, WebDriverWait
+
+from .api import Exchange, Traffic
+from .core import Configuration
+from .ui import OBSERVE_ELEMENT, Observation
+
+
+def _locator(selector: str) -> tuple[str, str]:
+    if selector.startswith("xpath="):
+        return By.XPATH, selector[6:]
+    return By.CSS_SELECTOR, selector
+
+
+class SeleniumBrowser:
+    def __init__(self, config: Configuration) -> None:
+        options = webdriver.ChromeOptions()
+        options.add_argument("--disable-dev-shm-usage")
+        options.add_argument("--remote-debugging-pipe")
+        options.add_argument(f"--window-size={config.width},{config.height}")
+        if config.headless:
+            options.add_argument("--headless=new")
+        if config.browser_binary:
+            options.binary_location = str(config.browser_binary)
+        options.set_capability("goog:loggingPrefs", {"performance": "ALL"})
+        service = Service(str(config.driver_binary)) if config.driver_binary else Service()
+        driver = webdriver.Chrome(options=options, service=service)
+        try:
+            driver.set_page_load_timeout(config.timeout)
+            driver.set_script_timeout(config.timeout)
+            aw, ah = driver.execute_script("return [window.innerWidth, window.innerHeight]")
+            if (aw, ah) != (config.width, config.height):
+                outer = driver.get_window_size()
+                driver.set_window_size(
+                    outer["width"] + config.width - aw, outer["height"] + config.height - ah
+                )
+            self.description = f"Selenium Chrome {driver.capabilities['browserVersion']}"
+        except BaseException as error:
+            try:
+                driver.quit()
+            except Exception as cleanup:
+                error.add_note(f"Browser cleanup: {cleanup}")
+            raise
+        self.driver = driver
+        self.timeout = config.timeout
+        self.traffic = Traffic()
+
+    def navigate(self, url: str) -> None:
+        self.driver.get(url)
+
+    def _actionable(self, selector: str, editable: bool = False):
+        def find(driver):
+            items = driver.find_elements(*_locator(selector))
+            if not items:
+                return False
+            state = self._read(items[0], len(items))
+            return (
+                items[0]
+                if state.visible and state.enabled and (not editable or not state.read_only)
+                else False
+            )
+
+        return WebDriverWait(
+            self.driver,
+            self.timeout,
+            poll_frequency=0.05,
+            ignored_exceptions=(StaleElementReferenceException,),
+        ).until(find)
+
+    def click(self, selector: str) -> None:
+        self._actionable(selector).click()
+
+    def fill(self, selector: str, value: str) -> None:
+        element = self._actionable(selector, editable=True)
+        if element.get_dom_attribute("type") == "date":
+            self.driver.execute_script(
+                """const [input, value] = arguments;
+                input.value = value;
+                input.dispatchEvent(new Event('input', {bubbles:true}));
+                input.dispatchEvent(new Event('change', {bubbles:true}));""",
+                element,
+                value,
+            )
+        else:
+            element.clear()
+            element.send_keys(value)
+
+    def select(self, selector: str, label: str) -> None:
+        Select(self._actionable(selector)).select_by_visible_text(label)
+
+    def _read(self, element, count: int) -> Observation:
+        values = self.driver.execute_script(f"return ({OBSERVE_ELEMENT})(arguments[0]);", element)
+        return Observation(count=count, **values)
+
+    def observe(self, selector: str) -> Observation:
+        items = self.driver.find_elements(*_locator(selector))
+        if items:
+            try:
+                return self._read(items[0], len(items))
+            except StaleElementReferenceException:
+                pass
+        return Observation()
+
+    def current_url(self) -> str:
+        return str(self.driver.current_url)
+
+    def screenshot(self) -> bytes:
+        return self.driver.get_screenshot_as_png()
+
+    def capture_traffic(self, origin: str) -> None:
+        self.driver.execute_cdp_cmd("Network.enable", Traffic.options)
+        self.driver.get_log("performance")
+        self.traffic.capture(origin)
+
+    def _drain(self) -> None:
+        for entry in self.driver.get_log("performance"):
+            message = json.loads(entry["message"])["message"]
+            event = message["method"].removeprefix("Network.")
+            if event in Traffic.events:
+                self.traffic.observe(event, message["params"], self.driver.execute_cdp_cmd)
+
+    def traffic_marker(self) -> int:
+        self._drain()
+        return self.traffic.sequence
+
+    def traffic_since(self, marker: int) -> list[Exchange]:
+        self._drain()
+        return self.traffic.since(marker)
+
+    def close(self) -> None:
+        self.driver.quit()
