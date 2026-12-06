@@ -145,3 +145,32 @@ testChanges:
 ```
 
 </details>
+
+<details>
+<summary><strong>Original pytest receipts for the LangGraph pilot</strong></summary>
+
+```yaml
+testChanges:
+  - id: PY-013-PILOT-EN
+    status: VERIFIED
+    base: 12b0ae50a723119d9e8cf6cc9b8449c861df64ff
+    expires: 2027-01-03
+    reason: Qualify the optional LangGraph checkpoint and native pytest and Extent replay.
+    proof: 'python -m pytest -o junit_family=xunit1 tests/governance/change_proof.py::test_accepts_reviewed_test_changes'
+    evidenceSha256: aa50a71e91081fcbe8e2a3db7bf98ca85e0dd2b84afbdb2e8d827256089a5812
+    paths:
+      - pyproject.toml
+      - tests/governance/rag_pilot_proof.py
+  - id: PY-013-PILOT-RO
+    status: VERIFIED
+    base: 01e67d642f4691cb901b6340e01da4eaf1a86413
+    expires: 2027-01-03
+    reason: Qualify the optional LangGraph checkpoint and native pytest and Extent replay.
+    proof: 'python -m pytest -o junit_family=xunit1 tests/governance/change_proof.py::test_accepts_reviewed_test_changes'
+    evidenceSha256: 18328873428f7e60c8fef4c5bccb0d44bf04b8c54f4f98379d152ee5c478b1b4
+    paths:
+      - pyproject.toml
+      - tests/governance/rag_pilot_proof.py
+```
+
+</details>

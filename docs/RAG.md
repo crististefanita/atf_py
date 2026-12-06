@@ -41,16 +41,63 @@ flowchart LR
 
 The review commit identifies the cited source. The catalog identifies the producer commit of a retained run. To qualify against the current checkout, use the reporting verifier's current-source mode.
 
-## LangGraph integration pattern
+## LangGraph pilot
 
-ATF-PY ships a native capture and replay CLI. The following contract describes how an optional external LangGraph workflow can orchestrate that CLI.
+The optional pilot pauses after retrieving Git citations. A SQLite checkpoint lets a new process resume the review and verify the original pytest and Extent evidence.
 
-| Graph step | Contract |
+```mermaid
+%%{init: {"theme":"neutral","themeVariables":{"fontSize":"15px"},"flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":20,"padding":8}}}%%
+flowchart LR
+    accTitle: Checkpoint and native review
+    accDescr: Citations are saved before verification. Resuming checks the pinned inputs and routes the native outcome to review or refusal.
+    Cite["Citations"] -->|persist| Checkpoint["SQLite"]
+    Checkpoint -->|resume| Verify["Native check"]
+    Verify -->|pass| Review["Human review"]
+    Verify -->|fail| Refusal["Refusal"]
+```
+
+<details>
+<summary><strong>Legend — checkpoint and verdict</strong></summary>
+
+- The checkpoint binds the commit, query, report paths, three hashes and verifier fingerprint.
+- The verifier uses the native pytest phases and exit code and inspects the original Extent HTML.
+- `HUMAN_REVIEW` asks for an operator decision. Its scope is `CAPTURED_EVIDENCE_ONLY`.
+
+</details>
+
+
+<details>
+<summary><strong>References — graph and evidence</strong></summary>
+
+[Pilot implementation](../src/atf_py/rag_pilot.py) · [Component proof](../tests/governance/rag_pilot_proof.py) · [LangGraph persistence](https://docs.langchain.com/oss/python/langgraph/persistence)
+
+</details>
+
+| Step | Result |
 |---|---|
-| Capture | Run the native CLI with a query and the original pytest receipt. Store its review JSON with the reviewed Git commit. |
-| Checkpoint | Retain the original review JSON and its report set for the same project checkout. |
-| Resume | Run native replay before using a citation or verdict. Route a replay error to human review. |
-| Present | Use the verified citations and native verdict for the explanation. Identify historical evidence using its producer commit. |
+| Pause | Use a new SQLite file outside the checkout. The graph saves citations and returns `PAUSED` with `verify` as its next step. |
+| Resume | Supply the same query and receipt with the saved checkpoint. The graph checks the pinned inputs before and during native verification. |
+| Retry | Resume the same checkpoint again to recheck the inputs and replay native verification. |
+| Refusal | A verified failing run returns `NATIVE_REFUSAL` with exit 1. Input drift or an invalid checkpoint exits 2 with a repair message. |
+
+Use a checkpoint created by your own pilot run. On `PILOT-INPUT-CHANGED`, restore the pinned inputs or pause a new review. Keep the original three report files together.
+
+<details>
+<summary><strong>Build the reporting bridge, then pause and resume</strong></summary>
+
+```powershell
+mvn -B -ntp -f bridges/reporting/pom.xml validate
+mvn -B -ntp -f bridges/reporting/pom.xml package
+uv sync --locked --extra pilot
+$reviewDir = (Resolve-Path '<existing-external-directory>').Path
+$checkpoint = Join-Path $reviewDir 'shop-review.sqlite'
+$review = @('--checkpoint', $checkpoint, '--receipt', 'artifacts/reports/shop/playwright/native.json', '--query', 'invoice comparison')
+uv run --locked --extra pilot python -m atf_py.rag_pilot pause @review
+uv run --locked --extra pilot python -m atf_py.rag_pilot resume @review
+uv run --locked --extra pilot pytest -q tests/governance/rag_pilot_proof.py
+```
+
+</details>
 
 <details>
 <summary><strong>Capture and replay with the reporting bridge built</strong></summary>

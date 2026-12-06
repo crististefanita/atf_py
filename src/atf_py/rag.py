@@ -24,6 +24,10 @@ def _git(root: Path, *args: str) -> bytes:
     return subprocess.run(["git", *args], cwd=root, check=True, timeout=30, capture_output=True).stdout
 
 
+def source_commit(root: Path) -> str:
+    return _git(root, "rev-parse", "--verify", "HEAD^{commit}").decode("ascii").strip()
+
+
 @dataclass(frozen=True, slots=True)
 class Citation:
     path: str
@@ -38,7 +42,7 @@ def retrieve(root: Path, query: str, limit: int = 8) -> list[Citation]:
     words = set(_WORDS.findall(query.lower()))
     if not words:
         return []
-    commit = _git(root, "rev-parse", "--verify", "HEAD^{commit}").decode("ascii").strip()
+    commit = source_commit(root)
     entries = _git(
         root,
         "ls-tree",
@@ -85,7 +89,15 @@ class Review:
     citations: tuple[Citation, ...]
 
 
-def _evidence(root: Path, directory: Path, snapshot: Path | None = None) -> tuple[tuple[str, str], ...]:
+def report_directory(root: Path, receipt: Path) -> Path:
+    if receipt.name != "native.json":
+        raise ValueError("RAG-EVIDENCE: select native.json alongside its original audit and Extent report.")
+    return (root / receipt).parent.resolve()
+
+
+def report_fingerprints(
+    root: Path, directory: Path, snapshot: Path | None = None
+) -> tuple[tuple[str, str], ...]:
     if not directory.is_relative_to(root):
         raise ValueError("RAG-EVIDENCE: select an original report directory inside the project.")
     rows = []
@@ -106,13 +118,13 @@ def _evidence(root: Path, directory: Path, snapshot: Path | None = None) -> tupl
 def capture(root: Path, query: str, files: Iterable[Path]) -> Review:
     root = root.resolve()
     paths = tuple(files)
-    if len(paths) != 1 or paths[0].name != "native.json":
+    if len(paths) != 1:
         raise ValueError("RAG-EVIDENCE: select native.json alongside its original audit and Extent report.")
-    directory = (root / paths[0]).parent.resolve()
-    commit = _git(root, "rev-parse", "--verify", "HEAD^{commit}").decode("ascii").strip()
+    directory = report_directory(root, paths[0])
+    commit = source_commit(root)
     with TemporaryDirectory(prefix="atf-py-rag-") as work:
         snapshot = Path(work)
-        evidence = _evidence(root, directory, snapshot)
+        evidence = report_fingerprints(root, directory, snapshot)
         try:
             verify_publications(root)
             verified = verify_run(root, snapshot)
@@ -132,10 +144,10 @@ def capture(root: Path, query: str, files: Iterable[Path]) -> Review:
             ) from error
 
     citations = tuple(retrieve(root, query))
-    head = _git(root, "rev-parse", "--verify", "HEAD^{commit}").decode("ascii").strip()
+    head = source_commit(root)
     if head != commit or any(citation.commit != commit for citation in citations):
         raise ValueError("RAG-EVIDENCE: Git changed during capture. Capture again.")
-    if evidence != _evidence(root, directory):
+    if evidence != report_fingerprints(root, directory):
         raise ValueError("RAG-EVIDENCE: the original evidence changed during capture. Capture again.")
     verdict = "PASS" if native["exitCode"] == 0 else "FAIL"
     return Review(query, commit, verdict, verified["engine"], native["runId"], evidence, citations)
@@ -147,8 +159,8 @@ def replay(root: Path, review: Review) -> Review:
     if len(review.evidence) != len(_REPORT_FILES) or len(receipts) != 1:
         raise ValueError("RAG-REPLAY: recapture the complete original pytest and Extent report set.")
     try:
-        directory = (root / receipts[0]).parent.resolve()
-        if _evidence(root, directory) != review.evidence:
+        directory = report_directory(root, receipts[0])
+        if report_fingerprints(root, directory) != review.evidence:
             raise ValueError("The original evidence fingerprints changed.")
         current = capture(root, review.query, receipts)
     except (OSError, ValueError, subprocess.SubprocessError) as error:

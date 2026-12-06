@@ -50,6 +50,8 @@ jobs:
         run: mvn -B -ntp -f bridges/reporting/pom.xml package
       - name: Verify RAG with retained pytest and Extent evidence
         run: uv run --locked pytest -q tests/governance/rag_extent_proof.py
+      - name: Verify the optional LangGraph pilot
+        run: uv run --locked --extra pilot pytest -q tests/governance/rag_pilot_proof.py
       - name: Check the branch's documentation
         run: uv run --locked python -m atf_py.governance docs
       - name: Audit retained browser component reports
