@@ -9,7 +9,7 @@
   <properties>
     <maven.compiler.release>21</maven.compiler.release>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    <governance.version>1.0.0-g18</governance.version>
+    <governance.version>1.0.0-g19</governance.version>
     <governance.core.version>1.0.0-c6</governance.core.version>
   </properties>
   <build>

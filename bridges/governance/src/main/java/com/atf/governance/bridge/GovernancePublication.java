@@ -10,7 +10,7 @@ import java.nio.file.Path;
 
 /** Admit the identical frozen library pair for both governance entry points. */
 final class GovernancePublication {
-    static final String KIT = "atf.api:atf-governance-kit:1.0.0-g18";
+    static final String KIT = "atf.api:atf-governance-kit:1.0.0-g19";
     private static final String CORE = "atf.api:atf-core:1.0.0-c6";
 
     record Pins(PublishedLibrary.Pair governance, PublishedLibrary.Pair lexicalCore) { }
