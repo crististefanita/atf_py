@@ -60,8 +60,12 @@ class PlaywrightBrowser:
         return Observation(**values) if values is not None else Observation()
 
     def current_url(self) -> str:
-        self.page.evaluate("location.href")
-        return self.page.url
+        try:
+            return self.page.evaluate("location.href")
+        except Error as error:
+            if "Execution context was destroyed" not in str(error):
+                raise
+            return self.page.url
 
     def screenshot(self) -> bytes:
         return self.page.screenshot(animations="disabled")

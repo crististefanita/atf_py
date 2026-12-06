@@ -5,6 +5,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+from playwright.sync_api import Error as PlaywrightError
 
 from atf_py import rag, shop_contracts
 from atf_py.api import Exchange, Traffic, exchange, safe_json
@@ -155,6 +156,16 @@ def test_playwright_reads_count_and_layout_in_one_observation():
     snapshot = browser.observe("select")
     assert snapshot.count == 2 and snapshot.visible and snapshot.display == "block"
     assert len(calls) == 1 and "elements.length" in calls[0]
+
+
+def test_playwright_can_sample_the_url_during_document_replacement():
+    browser = object.__new__(PlaywrightBrowser)
+
+    def transitioning(_expression):
+        raise PlaywrightError("Execution context was destroyed, most likely because of a navigation")
+
+    browser.page = SimpleNamespace(evaluate=transitioning, url="https://shop.example.test/auth/login")
+    assert browser.current_url() == "https://shop.example.test/auth/login"
 
 
 def test_identity_and_native_outcome_contract():
