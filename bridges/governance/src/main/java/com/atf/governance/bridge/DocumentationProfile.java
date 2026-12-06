@@ -1,6 +1,7 @@
 package com.atf.governance.bridge;
 
 import atf.governance.documentation.profiled.DiagramSupportRules;
+import atf.governance.documentation.profiled.TechnologyOverviewRules;
 import atf.governance.markdown.MarkdownChecks;
 import atf.governance.markdown.MarkdownChecks.Check;
 import atf.governance.markdown.MarkdownSource;
@@ -27,6 +28,12 @@ final class DocumentationProfile {
 
     static List<Check> inspect(Path root, String relative, MarkdownSource source) {
         var findings = new ArrayList<Check>();
+        if (relative.equals("docs/testing/README.md")) {
+            findings.addAll(TechnologyOverviewRules.routes(source, List.of(
+                    new TechnologyOverviewRules.Route("ATF_TestingStrategy.md", null, "DOC-TESTING-STRATEGY",
+                            "The testing inventory has no visible link to the strategy",
+                            "Link to ATF_TestingStrategy.md from the testing inventory."))));
+        }
         findings.addAll(MarkdownChecks.typedFences(source));
         findings.addAll(MarkdownChecks.disclosures(source));
         findings.addAll(MarkdownChecks.tables(source));

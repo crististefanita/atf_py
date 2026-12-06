@@ -201,3 +201,30 @@ testChanges:
 ```
 
 </details>
+
+<details>
+<summary><strong>Recepțiile strategiei de testare</strong></summary>
+
+```yaml
+testChanges:
+  - id: PY-015-EN
+    status: VERIFIED
+    base: 2428a41ba34f2544e475e9379ee355f9ba94fdb8
+    expires: 2027-01-03
+    reason: Require the canonical testing strategy and its visible route in the native pytest documentation review.
+    proof: 'python -m pytest -o junit_family=xunit1 tests/governance/change_proof.py::test_accepts_reviewed_test_changes'
+    evidenceSha256: 106691bb42c56fba496651299665533067210a63119ed3614d406bafc478f979
+    paths:
+      - tests/test_contracts.py
+  - id: PY-015-RO
+    status: VERIFIED
+    base: f09abf6eb47efdfeb7358a26784db8ea5454aae3
+    expires: 2027-01-03
+    reason: Require the canonical testing strategy and its visible route in the native pytest documentation review.
+    proof: 'python -m pytest -o junit_family=xunit1 tests/governance/change_proof.py::test_accepts_reviewed_test_changes'
+    evidenceSha256: 5d200896dedd8456e583070cd03e6d41761626f07a374b38350b33a82cb44e41
+    paths:
+      - tests/test_contracts.py
+```
+
+</details>

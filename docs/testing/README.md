@@ -1,4 +1,8 @@
-# Strategia de testare
+<a id="strategia-de-testare"></a>
+
+# Inventarul verificărilor
+
+[Strategia de testare](ATF_TestingStrategy.md) stabilește nivelurile și dovezile. Această pagină le leagă de selecțiile existente.
 
 | Selecție | Ce verifică | Dependențe |
 |---|---|---|
