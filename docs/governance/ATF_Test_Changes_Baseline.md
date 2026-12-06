@@ -30,3 +30,30 @@ testChanges:
 ```
 
 </details>
+
+<details>
+<summary><strong>Original receipts for the g18 project bridge</strong></summary>
+
+```yaml
+testChanges:
+  - id: PY-007-G18-EN
+    status: VERIFIED
+    base: 9feff54e6f0db441c0312979747de130c14c6e8d
+    expires: 2027-01-03
+    reason: Qualify the project bridge streams and exit status with the published Governance Kit.
+    proof: 'python -m pytest -o junit_family=xunit1 tests/governance/change_proof.py::test_accepts_reviewed_test_changes'
+    evidenceSha256: 73e462e0c2804472a4cb9144ca74b051aee320f70559581ce6e610cd4e0d4d47
+    paths:
+      - tests/governance/change_proof.py
+  - id: PY-007-G18-RO
+    status: VERIFIED
+    base: 578d10445be62b5e553d0941c23fcbcdf113df18
+    expires: 2027-01-03
+    reason: Qualify the project bridge streams and exit status with the published Governance Kit.
+    proof: 'python -m pytest -o junit_family=xunit1 tests/governance/change_proof.py::test_accepts_reviewed_test_changes'
+    evidenceSha256: ccc3d806bd747921a30ecaa7be7bec1e7a03a448028e1d264e955e056c46c388
+    paths:
+      - tests/governance/change_proof.py
+```
+
+</details>

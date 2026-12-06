@@ -16,6 +16,8 @@ A test case has one intent and independent expectations. A negative verdict keep
 
 The [protected paths](../../config/test-change-paths.txt) cover the pytest configuration and test tree. The shared gate checks them against an immutable Git base.
 
+The [ATF-PY bridge](../../bridges/governance/src/main/java/com/atf/governance/bridge/TestChangeAudit.java) verifies the pinned library and owns the process exit status. The native proof checks that acceptance goes to stdout and rejection goes to stderr with exit status 1.
+
 - Keep original XML for the same selected case and prepared stamp.
 - Run with the control to prove acceptance. Remove it to verify the rejection names a protected path.
 - Record the returned SHA-256 in the [verified baseline](ATF_Test_Changes_Baseline.md).
