@@ -4,6 +4,7 @@
 
 | ID | Schimbare | Dovadă |
 |---|---|---|
+| PY-008 | Verificare automată pe Windows și Linux, plus proveniența rapoartelor din catalog. | [Strategie](../testing/README.md) · [Catalog](../../artifacts/reports/README.md) |
 | PY-007 | Adoptă Governance Kit g18 prin puntea locală și verifică prin pytest codul de ieșire și fluxurile procesului. | [Modificări verificate](../governance/ATF_Test_Changes_Baseline.md) |
 | PY-001 | Controlul comun acceptă XML-ul pytest original pentru modificarea Git protejată și respinge aceeași selecție în lipsa controlului. | [Modificări verificate](../governance/ATF_Test_Changes_Baseline.md) |
 | PY-BASE | Un contract neutru pentru două motoare, șase identități Shop și punte Extent comună. | [Strategia de testare](../testing/README.md) |

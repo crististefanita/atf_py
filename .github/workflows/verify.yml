@@ -1,0 +1,58 @@
+name: Verify
+
+on:
+  push:
+    branches: [main, main_RO]
+  pull_request:
+    branches: [main, main_RO]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    steps:
+      - name: Check out source
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3e951 # v10.4.2
+        with:
+          version: 0.13.13
+      - name: Install locked Python dependencies
+        run: uv sync --locked
+      - name: Lint Python code
+        run: uv run --locked ruff check --config config/ruff.toml .
+      - name: Check Python formatting
+        run: uv run --locked ruff format --check --config config/ruff.toml .
+      - name: Run pytest without a browser
+        run: uv run --locked pytest -q -m "not browser and not shop"
+      - name: Set up Java 21
+        uses: actions/setup-java@be666c2fcd27ec809703dec50e508c2fdc7f6654 # v5.2.0
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Build the governance bridge
+        run: mvn -B -ntp -f bridges/governance/pom.xml package
+      - name: Prepare the published Extent dependency
+        run: mvn -B -ntp -f bridges/reporting/pom.xml validate
+      - name: Build the reporting bridge
+        run: mvn -B -ntp -f bridges/reporting/pom.xml package
+      - name: Check the branch's documentation
+        run: uv run --locked python -m atf_py.governance docs
+      - name: Audit retained browser component reports
+        run: >-
+          uv run --locked python -m atf_py.governance reports
+          artifacts/reports/component/playwright artifacts/reports/component/selenium
+      - name: Audit retained Shop reports
+        run: >-
+          uv run --locked python -m atf_py.governance reports --shop
+          artifacts/reports/shop/playwright artifacts/reports/shop/selenium

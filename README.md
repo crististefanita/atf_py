@@ -73,6 +73,7 @@ flowchart LR
 
 ```powershell
 uv sync --locked
+mvn -B -ntp -f bridges/reporting/pom.xml validate
 mvn -B -ntp -f bridges/reporting/pom.xml package
 mvn -B -ntp -f bridges/governance/pom.xml package
 uv run --locked pytest

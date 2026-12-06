@@ -9,6 +9,16 @@
 
 Rularea implicită nu deschide un browser. Calificarea Shop cere toate cele șase cazuri în aceeași rulare pe fiecare motor.
 
+## Verificare automată
+
+GitHub Actions rulează pe Windows și Linux la push și la cererile de integrare pentru ambele ediții. Verifică instalarea din lockfile, Ruff și selecția pytest implicită.
+
+Același job construiește punțile Java, verifică documentația ramurii și auditează rapoartele păstrate. Componentele în browser și scenariile Shop se selectează explicit.
+
+[Workflow de verificare](../../.github/workflows/verify.yml) · [Perimetrul auditului](../Reporting.md)
+
+## Selecții cu browser
+
 <details>
 <summary><strong>Comenzi pentru selecții explicite</strong></summary>
 
