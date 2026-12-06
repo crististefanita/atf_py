@@ -54,6 +54,7 @@ flowchart LR
 | Playwright · Selenium | Chromium și Chrome desktop |
 | Java 21 · Maven · Extent j31 | Punte locală și HTML auditabil |
 | Governance Kit g19 și Ruff | Reguli de documentație și calitate Python |
+| LangGraph și SQLite | Checkpoint opțional și reluarea reviziei |
 
 </details>
 

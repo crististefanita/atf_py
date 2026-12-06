@@ -5,6 +5,13 @@ description = "Python UI automation with interchangeable browser engines and aud
 requires-python = ">=3.13,<3.15"
 dependencies = ["httpx>=0.28,<1", "playwright>=1.55,<2", "selenium>=4.35,<5"]
 
+[project.optional-dependencies]
+pilot = [
+    "langgraph>=1.2.25,<2",
+    "langgraph-checkpoint-sqlite>=3.1.3,<4",
+    "langsmith>=0.4,<1",
+]
+
 [build-system]
 requires = ["hatchling>=1.27,<2"]
 build-backend = "hatchling.build"

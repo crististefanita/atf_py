@@ -27,12 +27,17 @@ def sha256(path: Path) -> str:
         return file_digest(source, "sha256").hexdigest()
 
 
-def java_command(root: Path, bridge: str, entry: str) -> list[str]:
+def java_classpath(root: Path, bridge: str) -> tuple[Path, Path]:
     target = root / "bridges" / bridge / ("cli/target" if bridge == "governance" else "target")
-    jars = target / "lib"
-    if not (target / "classes").is_dir() or not list(jars.glob("*.jar")):
+    classes, jars = target / "classes", target / "lib"
+    if not classes.is_dir() or not list(jars.glob("*.jar")):
         raise ValueError(f"Build the {bridge} bridge with Maven before running its checks.")
-    return ["java", "-cp", os.pathsep.join(map(str, (target / "classes", jars / "*"))), entry]
+    return classes, jars
+
+
+def java_command(root: Path, bridge: str, entry: str) -> list[str]:
+    classes, jars = java_classpath(root, bridge)
+    return ["java", "-cp", os.pathsep.join(map(str, (classes, jars / "*"))), entry]
 
 
 class Transport:

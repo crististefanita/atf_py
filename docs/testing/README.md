@@ -3,6 +3,7 @@
 | Selecție | Ce verifică | Dependențe |
 |---|---|---|
 | Implicită | Configurație, contracte API și Shop, surse RAG, transportul rapoartelor și paritate offline | Python și Git |
+| Pilot LangGraph | Checkpoint între procese, reluare nativă și respingerea intrărilor schimbate | Extra opțional `pilot` și puntea de raportare |
 | Dovezi păstrate | Audit Extent, recipise pytest, captură și reluare RAG | Java 21 și punțile construite |
 | Componentă browser | Acțiuni, trafic și captură în browser real | SDK browser și Java 21 |
 | Shop | Catalog și cinci achiziții pe ținta demo | Browser, Java 21 și cont sintetic |
@@ -32,6 +33,7 @@ Alege cel mai mic test care observă comportamentul. Pentru o execuție reală �
 | Identitatea și integritatea raportului | [Reconciliere nativă](../../tests/test_contracts.py) | pytest respinge HTML-ul modificat. Fiecare set publicat păstrează recipisa, auditul și Extent. |
 | Transport și paritate Shop | [Teste de închidere](../../tests/test_extent_transport.py) · [Test de paritate](../../tests/governance/test_shop_report_parity.py) | pytest verifică închiderea și compară offline seturile Shop păstrate. |
 | Captură și reluare RAG | [Verificări pe dovezi native](../../tests/governance/rag_extent_proof.py) | pytest verifică ambele motoare și respinge dovezile schimbate sau HTML-ul invalid. |
+| Checkpoint și reluare în pilot | [Proba de componentă LangGraph](../../tests/governance/rag_pilot_proof.py) | Procesele noi verifică ambele rulări Shop păstrate și resping intrările schimbate. |
 
 <details>
 <summary><strong>Selectori pytest pentru verificări punctuale</strong></summary>

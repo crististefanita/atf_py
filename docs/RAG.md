@@ -41,16 +41,63 @@ flowchart LR
 
 Commitul reviziei identifică sursa citată. Catalogul indică producătorul rulării păstrate. Pentru calificarea checkoutului curent, folosește modul pentru sursa curentă din verificatorul de raportare.
 
-## Model de integrare cu LangGraph
+## Pilotul LangGraph
 
-ATF-PY oferă comenzi native de captură și reluare. Contractul de mai jos arată cum le poate orchestra un flux extern opțional în LangGraph.
+Pilotul opțional se oprește după recuperarea citărilor Git. Un checkpoint SQLite permite unui proces nou să reia revizia și să verifice dovezile originale pytest și Extent.
 
-| Pas | Contract |
+```mermaid
+%%{init: {"theme":"neutral","themeVariables":{"fontSize":"15px"},"flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":20,"padding":8}}}%%
+flowchart LR
+    accTitle: Checkpoint și revizie nativă
+    accDescr: Citările sunt salvate înaintea verificării. La reluare se verifică intrările fixate, iar verdictul nativ duce la revizie sau refuz.
+    Cite["Citări"] -->|salvează| Checkpoint["SQLite"]
+    Checkpoint -->|reia| Verify["Verificare nativă"]
+    Verify -->|reușită| Review["Revizie umană"]
+    Verify -->|eșec| Refusal["Refuz"]
+```
+
+<details>
+<summary><strong>Legendă — checkpoint și verdict</strong></summary>
+
+- Checkpointul fixează commitul, întrebarea, căile rapoartelor, cele trei amprente și amprenta verificatorului.
+- Verificatorul folosește fazele și codul de ieșire pytest și inspectează HTML-ul Extent original.
+- `HUMAN_REVIEW` cere decizia unui operator. Verdictul are domeniul `CAPTURED_EVIDENCE_ONLY`.
+
+</details>
+
+
+<details>
+<summary><strong>Referințe — graf și dovezi</strong></summary>
+
+[Implementarea pilotului](../src/atf_py/rag_pilot.py) · [Proba de componentă](../tests/governance/rag_pilot_proof.py) · [Persistență LangGraph](https://docs.langchain.com/oss/python/langgraph/persistence)
+
+</details>
+
+| Pas | Rezultat |
 |---|---|
-| Captură | Rulează comanda nativă cu o întrebare și recipisa pytest originală. Păstrează revizia JSON împreună cu commitul revizuit. |
-| Punct de reluare | Păstrează revizia JSON originală și setul de rapoarte asociat pentru același checkout al proiectului. |
-| Reluare | Rulează verificarea nativă înainte de a folosi o citare sau verdictul. Trimite erorile de reluare la revizie umană. |
-| Prezentare | Explică rezultatul pe baza citărilor verificate și a verdictului nativ. Identifică dovezile istorice prin commitul producător. |
+| Pauză | Folosește un fișier SQLite nou, în afara checkoutului. Graful salvează citările și întoarce `PAUSED`, cu `verify` ca pas următor. |
+| Reluare | Furnizează aceeași întrebare și recipisă împreună cu checkpointul salvat. Graful verifică intrările fixate înaintea și în timpul verificării native. |
+| Reîncercare | Reia același checkpoint pentru a reconfirma intrările și a repeta verificarea nativă. |
+| Refuz | O rulare verificată cu verdict de eșec întoarce `NATIVE_REFUSAL` și codul 1. Intrările schimbate sau checkpointul invalid întorc codul 2 și o indicație de remediere. |
+
+Folosește un checkpoint creat de rularea ta. La `PILOT-INPUT-CHANGED`, restaurează intrările fixate sau pornește o nouă revizie. Păstrează cele trei fișiere originale împreună.
+
+<details>
+<summary><strong>Construiește puntea de raportare, apoi pune revizia pe pauză și reia-o</strong></summary>
+
+```powershell
+mvn -B -ntp -f bridges/reporting/pom.xml validate
+mvn -B -ntp -f bridges/reporting/pom.xml package
+uv sync --locked --extra pilot
+$reviewDir = (Resolve-Path '<existing-external-directory>').Path
+$checkpoint = Join-Path $reviewDir 'shop-review.sqlite'
+$review = @('--checkpoint', $checkpoint, '--receipt', 'artifacts/reports/shop/playwright/native.json', '--query', 'invoice comparison')
+uv run --locked --extra pilot python -m atf_py.rag_pilot pause @review
+uv run --locked --extra pilot python -m atf_py.rag_pilot resume @review
+uv run --locked --extra pilot pytest -q tests/governance/rag_pilot_proof.py
+```
+
+</details>
 
 <details>
 <summary><strong>Captură și reluare cu puntea de raportare construită</strong></summary>
