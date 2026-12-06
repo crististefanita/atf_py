@@ -9,6 +9,7 @@ from hashlib import file_digest
 from io import BufferedReader, BufferedWriter
 from pathlib import Path
 from queue import Empty, Queue
+from shutil import which
 from threading import Thread
 from time import monotonic
 
@@ -35,9 +36,17 @@ def java_classpath(root: Path, bridge: str) -> tuple[Path, Path]:
     return classes, jars
 
 
-def java_command(root: Path, bridge: str, entry: str) -> list[str]:
+def resolve_java_executable() -> Path:
+    executable = which("java.exe" if os.name == "nt" else "java")
+    if executable is None:
+        raise FileNotFoundError("Set PATH to the Java executable for the reporting verifier.")
+    return Path(executable).resolve(strict=True)
+
+
+def java_command(root: Path, bridge: str, entry: str, *, java_executable: Path | None = None) -> list[str]:
     classes, jars = java_classpath(root, bridge)
-    return ["java", "-cp", os.pathsep.join(map(str, (classes, jars / "*"))), entry]
+    launcher = "java" if java_executable is None else str(java_executable)
+    return [launcher, "-cp", os.pathsep.join(map(str, (classes, jars / "*"))), entry]
 
 
 class Transport:

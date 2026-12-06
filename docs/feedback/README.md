@@ -4,6 +4,7 @@
 
 | ID | Change | Evidence |
 |---|---|---|
+| PY-014 | Pin the Java verifier by resolved path and SHA-256. Refuse a changed launcher before running native verification. | [RAG pilot](../RAG.md) · [Component proof](../../tests/governance/rag_pilot_proof.py) |
 | PY-013 | Add the optional LangGraph pilot with a durable checkpoint and native evidence review. | [RAG pilot](../RAG.md) · [Component proof](../../tests/governance/rag_pilot_proof.py) |
 | PY-012 | Align live documentation with the UI, Extent and RAG contracts. Record the optional LangGraph integration boundary. | [UI catalog](../architecture/UI.md) · [RAG review](../RAG.md) |
 | PY-011 | Bound Extent cleanup and check Shop parity using the retained reports from both engines. | [Reporting](../Reporting.md) · [Testing strategy](../testing/README.md) |

@@ -60,6 +60,7 @@ flowchart LR
 <summary><strong>Legend — checkpoint and verdict</strong></summary>
 
 - The checkpoint binds the commit, query, report paths, three hashes and verifier fingerprint.
+- The pilot also pins the resolved Java launcher path and its SHA-256.
 - The verifier uses the native pytest phases and exit code and inspects the original Extent HTML.
 - `HUMAN_REVIEW` asks for an operator decision. Its scope is `CAPTURED_EVIDENCE_ONLY`.
 
@@ -76,11 +77,13 @@ flowchart LR
 | Step | Result |
 |---|---|
 | Pause | Use a new SQLite file outside the checkout. The graph saves citations and returns `PAUSED` with `verify` as its next step. |
-| Resume | Supply the same query and receipt with the saved checkpoint. The graph checks the pinned inputs before and during native verification. |
+| Resume | Supply the same query and receipt. The pilot checks the Java launcher selected by PATH and uses its pinned absolute path to inspect Extent. |
 | Retry | Resume the same checkpoint again to recheck the inputs and replay native verification. |
 | Refusal | A verified failing run returns `NATIVE_REFUSAL` with exit 1. Input drift or an invalid checkpoint exits 2 with a repair message. |
 
 Use a checkpoint created by your own pilot run. On `PILOT-INPUT-CHANGED`, restore the pinned inputs or pause a new review. Keep the original three report files together.
+
+Changing either the launcher path or its bytes produces `PILOT-INPUT-CHANGED`. For a version 1 checkpoint, pause again in a new file to record the launcher.
 
 <details>
 <summary><strong>Build the reporting bridge, then pause and resume</strong></summary>

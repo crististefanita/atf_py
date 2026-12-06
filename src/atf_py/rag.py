@@ -115,7 +115,9 @@ def report_fingerprints(
     return tuple(sorted(rows))
 
 
-def capture(root: Path, query: str, files: Iterable[Path]) -> Review:
+def capture(
+    root: Path, query: str, files: Iterable[Path], *, java_executable: Path | None = None
+) -> Review:
     root = root.resolve()
     paths = tuple(files)
     if len(paths) != 1:
@@ -127,7 +129,7 @@ def capture(root: Path, query: str, files: Iterable[Path]) -> Review:
         evidence = report_fingerprints(root, directory, snapshot)
         try:
             verify_publications(root)
-            verified = verify_run(root, snapshot)
+            verified = verify_run(root, snapshot, java_executable=java_executable)
             native = json.loads((snapshot / "native.json").read_text(encoding="utf-8"))
             if type(native["exitCode"]) is not int:
                 raise ValueError("Use the original pytest exit code.")

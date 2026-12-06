@@ -18,12 +18,18 @@ from langsmith import tracing_context
 from . import rag
 from .core import project_root
 from .governance import runner_inputs
-from .reporting import java_classpath
+from .reporting import java_classpath, resolve_java_executable
 from .reporting import sha256 as file_digest
 
 _THREAD = {"configurable": {"thread_id": "atf-py-review"}}
 _SCOPE = "CAPTURED_EVIDENCE_ONLY"
+_CHECKPOINT_SCHEMA = 2
 _INPUT_ERRORS = (OSError, ValueError, subprocess.SubprocessError)
+
+
+class VerifierExecutable(TypedDict):
+    path: str
+    sha256: str
 
 
 class PilotInputs(TypedDict):
@@ -32,6 +38,7 @@ class PilotInputs(TypedDict):
     query: str
     evidence: dict[str, str]
     verifier_sha256: str
+    verifier_executable: VerifierExecutable
 
 
 class PilotState(TypedDict, total=False):
@@ -41,6 +48,7 @@ class PilotState(TypedDict, total=False):
 
 
 def _inputs(root: Path, receipt: Path, query: str) -> PilotInputs:
+    executable = resolve_java_executable()
     directory = rag.report_directory(root, receipt)
     values = runner_inputs(root)
     classes, libraries = java_classpath(root, "reporting")
@@ -48,7 +56,8 @@ def _inputs(root: Path, receipt: Path, query: str) -> PilotInputs:
         if path.is_file():
             values[path.relative_to(root).as_posix()] = file_digest(path)
     return {
-        "schema_version": 1,
+        "schema_version": _CHECKPOINT_SCHEMA,
+        "verifier_executable": {"path": str(executable), "sha256": file_digest(executable)},
         "commit": rag.source_commit(root),
         "query": query,
         "evidence": dict(rag.report_fingerprints(root, directory)),
@@ -87,7 +96,8 @@ def review(root: Path, mode: str, checkpoint: Path, receipt: Path, query: str) -
 
     def verify(state: PilotState) -> PilotState:
         try:
-            native = rag.capture(root, query, [receipt])
+            executable = Path(state["inputs"]["verifier_executable"]["path"])
+            native = rag.capture(root, query, [receipt], java_executable=executable)
         except _INPUT_ERRORS as error:
             _require_same_inputs(root, receipt, query, state["inputs"])
             raise ValueError(f"PILOT-NATIVE: {error}") from error
@@ -141,6 +151,8 @@ def review(root: Path, mode: str, checkpoint: Path, receipt: Path, query: str) -
             raise ValueError(
                 "PILOT-CHECKPOINT: pause again in a new file to capture the complete boundary."
             )
+        if state["inputs"].get("schema_version") != _CHECKPOINT_SCHEMA:
+            raise ValueError("PILOT-CHECKPOINT: pause again in a new file to pin the verifier executable.")
         if not isinstance(state.get("citations"), list):
             raise ValueError("PILOT-CHECKPOINT: restore the saved citation state.")
 
@@ -150,6 +162,7 @@ def review(root: Path, mode: str, checkpoint: Path, receipt: Path, query: str) -
             "commit": state["inputs"]["commit"],
             "citations": state["citations"],
             "evidence": state["inputs"]["evidence"],
+            "verifier_executable": state["inputs"]["verifier_executable"],
         }
         if mode == "pause":
             return {**result, "state": "PAUSED", "next": "verify"}

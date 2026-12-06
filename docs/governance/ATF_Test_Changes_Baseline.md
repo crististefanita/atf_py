@@ -174,3 +174,30 @@ testChanges:
 ```
 
 </details>
+
+<details>
+<summary><strong>Native receipts for verifier executable pinning</strong></summary>
+
+```yaml
+testChanges:
+  - id: PY-014-PILOT-EN
+    status: VERIFIED
+    base: b9ed4b79272a1c93c421cfd4a21d5e6c1033aae8
+    expires: 2027-01-03
+    reason: Qualify the refusal of verifier executable path and byte changes during LangGraph resume.
+    proof: 'python -m pytest -o junit_family=xunit1 tests/governance/change_proof.py::test_accepts_reviewed_test_changes'
+    evidenceSha256: 92428d56fe93fb246c1b1f8bda70394ecc24752ca020a357f1a2e87ec9e9831f
+    paths:
+      - tests/governance/rag_pilot_proof.py
+  - id: PY-014-PILOT-RO
+    status: VERIFIED
+    base: 5cf6230a541348877b1ce68c28f9b888793d8644
+    expires: 2027-01-03
+    reason: Qualify the refusal of verifier executable path and byte changes during LangGraph resume.
+    proof: 'python -m pytest -o junit_family=xunit1 tests/governance/change_proof.py::test_accepts_reviewed_test_changes'
+    evidenceSha256: b649baf9abc49d98d61335db1a6997170e35caeb5b6059d5a9b2d6c296c043ad
+    paths:
+      - tests/governance/rag_pilot_proof.py
+```
+
+</details>

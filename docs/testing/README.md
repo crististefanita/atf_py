@@ -33,7 +33,7 @@ Choose the smallest test that observes the behavior. Open the catalog for an ori
 | Report identity and integrity | [Native reconciliation](../../tests/test_contracts.py) | pytest rejects changed HTML. Each published set retains the native receipt, audit and Extent. |
 | Transport and Shop parity | [Cleanup tests](../../tests/test_extent_transport.py) · [Parity test](../../tests/governance/test_shop_report_parity.py) | pytest checks shutdown and compares the retained Shop sets offline. |
 | RAG capture and replay | [Native evidence checks](../../tests/governance/rag_extent_proof.py) | pytest verifies both engines and refuses altered evidence or invalid HTML. |
-| Pilot checkpoint and resume | [LangGraph component proof](../../tests/governance/rag_pilot_proof.py) | New processes check both retained Shop runs and refuse changed inputs. |
+| Pilot checkpoint and resume | [LangGraph component proof](../../tests/governance/rag_pilot_proof.py) | New processes check both retained Shop runs. The pilot refuses a changed Java launcher path or bytes and preserves the checkpoint. |
 
 <details>
 <summary><strong>Targeted pytest selectors</strong></summary>
