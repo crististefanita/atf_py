@@ -19,11 +19,10 @@ The native pytest run records the verdict. Extent explains the result with actio
 flowchart LR
     accTitle: How a Shop case produces evidence
     accDescr: The case supplies expectations and the browser supplies observations. Validation records the evidence in Extent.
-    Py["pytest"] -->|selects| Shop["Shop case"]
-    Shop -->|uses| UI["Browser"]
-    Shop -->|sets expectations| Checks["Validation"]
-    UI -->|returns observations| Checks
-    Checks -->|records evidence| Extent["Extent HTML"]
+    Shop["Shop case"] -->|drives| UI["Browser"]
+    Shop -->|expectations| Checks["Validation"]
+    UI -->|observations| Checks
+    Checks -->|records| Extent["Extent HTML"]
 ```
 
 <details>

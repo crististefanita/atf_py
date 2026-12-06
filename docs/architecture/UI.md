@@ -51,9 +51,7 @@ ui.open(component_url)
 ui.fill("Enter the component value", "#input", "ATF")
 ui.select("Choose the second option", "#selector", "Second")
 ui.click("Read the component result", "#action")
-result = ui.wait(
-    "Component result settles", lambda: ui.observe("#result"), lambda value: bool(value.text)
-)
+result = ui.wait("Component result settles", lambda: ui.observe("#result"), lambda value: bool(value.text))
 ui.validate(
     "Component reports the chosen value",
     [compare("UI result", "ATF / Second / confirmed", result.text)],
