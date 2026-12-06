@@ -10,9 +10,17 @@ from .core import project_root
 from .reporting import java_command, sha256
 
 
-def _java(root: Path, bridge: str, entry: str, args=(), payload: dict | None = None):
+def _java(
+    root: Path,
+    bridge: str,
+    entry: str,
+    args=(),
+    payload: dict | None = None,
+    *,
+    java_executable: Path | None = None,
+):
     result = subprocess.run(
-        [*java_command(root, bridge, entry), *map(str, args)],
+        [*java_command(root, bridge, entry, java_executable=java_executable), *map(str, args)],
         cwd=root,
         check=True,
         timeout=180,
@@ -145,7 +153,14 @@ def match_run(directory: Path, native: dict) -> dict:
     return audit
 
 
-def verify_run(root: Path, directory: Path, *, shop: bool = False, current_source: bool = False) -> dict:
+def verify_run(
+    root: Path,
+    directory: Path,
+    *,
+    shop: bool = False,
+    current_source: bool = False,
+    java_executable: Path | None = None,
+) -> dict:
     native = json.loads((directory / "native.json").read_text(encoding="utf-8"))
     audit = match_run(directory, native)
     if current_source and native.get("sourceInputs") != runner_inputs(root):
@@ -160,7 +175,13 @@ def verify_run(root: Path, directory: Path, *, shop: bool = False, current_sourc
             raise ValueError(
                 "REPORT-SHOP: qualification requires all six unchanged scenario identities to pass."
             )
-    findings = _java(root, "reporting", "com.atf.reporting.bridge.PublishedEvidenceAudit", (directory,))
+    findings = _java(
+        root,
+        "reporting",
+        "com.atf.reporting.bridge.PublishedEvidenceAudit",
+        (directory,),
+        java_executable=java_executable,
+    )
     if findings:
         raise ValueError("REPORT-EXTENT: " + "\n".join(findings))
     return {"engine": audit["engine"], "cases": len(audit["cases"]), "htmlSha256": audit["htmlSha256"]}

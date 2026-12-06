@@ -4,6 +4,7 @@
 
 | ID | Schimbare | Dovadă |
 |---|---|---|
+| PY-014 | Fixează verificatorul Java prin calea rezolvată și SHA-256. Respinge schimbarea lansatorului înaintea verificării native. | [Pilot RAG](../RAG.md) · [Probă de componentă](../../tests/governance/rag_pilot_proof.py) |
 | PY-013 | Adaugă pilotul opțional LangGraph, cu checkpoint persistent și revizia dovezilor native. | [Pilot RAG](../RAG.md) · [Probă de componentă](../../tests/governance/rag_pilot_proof.py) |
 | PY-012 | Aliniază documentația live cu contractele UI, Extent și RAG. Definește granița integrării opționale cu LangGraph. | [Catalog UI](../architecture/UI.md) · [Revizie RAG](../RAG.md) |
 | PY-011 | Limitează cleanup-ul Extent și verifică paritatea Shop din rapoartele păstrate ale ambelor motoare. | [Raportare](../Reporting.md) · [Strategia de testare](../testing/README.md) |

@@ -1,6 +1,7 @@
 """Verify the LangGraph review boundary without allocating a browser."""
 
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -11,6 +12,7 @@ import pytest
 
 from atf_py import rag, rag_pilot
 from atf_py.core import project_root
+from atf_py.reporting import resolve_java_executable, sha256
 
 _QUERY = "invoice comparison"
 
@@ -59,6 +61,9 @@ def test_resume_in_a_new_process_matches_native_evidence(tmp_path, engine):
     captured = json.loads(pause.stdout)
     assert (captured["state"], captured["next"]) == ("PAUSED", "verify")
     assert "native" not in captured and captured["citations"]
+    executable = resolve_java_executable()
+    expected_executable = {"path": str(executable), "sha256": sha256(executable)}
+    assert captured["verifier_executable"] == expected_executable
 
     resume = _command(root, "resume", checkpoint, receipt)
     assert resume.returncode == 0, resume.stderr
@@ -69,6 +74,7 @@ def test_resume_in_a_new_process_matches_native_evidence(tmp_path, engine):
         "commit": native.commit,
         "citations": captured["citations"],
         "evidence": dict(native.evidence),
+        "verifier_executable": expected_executable,
         "state": "HUMAN_REVIEW",
         "native": {"verdict": native.native_verdict, "engine": engine, "run_id": native.run_id},
     }
@@ -82,7 +88,7 @@ def test_changed_selection_and_original_files_stop_before_native_check(
     checkpoint = tmp_path / "review.sqlite"
     rag_pilot.review(root, "pause", checkpoint, copied_receipt, _QUERY)
 
-    def unexpected_native(*_args):
+    def unexpected_native(*_args, **_kwargs):
         pytest.fail("Changed inputs must stop before native verification.")
 
     monkeypatch.setattr(rag, "capture", unexpected_native)
@@ -106,14 +112,67 @@ def test_changed_selection_and_original_files_stop_before_native_check(
         rag_pilot.review(root, "resume", checkpoint, copied_receipt, _QUERY)
 
 
+def test_resume_refuses_changed_verifier_path_and_bytes(tmp_path, copied_receipt, monkeypatch):
+    root = project_root()
+    checkpoint = tmp_path / "jdk-review.sqlite"
+    name = "java.exe" if os.name == "nt" else "java"
+    original_path = os.environ["PATH"]
+    original = b"original launcher fixture"
+    launchers = []
+    for name_in_path in ("jdk one", "jdk two"):
+        folder = tmp_path / name_in_path
+        folder.mkdir()
+        launcher = folder / name
+        launcher.write_bytes(original)
+        launcher.chmod(0o755)
+        launchers.append(launcher)
+    first, second = launchers
+
+    def select(launcher):
+        monkeypatch.setenv("PATH", str(launcher.parent) + os.pathsep + original_path)
+
+    select(first)
+    captured = rag_pilot.review(root, "pause", checkpoint, copied_receipt, _QUERY)
+    assert captured["verifier_executable"] == {"path": str(first.resolve()), "sha256": sha256(first)}
+    original_checkpoint = checkpoint.read_bytes()
+
+    select(second)
+    assert sha256(first) == sha256(second)
+    rejected = _command(root, "resume", checkpoint, copied_receipt)
+    assert rejected.returncode == 2 and rejected.stdout == ""
+    assert "PILOT-INPUT-CHANGED" in rejected.stderr and "verifier_executable" in rejected.stderr
+
+    select(first)
+    first.write_bytes(original + b" changed")
+    rejected = _command(root, "resume", checkpoint, copied_receipt)
+    assert rejected.returncode == 2 and rejected.stdout == ""
+    assert "PILOT-INPUT-CHANGED" in rejected.stderr and "verifier_executable" in rejected.stderr
+    assert checkpoint.read_bytes() == original_checkpoint
+
+
+def test_legacy_checkpoint_requires_a_new_pause(tmp_path, copied_receipt, monkeypatch):
+    root = project_root()
+    checkpoint = tmp_path / "legacy.sqlite"
+    with monkeypatch.context() as legacy:
+        legacy.setattr(rag_pilot, "_CHECKPOINT_SCHEMA", 1)
+        rag_pilot.review(root, "pause", checkpoint, copied_receipt, _QUERY)
+
+    original = checkpoint.read_bytes()
+    rejected = _command(root, "resume", checkpoint, copied_receipt)
+    assert rejected.returncode == 2 and rejected.stdout == ""
+    assert "PILOT-CHECKPOINT" in rejected.stderr and "pin the verifier executable" in rejected.stderr
+    assert checkpoint.read_bytes() == original
+
+
 def test_native_failure_and_finished_retry_keep_native_authority(tmp_path, copied_receipt, monkeypatch):
     root = project_root()
     checkpoint = tmp_path / "review.sqlite"
     captured = rag_pilot.review(root, "pause", checkpoint, copied_receipt, _QUERY)
     calls = []
 
-    def native_failure(root, query, receipts):
+    def native_failure(root, query, receipts, *, java_executable):
         assert query == _QUERY and receipts == [copied_receipt]
+        assert java_executable == Path(captured["verifier_executable"]["path"])
         calls.append(receipts[0])
         return rag.Review(
             query,

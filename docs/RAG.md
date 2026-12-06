@@ -60,6 +60,7 @@ flowchart LR
 <summary><strong>Legendă — checkpoint și verdict</strong></summary>
 
 - Checkpointul fixează commitul, întrebarea, căile rapoartelor, cele trei amprente și amprenta verificatorului.
+- Pilotul fixează și calea rezolvată a lansatorului Java, împreună cu amprenta SHA-256.
 - Verificatorul folosește fazele și codul de ieșire pytest și inspectează HTML-ul Extent original.
 - `HUMAN_REVIEW` cere decizia unui operator. Verdictul are domeniul `CAPTURED_EVIDENCE_ONLY`.
 
@@ -76,11 +77,13 @@ flowchart LR
 | Pas | Rezultat |
 |---|---|
 | Pauză | Folosește un fișier SQLite nou, în afara checkoutului. Graful salvează citările și întoarce `PAUSED`, cu `verify` ca pas următor. |
-| Reluare | Furnizează aceeași întrebare și recipisă împreună cu checkpointul salvat. Graful verifică intrările fixate înaintea și în timpul verificării native. |
+| Reluare | Furnizează aceeași întrebare și recipisă. Pilotul verifică lansatorul Java selectat prin PATH și folosește calea absolută fixată pentru a inspecta Extent. |
 | Reîncercare | Reia același checkpoint pentru a reconfirma intrările și a repeta verificarea nativă. |
 | Refuz | O rulare verificată cu verdict de eșec întoarce `NATIVE_REFUSAL` și codul 1. Intrările schimbate sau checkpointul invalid întorc codul 2 și o indicație de remediere. |
 
 Folosește un checkpoint creat de rularea ta. La `PILOT-INPUT-CHANGED`, restaurează intrările fixate sau pornește o nouă revizie. Păstrează cele trei fișiere originale împreună.
+
+Schimbarea căii sau a octeților lansatorului produce `PILOT-INPUT-CHANGED`. Pentru un checkpoint versiunea 1, pornește o nouă pauză într-un alt fișier pentru a înregistra lansatorul.
 
 <details>
 <summary><strong>Construiește puntea de raportare, apoi pune revizia pe pauză și reia-o</strong></summary>

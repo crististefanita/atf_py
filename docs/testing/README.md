@@ -33,7 +33,7 @@ Alege cel mai mic test care observă comportamentul. Pentru o execuție reală �
 | Identitatea și integritatea raportului | [Reconciliere nativă](../../tests/test_contracts.py) | pytest respinge HTML-ul modificat. Fiecare set publicat păstrează recipisa, auditul și Extent. |
 | Transport și paritate Shop | [Teste de închidere](../../tests/test_extent_transport.py) · [Test de paritate](../../tests/governance/test_shop_report_parity.py) | pytest verifică închiderea și compară offline seturile Shop păstrate. |
 | Captură și reluare RAG | [Verificări pe dovezi native](../../tests/governance/rag_extent_proof.py) | pytest verifică ambele motoare și respinge dovezile schimbate sau HTML-ul invalid. |
-| Checkpoint și reluare în pilot | [Proba de componentă LangGraph](../../tests/governance/rag_pilot_proof.py) | Procesele noi verifică ambele rulări Shop păstrate și resping intrările schimbate. |
+| Checkpoint și reluare în pilot | [Proba de componentă LangGraph](../../tests/governance/rag_pilot_proof.py) | Procesele noi verifică ambele rulări Shop păstrate. Pilotul refuză schimbarea căii sau a octeților lansatorului Java și păstrează checkpointul. |
 
 <details>
 <summary><strong>Selectori pytest pentru verificări punctuale</strong></summary>
