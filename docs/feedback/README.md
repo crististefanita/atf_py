@@ -4,6 +4,7 @@
 
 | ID | Change | Evidence |
 |---|---|---|
+| PY-012 | Align live documentation with the UI, Extent and RAG contracts. Record the optional LangGraph integration boundary. | [UI catalog](../architecture/UI.md) · [RAG review](../RAG.md) |
 | PY-011 | Bound Extent cleanup and check Shop parity using the retained reports from both engines. | [Reporting](../Reporting.md) · [Testing strategy](../testing/README.md) |
 | PY-010 | Integrate the qualified Governance Kit g19 and verify it against the retained RAG and Extent evidence. | [J0 publication](https://github.com/crististefanita/atf_j0/commit/98b18ad0baa03785e233be0db5d03f09b71d9ddd) · [Library pins](../../lib/publications.json) |
 | PY-009 | Bind RAG to verified pytest and Extent evidence and map contracts to existing tests. | [RAG](../RAG.md) · [Testing strategy](../testing/README.md) |

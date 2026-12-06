@@ -12,6 +12,18 @@ Write code, comments, test messages and technical names in English. Translate ma
 
 A test case has one intent and independent expectations. A negative verdict keeps the values that explain the problem.
 
+## Documentation rules and repairs
+
+| Finding | Guide for the author |
+|---|---|
+| A paragraph mixes decisions | Keep one decision per paragraph and stay within 224 visible characters. Use a list for a sequence or a table for a comparison. |
+| A table is hard to scan | Use two to four columns. Give each column a single purpose and move long instructions into their own section. |
+| A diagram is difficult to follow | Use the compact Mermaid profile with `flowchart LR`. Show at least three nodes and two transitions. Keep the first README flow to six nodes and five stages at most. |
+| A diagram lacks context | Put a collapsed legend of two to five bullets directly below it. Follow it with separate collapsed source references. |
+| Setup commands interrupt the guide | Put execution commands in closed details. Keep a short explanation of when to run them visible. |
+
+[Documentation profile](../../bridges/governance/src/main/java/com/atf/governance/bridge/DocumentationProfile.java) · [Architecture example](../architecture/Architecture.md)
+
 ## Protected test changes
 
 The [protected paths](../../config/test-change-paths.txt) cover the pytest configuration and test tree. The shared gate checks them against an immutable Git base.

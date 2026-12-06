@@ -1,6 +1,6 @@
 # ATF-PY
 
-A Shop case declares what it expects and what it observes. Configuration selects Playwright or Selenium before browser startup.
+The same Shop case runs on Playwright or Selenium. Configuration selects the engine before the browser starts.
 
 The native pytest run records the verdict. Extent explains the result with actions, comparisons and screenshots taken at checkpoints.
 
@@ -17,19 +17,21 @@ The native pytest run records the verdict. Extent explains the result with actio
 ```mermaid
 %%{init: {"theme":"neutral","themeVariables":{"fontSize":"15px"},"flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":20,"padding":8}}}%%
 flowchart LR
+    accTitle: How a Shop case produces evidence
+    accDescr: The case supplies expectations and the browser supplies observations. Validation records the evidence in Extent.
     Py["pytest"] -->|selects| Shop["Shop case"]
-    Shop -->|observes| UI["Browser"]
-    UI -->|supplies| Rows["Comparisons"]
-    Rows -->|explain| Extent["Extent HTML"]
-    Rows -->|support| Verdict["pytest verdict"]
+    Shop -->|uses| UI["Browser"]
+    Shop -->|sets expectations| Checks["Validation"]
+    UI -->|returns observations| Checks
+    Checks -->|records evidence| Extent["Extent HTML"]
 ```
 
 <details>
 <summary><strong>Legend — ownership and evidence</strong></summary>
 
-- The runner adapter closes the browser before the final verdict.
-- The Shop case owns arithmetic and acceptance criteria.
-- The receipt binds pytest phases to the HTML report inventory.
+- The Shop case supplies expected values. The browser supplies observed state.
+- Validation records comparisons and captures in Extent.
+- pytest supplies the native verdict. The receipt ties its phases to the report inventory.
 
 </details>
 
@@ -81,6 +83,6 @@ uv run --locked pytest
 
 </details>
 
-For browser and Shop runs, follow the testing strategy selections. The UI guide shows the same operations on both engines.
+Use the testing strategy to choose a selection. The evidence catalog links to the original results for both engines.
 
 [Documentation map](docs/README.md) · [Testing strategy](docs/testing/README.md) · [Evidence catalog](artifacts/reports/README.md)

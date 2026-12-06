@@ -14,21 +14,17 @@ When two captures contain identical bytes, Extent embeds the first at its author
 
 ## Transport shutdown
 
-The reporting bridge uses JSON lines for requests and replies. A deadline or invalid reply stops the bridge.
-
-Shutdown closes both protocol pipes and the diagnostic pipe, including when a worker exceeds its join budget.
-
-The initial operation error stays visible. Cleanup problems appear as notes.
-
-The diagnostic reader drains stderr and records its byte count so subprocess output cannot block publication or expose report data in the error message.
+| Situation | What the transport does |
+|---|---|
+| Deadline or invalid protocol reply | Stops the JSON-lines bridge and preserves the original error. |
+| Shutdown | Closes both protocol pipes and stderr even if a worker exceeds its join budget. Cleanup failures are attached as notes. |
+| Subprocess diagnostics | Drains stderr and reports a byte count. |
 
 ## Offline Shop parity
 
-The parity test matches the six native Shop identities and compares ordered steps, API paths and statuses, business comparisons and screenshot presence.
+The offline pytest check opens both retained Shop sets. It compares all six case identities, ordered steps, API paths and statuses, business comparisons and screenshot presence.
 
-It checks generated ID and invoice relationships within each run.
-
-The source inventory and viewport must match across engines. The check reads the published native receipts, audits and HTML hashes for the existing Shop cohort.
+The two sets must share the source inventory and viewport. The check compares generated IDs and invoice relationships within each run.
 
 [Transport component tests](../tests/test_extent_transport.py) · [Shop parity test](../tests/governance/test_shop_report_parity.py)
 
@@ -37,7 +33,8 @@ The source inventory and viewport must match across engines. The check reads the
 | Mode | Question | Criteria |
 |---|---|---|
 | Retained evidence | Is the published evidence intact? | Reconcile native pytest phases, case identities, the audit and the original HTML. |
-| Current source | Does the evidence qualify this checkout? | Apply the same checks and require an exact match of the recorded input paths and SHA-256 digests. |
+| Shop selection | Does the run contain the complete Shop selection? | Add `--shop` to require all six identities with passing outcomes in each supplied run. |
+| Current source | Does the evidence qualify this checkout? | Add `--current-source` to require the exact input paths and SHA-256 digests in the receipt. |
 
 The producer commit identifies the original execution. The verifier is the checkout running the audit. The catalog records the producer separately from the retained files.
 
@@ -53,4 +50,4 @@ uv run --locked python -m atf_py.governance reports --current-source path/to/run
 
 </details>
 
-[Report catalog](../artifacts/reports/README.md) · [Publication pins](../lib/publications.json)
+[Report catalog](../artifacts/reports/README.md) · [Publication pins](../lib/publications.json) · [RAG review](RAG.md)

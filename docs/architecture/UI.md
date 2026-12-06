@@ -1,32 +1,73 @@
 # UI catalog
 
-A case uses the Ui type. At startup the adapter selects a provider; browser SDK calls stay in their respective modules.
+A case uses the `Ui` contract. The adapter selects a provider before browser startup. SDK calls stay in the provider.
 
-| Purpose | Contract | Interpretation |
+## One contract, two engines
+
+```mermaid
+%%{init: {"theme":"neutral","themeVariables":{"fontSize":"15px"},"flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":20,"padding":8}}}%%
+flowchart LR
+    accTitle: One UI contract across browser engines
+    accDescr: The test calls Ui, which delegates browser operations to either Playwright or Selenium.
+    Case["Test case"] -->|uses| Ui["Ui"]
+    Ui -->|delegates to| Browser["Browser"]
+    Browser -->|can use| Pw["Playwright"]
+    Browser -->|can use| Se["Selenium"]
+```
+
+<details>
+<summary><strong>Legend — provider boundaries</strong></summary>
+
+- Playwright opens an isolated Chromium context.
+- Selenium starts a Chrome driver and adjusts the window to the configured viewport.
+- The case owns locators and expected values. The provider returns observations.
+
+</details>
+
+
+<details>
+<summary><strong>References — contract and providers</strong></summary>
+
+[UI contract](../../src/atf_py/ui.py) · [Playwright](../../src/atf_py/playwright.py) · [Selenium](../../src/atf_py/selenium.py)
+
+</details>
+
+| Purpose | Contract | Behavior |
 |---|---|---|
-| Navigation | `open(url)` | HTTP(S) URL validated before opening. |
-| Interaction | `click`, `fill`, `select` | CSS or XPath. Entered values stay out of action records. |
-| Read | `observe`, `wait` | Explicit DOM state and a bounded wait. |
-| Validation | `validate` | Expected and observed values plus viewport capture. |
-| Traffic | `capture_traffic`, `traffic_since` | Original requests fenced by a marker. |
+| Navigation | `open(url)` | Validates the HTTP(S) URL before navigation. |
+| Interaction | `click`, `fill`, `select` | CSS or `xpath=` locators. The action record keeps only the action label and locator. |
+| Observation | `observe`, `wait` | Reads DOM state and polls until the predicate succeeds or the wait expires. |
+| Checkpoint | `validate` | Records explicit comparisons and a screenshot. It also accepts network comparisons. |
+| Traffic | `ui.browser.capture_traffic`, `traffic_marker`, `traffic_since` | Admits original requests from the selected origin and uses a marker to select recent observations. |
 
-## One common example
+## Example from the provider test
+
+The existing component test supplies `component_url` and the audited case supplies `ui`. The excerpt shows the DOM check. The full test also verifies the status, response and sensitive-field masking.
 
 ```python
 from atf_py.core import compare
 
-ui.fill("Enter catalog query", "#search-query", "Combination Pliers")
-ui.click("Submit product search", "[data-test='search-submit']")
-product = ui.wait(
-    "Configured product appears",
-    lambda: ui.observe("a[data-test^='product-']"),
-    lambda observation: observation.visible,
+ui.open(component_url)
+ui.fill("Enter the component value", "#input", "ATF")
+ui.select("Choose the second option", "#selector", "Second")
+ui.click("Read the component result", "#action")
+result = ui.wait(
+    "Component result settles", lambda: ui.observe("#result"), lambda value: bool(value.text)
 )
 ui.validate(
-    "Catalog query returns a product", [compare("Catalog result is visible", True, product.visible)]
+    "Component reports the chosen value",
+    [compare("UI result", "ATF / Second / confirmed", result.text)],
 )
 ```
 
-Playwright allocates an isolated Chromium context. Selenium allocates a Chrome driver and adjusts the window against the desired viewport.
+<details>
+<summary><strong>Run the existing component test on either engine</strong></summary>
 
-[Playwright](../../src/atf_py/playwright.py) · [Selenium](../../src/atf_py/selenium.py) · [Component check](../../tests/browser/test_provider.py)
+```powershell
+uv run --locked pytest --browser --engine playwright tests/browser/test_provider.py::test_real_provider_contract
+uv run --locked pytest --browser --engine selenium tests/browser/test_provider.py::test_real_provider_contract
+```
+
+</details>
+
+[Complete component test](../../tests/browser/test_provider.py) · [Browser configuration](Configuration.md)
