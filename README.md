@@ -52,7 +52,7 @@ flowchart LR
 | pytest | Selecție, faze și verdict nativ |
 | Playwright · Selenium | Chromium și Chrome desktop |
 | Java 21 · Maven · Extent j31 | Punte locală și HTML auditabil |
-| Governance Kit g14 și Ruff | Reguli de documentație și calitate Python |
+| Governance Kit g17 și Ruff | Reguli de documentație și calitate Python |
 
 </details>
 

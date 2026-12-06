@@ -1,15 +1,10 @@
 # Feedback și decizii
 
-## Deschis
-
-| ID | Observație | Criteriu de închidere |
-|---|---|---|
-| PY-001 | Controlul modificărilor cu recipise native pytest cere admitere în biblioteca comună. | Califică parserul la producător cu probe pozitive și negative. |
-
 ## Livrat
 
 | ID | Schimbare | Dovadă |
 |---|---|---|
+| PY-001 | Controlul comun acceptă XML-ul pytest original pentru modificarea Git protejată și respinge aceeași selecție în lipsa controlului. | [Modificări verificate](../governance/ATF_Test_Changes_Baseline.md) |
 | PY-BASE | Un contract neutru pentru două motoare, șase identități Shop și punte Extent comună. | [Strategia de testare](../testing/README.md) |
 | PY-RAG | Citări din Git și respingere la reluare cu dovadă schimbată. | [Contractul RAG](../RAG.md) |
 | PY-003 | Citește starea și numărul de elemente Playwright printr-o singură interogare DOM și așteaptă filtrele din catalog. | [Regresie pentru observații](../../tests/test_contracts.py) |
