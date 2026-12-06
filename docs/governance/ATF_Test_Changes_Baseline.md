@@ -57,3 +57,32 @@ testChanges:
 ```
 
 </details>
+
+<details>
+<summary><strong>Recipise originale pentru revizia dovezilor RAG</strong></summary>
+
+```yaml
+testChanges:
+  - id: PY-009-RAG-EN
+    status: VERIFIED
+    base: 98b65137f9717806541783855a325bcf1ccf8694
+    expires: 2027-01-03
+    reason: Bind RAG to original pytest and Extent files, and verify admission and replay with retained evidence.
+    proof: 'python -m pytest -o junit_family=xunit1 tests/governance/change_proof.py::test_accepts_reviewed_test_changes'
+    evidenceSha256: c9fe2ac08989aca02a3fac3374a0d91127dca782a0d346b03e67e8a85bc28b92
+    paths:
+      - tests/test_contracts.py
+      - tests/governance/rag_extent_proof.py
+  - id: PY-009-RAG-RO
+    status: VERIFIED
+    base: c98532056dd30a5ba3a4ef1f40b8967afabb10b8
+    expires: 2027-01-03
+    reason: Bind RAG to original pytest and Extent files, and verify admission and replay with retained evidence.
+    proof: 'python -m pytest -o junit_family=xunit1 tests/governance/change_proof.py::test_accepts_reviewed_test_changes'
+    evidenceSha256: 14921046c36b3dc39e0bee83bf46ee372de9eeab48f655ec4f8d4f8ee4637ed1
+    paths:
+      - tests/test_contracts.py
+      - tests/governance/rag_extent_proof.py
+```
+
+</details>

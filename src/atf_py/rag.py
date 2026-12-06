@@ -9,10 +9,15 @@ from collections.abc import Iterable
 from dataclasses import asdict, dataclass
 from hashlib import sha256
 from pathlib import Path, PurePosixPath
+from tempfile import TemporaryDirectory
+
+from .governance import verify_publications, verify_run
 
 _WORDS = re.compile(r"[a-zA-Z][a-zA-Z_]{1,39}")
 _ROOTS = {"src", "tests", "docs", "config"}
 _SUFFIXES = {".md", ".py", ".toml", ".properties"}
+_REPORT_FILES = ("native.json", "audit.json", "extent-report.html")
+_MAX_REPORT_BYTES = 32_000_000
 
 
 def _git(root: Path, *args: str) -> bytes:
@@ -74,50 +79,82 @@ class Review:
     query: str
     commit: str
     native_verdict: str
+    engine: str
+    run_id: str
     evidence: tuple[tuple[str, str], ...]
     citations: tuple[Citation, ...]
 
 
-def _inputs(root: Path, files: Iterable[Path]) -> tuple[tuple[str, str], ...]:
+def _evidence(root: Path, directory: Path, snapshot: Path | None = None) -> tuple[tuple[str, str], ...]:
+    if not directory.is_relative_to(root):
+        raise ValueError("RAG-EVIDENCE: select an original report directory inside the project.")
     rows = []
-    for file in files:
-        resolved = (root / file).resolve(strict=True)
-        if (
-            not resolved.is_relative_to(root)
-            or not resolved.is_file()
-            or resolved.stat().st_size > 32_000_000
-        ):
-            raise ValueError("RAG-EVIDENCE: select a bounded file inside the project.")
-        rows.append((resolved.relative_to(root).as_posix(), sha256(resolved.read_bytes()).hexdigest()))
-    if not rows or len(set(rows)) != len(rows):
-        raise ValueError("RAG-EVIDENCE: supply a unique inventory of native evidence.")
+    for name in _REPORT_FILES:
+        path = directory / name
+        if path.is_symlink() or not path.is_file():
+            raise ValueError(f"RAG-EVIDENCE: restore the original {name} in the report directory.")
+        with path.open("rb") as source:
+            data = source.read(_MAX_REPORT_BYTES + 1)
+        if len(data) > _MAX_REPORT_BYTES:
+            raise ValueError(f"RAG-EVIDENCE: {name} exceeds the report size limit.")
+        rows.append((path.relative_to(root).as_posix(), sha256(data).hexdigest()))
+        if snapshot is not None:
+            (snapshot / name).write_bytes(data)
     return tuple(sorted(rows))
 
 
 def capture(root: Path, query: str, files: Iterable[Path]) -> Review:
     root = root.resolve()
     paths = tuple(files)
-    evidence = _inputs(root, paths)
-    if len(paths) != 1:
-        raise ValueError("RAG-EVIDENCE: capture one native pytest receipt per review.")
-    native = json.loads((root / paths[0]).read_text(encoding="utf-8"))
-    if native.get("runner") != "pytest" or type(native.get("exitCode")) is not int:
-        raise ValueError(
-            "RAG-EVIDENCE: capture the original pytest receipt with its native process verdict."
-        )
-    verdict = "PASS" if native["exitCode"] == 0 else "FAIL"
-    citations = tuple(retrieve(root, query))
+    if len(paths) != 1 or paths[0].name != "native.json":
+        raise ValueError("RAG-EVIDENCE: select native.json alongside its original audit and Extent report.")
+    directory = (root / paths[0]).parent.resolve()
     commit = _git(root, "rev-parse", "--verify", "HEAD^{commit}").decode("ascii").strip()
-    if any(citation.commit != commit for citation in citations) or evidence != _inputs(root, paths):
-        raise ValueError("RAG-EVIDENCE: Git or the evidence changed during capture. Capture again.")
-    return Review(query, commit, verdict, evidence, citations)
+    with TemporaryDirectory(prefix="atf-py-rag-") as work:
+        snapshot = Path(work)
+        evidence = _evidence(root, directory, snapshot)
+        try:
+            verify_publications(root)
+            verified = verify_run(root, snapshot)
+            native = json.loads((snapshot / "native.json").read_text(encoding="utf-8"))
+            if type(native["exitCode"]) is not int:
+                raise ValueError("Use the original pytest exit code.")
+        except (
+            AttributeError,
+            KeyError,
+            OSError,
+            TypeError,
+            ValueError,
+            subprocess.SubprocessError,
+        ) as error:
+            raise ValueError(
+                f"RAG-EVIDENCE: cannot reconcile the original pytest and Extent run. {error}"
+            ) from error
+
+    citations = tuple(retrieve(root, query))
+    head = _git(root, "rev-parse", "--verify", "HEAD^{commit}").decode("ascii").strip()
+    if head != commit or any(citation.commit != commit for citation in citations):
+        raise ValueError("RAG-EVIDENCE: Git changed during capture. Capture again.")
+    if evidence != _evidence(root, directory):
+        raise ValueError("RAG-EVIDENCE: the original evidence changed during capture. Capture again.")
+    verdict = "PASS" if native["exitCode"] == 0 else "FAIL"
+    return Review(query, commit, verdict, verified["engine"], native["runId"], evidence, citations)
 
 
 def replay(root: Path, review: Review) -> Review:
+    root = root.resolve()
+    receipts = [Path(path) for path, _ in review.evidence if Path(path).name == "native.json"]
+    if len(review.evidence) != len(_REPORT_FILES) or len(receipts) != 1:
+        raise ValueError("RAG-REPLAY: recapture the complete original pytest and Extent report set.")
     try:
-        current = capture(root, review.query, [Path(path) for path, _ in review.evidence])
-    except (OSError, ValueError) as error:
-        raise ValueError("RAG-REPLAY: restore the captured Git sources and native evidence.") from error
+        directory = (root / receipts[0]).parent.resolve()
+        if _evidence(root, directory) != review.evidence:
+            raise ValueError("The original evidence fingerprints changed.")
+        current = capture(root, review.query, receipts)
+    except (OSError, ValueError, subprocess.SubprocessError) as error:
+        raise ValueError(
+            f"RAG-REPLAY: restore the captured Git sources and native evidence. {error}"
+        ) from error
     if current != review:
         raise ValueError("RAG-REPLAY: restore the captured Git sources and native evidence.")
     return review
@@ -131,15 +168,22 @@ def main() -> None:
     profile.add_argument("--capture", nargs=2, metavar=("QUERY", "NATIVE_RECEIPT"))
     profile.add_argument("--replay", type=Path, metavar="REVIEW_JSON")
     args = parser.parse_args()
-    if args.capture:
-        query, receipt = args.capture
-        review = capture(project_root(), query, [Path(receipt)])
-    else:
-        saved = json.loads(args.replay.read_text(encoding="utf-8"))
-        saved["evidence"] = tuple(tuple(entry) for entry in saved["evidence"])
-        saved["citations"] = tuple(Citation(**entry) for entry in saved["citations"])
-        review = replay(project_root(), Review(**saved))
-    print(json.dumps(asdict(review), indent=2, ensure_ascii=False))
+    try:
+        if args.capture:
+            query, receipt = args.capture
+            review = capture(project_root(), query, [Path(receipt)])
+        else:
+            saved = json.loads(args.replay.read_text(encoding="utf-8"))
+            if len(saved["evidence"]) != len(_REPORT_FILES):
+                raise ValueError(
+                    "RAG-REPLAY: recapture the complete original pytest and Extent report set."
+                )
+            saved["evidence"] = tuple(tuple(entry) for entry in saved["evidence"])
+            saved["citations"] = tuple(Citation(**entry) for entry in saved["citations"])
+            review = replay(project_root(), Review(**saved))
+    except (KeyError, OSError, TypeError, ValueError, subprocess.SubprocessError) as error:
+        parser.exit(1, f"{error}\n")
+    print(json.dumps(asdict(review), indent=2))
 
 
 if __name__ == "__main__":
