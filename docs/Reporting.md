@@ -12,7 +12,16 @@ Java inspects the original HTML after closure. Python reconciles the verdict wit
 
 When two captures contain identical bytes, Extent embeds the first at its authored checkpoint. The audit still records each capture and the inspector checks the authored order of the embedded images.
 
-Use the source check when qualifying a publication for the current checkout. The native receipt fingerprints the runner, test inputs, configuration and bridge sources.
+## Verification scope
+
+| Mode | Question | Criteria |
+|---|---|---|
+| Retained evidence | Is the published evidence intact? | Reconcile native pytest phases, case identities, the audit and the original HTML. |
+| Current source | Does the evidence qualify this checkout? | Apply the same checks and require an exact match of the recorded input paths and SHA-256 digests. |
+
+The producer commit identifies the original execution. The verifier is the checkout running the audit. The catalog records the producer separately from the retained files.
+
+The input inventory covers Python runtime and tests, project dependencies, properties and Java bridges. An input mismatch produces `REPORT-SOURCE`. Use retained-evidence mode for the historical report.
 
 <details>
 <summary><strong>Verify a publication</strong></summary>

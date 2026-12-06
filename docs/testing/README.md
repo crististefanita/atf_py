@@ -9,6 +9,16 @@
 
 The default run does not open a browser. Shop qualification requires all six cases together in one run per engine.
 
+## Automated verification
+
+GitHub Actions runs on Windows and Linux for pushes and pull requests targeting both editions. It checks installation from the lockfile, Ruff and the default pytest selection.
+
+The same job builds the Java bridges, checks the branch documentation and audits the retained reports. Select browser components and Shop scenarios explicitly.
+
+[Verification workflow](../../.github/workflows/verify.yml) · [Audit scope](../Reporting.md)
+
+## Browser selections
+
 <details>
 <summary><strong>Explicit selection commands</strong></summary>
 
