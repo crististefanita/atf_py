@@ -101,6 +101,9 @@ def _doc_paths(root: Path) -> list[str]:
 
 def inspect_documents(root: Path, english: Path | None = None) -> dict:
     documents = _doc_paths(root)
+    strategy = "docs/testing/ATF_TestingStrategy.md"
+    if strategy not in documents:
+        raise ValueError(f"DOC-TESTING-STRATEGY: restore {strategy}.")
     if english is not None and _doc_paths(english) != documents:
         raise ValueError("EDITION-INVENTORY: add the same maintained Markdown paths in both editions.")
     return _java(

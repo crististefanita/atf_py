@@ -1,4 +1,8 @@
-# Testing strategy
+<a id="testing-strategy"></a>
+
+# Verification inventory
+
+The [test strategy](ATF_TestingStrategy.md) owns test levels and evidence. This page maps them to the existing selections.
 
 | Selection | What it checks | Dependencies |
 |---|---|---|

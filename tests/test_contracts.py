@@ -9,7 +9,7 @@ from playwright.sync_api import Error as PlaywrightError
 from atf_py import rag, shop_contracts
 from atf_py.api import Exchange, Traffic, exchange, safe_json
 from atf_py.core import Configuration, compare, project_root
-from atf_py.governance import match_run, native_outcome, verify_publications
+from atf_py.governance import inspect_documents, match_run, native_outcome, verify_publications
 from atf_py.playwright import PlaywrightBrowser
 from atf_py.reporting import sha256
 from atf_py.shop import SCENARIOS
@@ -252,3 +252,14 @@ def test_rag_refuses_a_receipt_outside_the_project(tmp_path):
     directory.mkdir()
     with pytest.raises(ValueError, match="inside the project"):
         rag.capture(root, "checkout", [directory / "native.json"])
+
+
+def test_documentation_requires_the_canonical_strategy(tmp_path, monkeypatch):
+    strategy = tmp_path / "docs" / "testing" / "ATF_TestingStrategy.md"
+    with pytest.raises(ValueError, match="DOC-TESTING-STRATEGY"):
+        inspect_documents(tmp_path)
+
+    strategy.parent.mkdir(parents=True)
+    strategy.write_text("# Testing strategy\n", encoding="utf-8")
+    monkeypatch.setattr("atf_py.governance._java", lambda *args, **kwargs: kwargs["payload"])
+    assert "docs/testing/ATF_TestingStrategy.md" in inspect_documents(tmp_path)["documents"]
