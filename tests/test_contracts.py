@@ -1,7 +1,6 @@
 import asyncio
 import json
 import subprocess
-from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -228,7 +227,7 @@ def test_native_reconciliation_rejects_a_modified_original_report(tmp_path):
         match_run(tmp_path, native)
 
 
-def test_rag_cites_only_committed_blobs_and_rejects_changed_evidence(tmp_path):
+def test_rag_cites_only_committed_blobs(tmp_path):
     def git(*args):
         subprocess.run(["git", *args], cwd=tmp_path, check=True, capture_output=True)
 
@@ -240,13 +239,16 @@ def test_rag_cites_only_committed_blobs_and_rejects_changed_evidence(tmp_path):
     git("-c", "user.name=ATF", "-c", "user.email=atf@example.test", "commit", "-qm", "Baseline")
     (docs / "design.md").write_text("checkout changed\n", encoding="utf-8")
     (docs / "untracked.md").write_text("checkout checkout checkout\n", encoding="utf-8")
-    (tmp_path / "native.json").write_text('{"runner":"pytest","exitCode":1}', encoding="utf-8")
-    evidence = [Path("native.json")]
-    review = rag.capture(tmp_path, "checkout", evidence)
-    assert review.native_verdict == "FAIL" and [entry.text for entry in review.citations] == [
-        "checkout committed design"
-    ]
-    assert rag.replay(tmp_path, review) == review
-    (tmp_path / "native.json").write_text('{"runner":"pytest","exitCode":0}', encoding="utf-8")
-    with pytest.raises(ValueError, match="RAG-REPLAY"):
-        rag.replay(tmp_path, review)
+    assert [entry.text for entry in rag.retrieve(tmp_path, "checkout")] == ["checkout committed design"]
+    receipt = tmp_path / "native.json"
+    receipt.write_text('{"runner":"pytest","exitCode":0}', encoding="utf-8")
+    with pytest.raises(ValueError, match=r"restore the original audit\.json"):
+        rag.capture(tmp_path, "checkout", [receipt])
+
+
+def test_rag_refuses_a_receipt_outside_the_project(tmp_path):
+    root = project_root()
+    directory = tmp_path / "outside"
+    directory.mkdir()
+    with pytest.raises(ValueError, match="inside the project"):
+        rag.capture(root, "checkout", [directory / "native.json"])

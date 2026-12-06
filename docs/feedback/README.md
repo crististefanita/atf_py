@@ -4,6 +4,7 @@
 
 | ID | Change | Evidence |
 |---|---|---|
+| PY-009 | Bind RAG to verified pytest and Extent evidence and map contracts to existing tests. | [RAG](../RAG.md) · [Testing strategy](../testing/README.md) |
 | PY-008 | Verify on Windows and Linux and identify the producer of each cataloged report. | [Strategy](../testing/README.md) · [Catalog](../../artifacts/reports/README.md) |
 | PY-007 | Adopt Governance Kit g18 through the local bridge and verify the exit status and process streams with pytest. | [Verified test changes](../governance/ATF_Test_Changes_Baseline.md) |
 | PY-001 | The shared gate accepts original pytest XML for the exact protected Git change and rejects the same selection without its control. | [Verified test changes](../governance/ATF_Test_Changes_Baseline.md) |
