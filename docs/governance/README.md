@@ -12,6 +12,18 @@ Scrie codul, comentariile, mesajele de test și numele tehnice în engleză. În
 
 Un caz de testare are o intenție și așteptări independente. Un verdict negativ păstrează valorile care explică problema.
 
+## Reguli de documentație și remedieri
+
+| Semnal | Indicație pentru autor |
+|---|---|
+| Un paragraf amestecă decizii | Păstrează o decizie per paragraf și cel mult 224 de caractere vizibile. Folosește o listă pentru o succesiune sau un tabel pentru o comparație. |
+| Un tabel se parcurge greu | Folosește între două și patru coloane. Dă fiecărei coloane un singur rol și mută instrucțiunile lungi într-o secțiune dedicată. |
+| O diagramă se urmărește greu | Folosește profilul Mermaid compact cu `flowchart LR`. Arată cel puțin trei noduri și două tranziții. Prima diagramă din README are cel mult șase noduri și cinci etape. |
+| O diagramă duce lipsă de context | Pune imediat sub ea o legendă colapsată cu două până la cinci puncte. Grupează sursele într-o secțiune colapsată separată. |
+| Comenzile întrerup explicația | Pune comenzile de execuție într-o secțiune colapsată. Lasă vizibilă o explicație scurtă despre când se rulează. |
+
+[Profilul de documentație](../../bridges/governance/src/main/java/com/atf/governance/bridge/DocumentationProfile.java) · [Exemplul de arhitectură](../architecture/Architecture.md)
+
 ## Modificări protejate ale testelor
 
 [Căile protejate](../../config/test-change-paths.txt) acoperă configurația pytest și testele. Controlul comun le verifică față de o bază Git imuabilă.

@@ -1,12 +1,14 @@
 # Arhitectură
 
-Distribuția Python are un singur pachet instalabil. Modulele izolează proprietatea și dependențele fără să impună un proces de distribuire pentru fiecare fișier.
+ATF-PY se distribuie ca un pachet Python. Modulele separă scenariul, furnizorul browserului, verdictul nativ și publicarea raportului.
 
 ## Cine deține sesiunea
 
 ```mermaid
 %%{init: {"theme":"neutral","themeVariables":{"fontSize":"15px"},"flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":20,"padding":8}}}%%
 flowchart LR
+    accTitle: Responsabilitățile cazului și browserului
+    accDescr: pytest pornește adaptorul, care inițializează furnizorul, execută cazul și publică dovezile în Extent.
     Native["pytest"] -->|declanșează| Adapter["Adaptor"]
     Adapter -->|deschide| Engine["Provider UI"]
     Adapter -->|execută| Shop["Caz Shop"]
@@ -17,8 +19,9 @@ flowchart LR
 <details>
 <summary><strong>Legendă — durată de viață</strong></summary>
 
-- Un caz deține un browser și îl eliberează chiar dacă pregătirea sau verificarea eșuează.
-- Adaptorul Extent serializează observațiile prin puntea Java. pytest păstrează verdictul propriu.
+- Adaptorul deschide un browser pentru fiecare caz auditat și îl eliberează la finalul cazului.
+- Cazurile auditate dintr-o rulare pytest folosesc o singură sesiune Extent. Puntea Java închide și verifică HTML-ul la finalul rulării.
+- pytest consemnează în recipisă fazele native și codul de ieșire.
 
 </details>
 
@@ -26,7 +29,7 @@ flowchart LR
 <details>
 <summary><strong>Referințe — proprietari</strong></summary>
 
-[Inițializare și eliberare](../../src/atf_py/pytest_adapter.py) · [Contract UI](../../src/atf_py/ui.py)
+[Ciclul de viață al cazului și al raportului](../../src/atf_py/pytest_adapter.py) · [Contract UI](../../src/atf_py/ui.py) · [Verificarea dovezilor](../Reporting.md)
 
 </details>
 
@@ -34,7 +37,6 @@ flowchart LR
 
 | Graniță | Regula de proiectare |
 |---|---|
-| Caz → UI | Locatorii și observațiile pot fi folosite cu ambele motoare. |
-| UI → API | Traficul real este observat și redactat la sursă. |
-| pytest → Extent | Fazele native se reconciliază cu identitățile publicate. |
-| RAG → Git | Citările provin din blob-uri validate ale commitului. |
+| Caz → UI | Cazul stabilește așteptările. Furnizorul returnează observații DOM și trafic de browser cu datele sensibile mascate. |
+| pytest → Extent | Publicarea păstrează punctele de control. Verificarea confruntă identitățile, rezultatele și amprentele cu recipisa. |
+| RAG → Git și dovezi | Revizia citează obiectele Git admise și leagă setul original de rapoarte de verdictul nativ. |

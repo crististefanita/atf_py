@@ -2,7 +2,8 @@
 
 | Selecție | Ce verifică | Dependențe |
 |---|---|---|
-| Implicită | Configurație, API, contracte Shop, RAG și dovezi | Python și Git |
+| Implicită | Configurație, contracte API și Shop, surse RAG, transportul rapoartelor și paritate offline | Python și Git |
+| Dovezi păstrate | Audit Extent, recipise pytest, captură și reluare RAG | Java 21 și punțile construite |
 | Componentă browser | Acțiuni, trafic și captură în browser real | SDK browser și Java 21 |
 | Shop | Catalog și cinci achiziții pe ținta demo | Browser, Java 21 și cont sintetic |
 | Documentație | Linkuri, scheme, legende și ediții | Governance Kit g19 |
@@ -17,8 +18,6 @@ Același job construiește punțile Java, verifică documentația, auditează ra
 
 [Workflow de verificare](../../.github/workflows/verify.yml) · [Perimetrul auditului](../Reporting.md)
 
-Selecția implicită verifică defectele de transport Extent și compară offline dovezile Shop păstrate pentru Playwright și Selenium.
-
 ## Contract, test și dovadă
 
 Alege cel mai mic test care observă comportamentul. Pentru o execuție reală în browser, deschide catalogul. Rapoartele păstrate descriu commiturile producătoare indicate acolo.
@@ -31,6 +30,7 @@ Alege cel mai mic test care observă comportamentul. Pentru o execuție reală �
 | Identitatea produsului și plasarea comenzii | [Cele șase selecții Shop](../../tests/shop/test_shop.py) | [Catalog și achiziții Shop](../../artifacts/reports/README.md). Fiecare motor păstrează identitățile native și comparațiile Extent. |
 | Totalul coșului și corelarea facturii | [Verificări de comandă și factură](../../tests/test_contracts.py) | pytest verifică totalul independent și respinge identificatorii ambigui. Achizițiile UI+API păstrează dovezile corelate. |
 | Identitatea și integritatea raportului | [Reconciliere nativă](../../tests/test_contracts.py) | pytest respinge HTML-ul modificat. Fiecare set publicat păstrează recipisa, auditul și Extent. |
+| Transport și paritate Shop | [Teste de închidere](../../tests/test_extent_transport.py) · [Test de paritate](../../tests/governance/test_shop_report_parity.py) | pytest verifică închiderea și compară offline seturile Shop păstrate. |
 | Captură și reluare RAG | [Verificări pe dovezi native](../../tests/governance/rag_extent_proof.py) | pytest verifică ambele motoare și respinge dovezile schimbate sau HTML-ul invalid. |
 
 <details>

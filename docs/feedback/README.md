@@ -4,6 +4,7 @@
 
 | ID | Schimbare | Dovadă |
 |---|---|---|
+| PY-012 | Aliniază documentația live cu contractele UI, Extent și RAG. Definește granița integrării opționale cu LangGraph. | [Catalog UI](../architecture/UI.md) · [Revizie RAG](../RAG.md) |
 | PY-011 | Limitează cleanup-ul Extent și verifică paritatea Shop din rapoartele păstrate ale ambelor motoare. | [Raportare](../Reporting.md) · [Strategia de testare](../testing/README.md) |
 | PY-010 | Integrează Governance Kit g19 și îl verifică pe dovezile RAG și Extent păstrate. | [Publicarea J0](https://github.com/crististefanita/atf_j0/commit/98b18ad0baa03785e233be0db5d03f09b71d9ddd) · [Amprentele bibliotecilor](../../lib/publications.json) |
 | PY-009 | Leagă RAG de dovezi verificate pytest și Extent și mapează contractele la testele existente. | [RAG](../RAG.md) · [Strategia de testare](../testing/README.md) |

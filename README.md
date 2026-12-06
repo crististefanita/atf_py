@@ -1,6 +1,6 @@
 # ATF-PY
 
-Un caz Shop declară ce așteaptă și ce a observat. Configurația selectează Playwright sau Selenium înaintea pornirii browserului.
+Același caz Shop rulează în Playwright sau Selenium. Configurația alege motorul înainte să pornească browserul.
 
 Rularea nativă pytest înregistrează verdictul. Extent explică rezultatul prin acțiuni, comparații și capturi realizate la punctele de control.
 
@@ -17,19 +17,21 @@ Rularea nativă pytest înregistrează verdictul. Extent explică rezultatul pri
 ```mermaid
 %%{init: {"theme":"neutral","themeVariables":{"fontSize":"15px"},"flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":20,"padding":8}}}%%
 flowchart LR
+    accTitle: Cum produce dovezi un caz Shop
+    accDescr: Cazul furnizează așteptările, browserul furnizează observațiile, iar validarea consemnează dovezile în Extent.
     Py["pytest"] -->|selectează| Shop["Caz Shop"]
-    Shop -->|observă| UI["Browser"]
-    UI -->|furnizează| Rows["Comparații"]
-    Rows -->|explică| Extent["Extent HTML"]
-    Rows -->|susține| Verdict["Verdict pytest"]
+    Shop -->|folosește| UI["Browser"]
+    Shop -->|stabilește așteptările| Checks["Validare"]
+    UI -->|returnează observații| Checks
+    Checks -->|înregistrează dovezi| Extent["Extent HTML"]
 ```
 
 <details>
 <summary><strong>Legendă — proprietate și dovezi</strong></summary>
 
-- Adaptorul de testare închide browserul înainte de verdictul final.
-- Calculele și criteriile de acceptare aparțin cazului Shop.
-- Recipisa leagă fazele pytest de inventarul raportului HTML.
+- Cazul Shop furnizează valorile așteptate. Browserul furnizează starea observată.
+- Validarea consemnează comparațiile și capturile în Extent.
+- pytest furnizează verdictul nativ. Recipisa îi leagă fazele de inventarul raportului.
 
 </details>
 
@@ -81,6 +83,6 @@ uv run --locked pytest
 
 </details>
 
-Pentru browser și Shop, urmează selecțiile din strategia de testare. Ghidul UI arată aceleași operații pe ambele motoare.
+Alege o selecție din strategia de testare. Catalogul dovezilor trimite la rezultatele originale pentru ambele motoare.
 
 [Harta documentației](docs/README.md) · [Strategia de testare](docs/testing/README.md) · [Catalogul dovezilor](artifacts/reports/README.md)
