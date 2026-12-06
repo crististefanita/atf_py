@@ -19,11 +19,10 @@ Rularea nativă pytest înregistrează verdictul. Extent explică rezultatul pri
 flowchart LR
     accTitle: Cum produce dovezi un caz Shop
     accDescr: Cazul furnizează așteptările, browserul furnizează observațiile, iar validarea consemnează dovezile în Extent.
-    Py["pytest"] -->|selectează| Shop["Caz Shop"]
-    Shop -->|folosește| UI["Browser"]
-    Shop -->|stabilește așteptările| Checks["Validare"]
-    UI -->|returnează observații| Checks
-    Checks -->|înregistrează dovezi| Extent["Extent HTML"]
+    Shop["Caz Shop"] -->|folosește| UI["Browser"]
+    Shop -->|așteptări| Checks["Validare"]
+    UI -->|observații| Checks
+    Checks -->|consemnează| Extent["Extent HTML"]
 ```
 
 <details>
