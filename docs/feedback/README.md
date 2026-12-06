@@ -1,15 +1,10 @@
 # Feedback and decisions
 
-## Open
-
-| ID | Finding | Closure condition |
-|---|---|---|
-| PY-001 | The shared protected-change gate needs native pytest receipt admission. | Qualify the parser at the producer with positive and negative receipts. |
-
 ## Delivered
 
 | ID | Change | Evidence |
 |---|---|---|
+| PY-001 | The shared gate accepts original pytest XML for the exact protected Git change and rejects the same selection without its control. | [Verified test changes](../governance/ATF_Test_Changes_Baseline.md) |
 | PY-BASE | One neutral contract for two engines, six Shop identities and a shared Extent bridge. | [Testing strategy](../testing/README.md) |
 | PY-RAG | Git citations and replay rejection for changed evidence. | [RAG contract](../RAG.md) |
 | PY-003 | Read Playwright layout and count from one DOM query and wait for catalog filters. | [Observation regression](../../tests/test_contracts.py) |

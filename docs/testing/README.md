@@ -5,7 +5,7 @@
 | Default | Configuration, API, Shop contracts, RAG and evidence | Python and Git |
 | Browser component | Actions, traffic and capture in a real browser | Browser SDK and Java 21 |
 | Shop | Catalog and five purchases on the demo target | Browser, Java 21 and synthetic account |
-| Documentation | Links, diagrams, legends and editions | Governance Kit g14 |
+| Documentation | Links, diagrams, legends and editions | Governance Kit g17 |
 
 The default run does not open a browser. Shop qualification requires all six cases together in one run per engine.
 

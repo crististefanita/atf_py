@@ -23,6 +23,27 @@ def _java(root: Path, bridge: str, entry: str, args=(), payload: dict | None = N
     return json.loads(result.stdout)
 
 
+def run_test_changes(root: Path, action: str, base: str, archive: str, *evidence: str):
+    return subprocess.run(
+        [
+            *java_command(root, "governance", "com.atf.governance.bridge.TestChangeAudit"),
+            action,
+            str(root),
+            base,
+            "docs/feedback",
+            "docs/governance/ATF_Test_Changes_Baseline.md",
+            "config/test-change-paths.txt",
+            archive,
+            *evidence,
+        ],
+        cwd=root,
+        timeout=180,
+        capture_output=True,
+        encoding="utf-8",
+        check=False,
+    )
+
+
 def verify_publications(root: Path) -> None:
     pins = json.loads((root / "lib/publications.json").read_text(encoding="utf-8"))
     for pair in pins.values():
@@ -150,6 +171,11 @@ def main() -> None:
     command = parser.add_subparsers(dest="command", required=True)
     docs = command.add_parser("docs")
     docs.add_argument("--english", type=Path)
+    changes = command.add_parser("changes")
+    changes.add_argument("action", choices=("check", "preflight", "prepare", "record"))
+    changes.add_argument("base")
+    changes.add_argument("archive")
+    changes.add_argument("evidence", nargs="*")
     report = command.add_parser("reports")
     report.add_argument("directories", type=Path, nargs="+")
     report.add_argument("--shop", action="store_true")
@@ -167,6 +193,11 @@ def main() -> None:
                 )
             )
         print(f"{result['coordinate']} verified {result['documents']} Markdown documents.")
+    elif args.command == "changes":
+        result = run_test_changes(root, args.action, args.base, args.archive, *args.evidence)
+        if result.returncode:
+            raise SystemExit(result.stderr.strip() or f"Test-change gate exited with {result.returncode}.")
+        print(result.stdout.strip())
     else:
         print(
             json.dumps(

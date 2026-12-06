@@ -1,0 +1,8 @@
+# Protected test inputs and declared generated output directories.
+config/test-change-paths.txt
+pyproject.toml
+tests/
+~tests/__pycache__/
+~tests/browser/__pycache__/
+~tests/governance/__pycache__/
+~tests/shop/__pycache__/
