@@ -17,6 +17,8 @@ The same job builds the Java bridges, checks documentation, audits retained repo
 
 [Verification workflow](../../.github/workflows/verify.yml) · [Audit scope](../Reporting.md)
 
+The default selection covers Extent transport failures and compares the retained Playwright and Selenium Shop evidence offline.
+
 ## Contract, test and evidence
 
 Choose the smallest test that observes the behavior. Open the catalog for an original browser execution. The retained reports describe the producer commits listed there.
