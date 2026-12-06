@@ -10,4 +10,6 @@
 
 Pe Playwright, instalează Chromium prin comanda distribuită cu SDK-ul. Selenium poate utiliza Selenium Manager sau binare Chrome și ChromeDriver configurate local.
 
+Pentru instalarea Selenium în afara checkout-ului, `SE_BROWSER_PATH` și `SE_CHROMEDRIVER` pot selecta o pereche compatibilă. Păstrează aceste căi în mediul shellului.
+
 [Proprietăți generale](../../config/atf.properties) · [Proprietăți Shop](../../config/practice-shop.properties) · [Implementare](../../src/atf_py/core.py)

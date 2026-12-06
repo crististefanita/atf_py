@@ -13,7 +13,7 @@ Rularea implicită nu deschide un browser. Calificarea Shop cere toate cele șas
 <summary><strong>Comenzi pentru selecții explicite</strong></summary>
 
 ```powershell
-uv run --locked playwright install chromium
+uv run --locked playwright install --no-shell chromium
 uv run --locked pytest --browser --engine playwright
 uv run --locked pytest --browser --engine selenium
 uv run --locked python -m atf_py.shop_settings

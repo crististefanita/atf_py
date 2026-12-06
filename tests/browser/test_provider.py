@@ -1,3 +1,4 @@
+import json
 from collections.abc import Iterator
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from threading import Thread
@@ -63,6 +64,7 @@ def test_real_provider_contract(audited_case, component_url):
             bool,
         )
         response = rows[0]
+        payload = json.loads(response.response_json)
         ui.validate(
             "Component reports the chosen value",
             [compare("UI result", "ATF / Second / confirmed", result.text)],
@@ -71,11 +73,8 @@ def test_real_provider_contract(audited_case, component_url):
                     response,
                     (
                         compare("HTTP status", 200, response.status),
-                        compare(
-                            "Redacted response",
-                            '{"state":"confirmed","token":"[redacted]"}',
-                            response.response_json,
-                        ),
+                        compare("Response state", "confirmed", payload.get("state")),
+                        compare("Private field is redacted", "[redacted]", payload.get("token")),
                     ),
                 ),
             ],

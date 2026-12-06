@@ -10,11 +10,14 @@ Rularea nouă își rezervă directorul `<motor>-<UUID>`. Catalogul poate păstr
 
 Java inspectează HTML-ul original după închidere. Python reconciliază verdictul cu fazele pytest, identitățile și amprentele fișierelor.
 
+Folosește verificarea surselor când califici o publicare pentru checkout-ul curent. Recipisa nativă păstrează amprentele adaptorului, testelor, configurației și punților.
+
 <details>
 <summary><strong>Verificarea unei publicări</strong></summary>
 
 ```powershell
 uv run --locked python -m atf_py.governance reports path/to/run
+uv run --locked python -m atf_py.governance reports --current-source path/to/run
 ```
 
 </details>

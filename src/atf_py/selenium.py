@@ -1,6 +1,10 @@
 """Selenium Chrome provider with CDP evidence from the original browser requests."""
 
 import json
+from os import getenv
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from time import monotonic, sleep
 
 from selenium import webdriver
 from selenium.common.exceptions import StaleElementReferenceException
@@ -22,17 +26,25 @@ def _locator(selector: str) -> tuple[str, str]:
 class SeleniumBrowser:
     def __init__(self, config: Configuration) -> None:
         options = webdriver.ChromeOptions()
-        options.add_argument("--disable-dev-shm-usage")
         options.add_argument("--remote-debugging-pipe")
         options.add_argument(f"--window-size={config.width},{config.height}")
         if config.headless:
             options.add_argument("--headless=new")
-        if config.browser_binary:
-            options.binary_location = str(config.browser_binary)
+        managed_browser = getenv("SE_BROWSER_PATH")
+        browser_binary = config.browser_binary or (Path(managed_browser) if managed_browser else None)
+        if browser_binary:
+            if not browser_binary.is_file():
+                raise ValueError("Set SE_BROWSER_PATH to an installed Chrome executable.")
+            options.binary_location = str(browser_binary)
         options.set_capability("goog:loggingPrefs", {"performance": "ALL"})
         service = Service(str(config.driver_binary)) if config.driver_binary else Service()
-        driver = webdriver.Chrome(options=options, service=service)
+        profiles = config.root / "target/ui-profiles"
+        profiles.mkdir(parents=True, exist_ok=True)
+        self.profile = TemporaryDirectory(prefix="selenium-", dir=profiles)
+        options.add_argument(f"--user-data-dir={self.profile.name}")
+        driver = None
         try:
+            driver = webdriver.Chrome(options=options, service=service)
             driver.set_page_load_timeout(config.timeout)
             driver.set_script_timeout(config.timeout)
             aw, ah = driver.execute_script("return [window.innerWidth, window.innerHeight]")
@@ -44,9 +56,14 @@ class SeleniumBrowser:
             self.description = f"Selenium Chrome {driver.capabilities['browserVersion']}"
         except BaseException as error:
             try:
-                driver.quit()
+                if driver is not None:
+                    driver.quit()
             except Exception as cleanup:
                 error.add_note(f"Browser cleanup: {cleanup}")
+            try:
+                self._remove_profile()
+            except Exception as cleanup:
+                error.add_note(f"Browser profile cleanup: {cleanup}")
             raise
         self.driver = driver
         self.timeout = config.timeout
@@ -135,4 +152,24 @@ class SeleniumBrowser:
         return self.traffic.since(marker)
 
     def close(self) -> None:
-        self.driver.quit()
+        try:
+            self.driver.quit()
+        except Exception as error:
+            try:
+                self._remove_profile()
+            except Exception as cleanup:
+                error.add_note(f"Browser profile cleanup: {cleanup}")
+            raise
+        self._remove_profile()
+
+    def _remove_profile(self) -> None:
+        deadline = monotonic() + 20
+        while True:
+            try:
+                self.profile.cleanup()
+                return
+            except PermissionError:
+                remaining = deadline - monotonic()
+                if remaining <= 0:
+                    raise
+                sleep(min(0.25, remaining))
