@@ -223,6 +223,8 @@ class Journey:
             "BRANDS",
             "ECO",
         )
+        for control in ("SORT", "SEARCH", "PRICE_RANGE", "CATEGORIES", "BRANDS", "ECO"):
+            self._ready(control)
         ranges = self._observe("PRICE_RANGE").count
         self._checkpoint(
             "Catalog filters",
