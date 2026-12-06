@@ -4,7 +4,7 @@ import json
 from os import getenv
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from time import sleep
+from time import monotonic, sleep
 
 from selenium import webdriver
 from selenium.common.exceptions import StaleElementReferenceException
@@ -163,11 +163,13 @@ class SeleniumBrowser:
         self._remove_profile()
 
     def _remove_profile(self) -> None:
-        for attempt in range(5):
+        deadline = monotonic() + 20
+        while True:
             try:
                 self.profile.cleanup()
                 return
             except PermissionError:
-                if attempt == 4:
+                remaining = deadline - monotonic()
+                if remaining <= 0:
                     raise
-                sleep(0.05 * (attempt + 1))
+                sleep(min(0.25, remaining))

@@ -10,11 +10,14 @@ A new run reserves a `<engine>-<UUID>` directory. The catalog can retain a valid
 
 Java inspects the original HTML after closure. Python reconciles the verdict with pytest phases, identities, and file digests.
 
+Use the source check when qualifying a publication for the current checkout. The native receipt fingerprints the runner, test inputs, configuration and bridge sources.
+
 <details>
 <summary><strong>Verify a publication</strong></summary>
 
 ```powershell
 uv run --locked python -m atf_py.governance reports path/to/run
+uv run --locked python -m atf_py.governance reports --current-source path/to/run
 ```
 
 </details>

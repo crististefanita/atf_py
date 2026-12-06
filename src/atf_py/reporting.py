@@ -73,7 +73,8 @@ class Transport:
             raise ValueError("The Extent request exceeds the protocol frame limit.")
         self.requests.put(frame)
         try:
-            deadline = max(self.timeout, 180) if operation in {"close", "flush", "audit"} else self.timeout
+            budgets = {"hello": 120, "open": 120, "close": 300, "flush": 300, "audit": 300}
+            deadline = max(self.timeout, budgets.get(operation, 0))
             response = self.responses.get(timeout=deadline)
         except Empty as problem:
             error = TimeoutError(f"Extent operation '{operation}' exceeded its deadline.")

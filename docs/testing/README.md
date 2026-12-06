@@ -13,7 +13,7 @@ The default run does not open a browser. Shop qualification requires all six cas
 <summary><strong>Explicit selection commands</strong></summary>
 
 ```powershell
-uv run --locked playwright install chromium
+uv run --locked playwright install --no-shell chromium
 uv run --locked pytest --browser --engine playwright
 uv run --locked pytest --browser --engine selenium
 uv run --locked python -m atf_py.shop_settings

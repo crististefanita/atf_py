@@ -10,4 +10,6 @@
 
 For Playwright, install Chromium with the command shipped with the SDK. Selenium can use Selenium Manager or locally configured Chrome and ChromeDriver binaries.
 
+When provisioning Selenium outside the checkout, `SE_BROWSER_PATH` and `SE_CHROMEDRIVER` can select an installed matching pair. Keep these machine paths in the shell environment.
+
 [General properties](../../config/atf.properties) · [Shop properties](../../config/practice-shop.properties) · [Implementation](../../src/atf_py/core.py)
