@@ -4,6 +4,7 @@
 
 | ID | Change | Evidence |
 |---|---|---|
+| PY-010 | Integrate the qualified Governance Kit g19 and verify it against the retained RAG and Extent evidence. | [J0 publication](https://github.com/crististefanita/atf_j0/commit/98b18ad0baa03785e233be0db5d03f09b71d9ddd) · [Library pins](../../lib/publications.json) |
 | PY-009 | Bind RAG to verified pytest and Extent evidence and map contracts to existing tests. | [RAG](../RAG.md) · [Testing strategy](../testing/README.md) |
 | PY-008 | Verify on Windows and Linux and identify the producer of each cataloged report. | [Strategy](../testing/README.md) · [Catalog](../../artifacts/reports/README.md) |
 | PY-007 | Adopt Governance Kit g18 through the local bridge and verify the exit status and process streams with pytest. | [Verified test changes](../governance/ATF_Test_Changes_Baseline.md) |

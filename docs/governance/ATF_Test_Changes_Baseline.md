@@ -59,27 +59,57 @@ testChanges:
 </details>
 
 <details>
-<summary><strong>Original RAG evidence review receipts</strong></summary>
+<summary><strong>Historical RAG evidence review receipts</strong></summary>
+
+- [Original EN record](https://github.com/crististefanita/atf_py/blob/8862bd06c016b8a14de1a3d88d4a894c083aafdd/docs/governance/ATF_Test_Changes_Baseline.md) · `c9fe2ac08989aca02a3fac3374a0d91127dca782a0d346b03e67e8a85bc28b92`
+- [Original RO record](https://github.com/crististefanita/atf_py/blob/f269845bc1f08590ca11a2f6bd46fab73f8b7915/docs/governance/ATF_Test_Changes_Baseline.md) · `14921046c36b3dc39e0bee83bf46ee372de9eeab48f655ec4f8d4f8ee4637ed1`
 
 ```yaml
 testChanges:
   - id: PY-009-RAG-EN
-    status: VERIFIED
+    status: CLOSED
     base: 98b65137f9717806541783855a325bcf1ccf8694
     expires: 2027-01-03
     reason: Bind RAG to original pytest and Extent files, and verify admission and replay with retained evidence.
     proof: 'python -m pytest -o junit_family=xunit1 tests/governance/change_proof.py::test_accepts_reviewed_test_changes'
-    evidenceSha256: c9fe2ac08989aca02a3fac3374a0d91127dca782a0d346b03e67e8a85bc28b92
     paths:
       - tests/test_contracts.py
       - tests/governance/rag_extent_proof.py
   - id: PY-009-RAG-RO
-    status: VERIFIED
+    status: CLOSED
     base: c98532056dd30a5ba3a4ef1f40b8967afabb10b8
     expires: 2027-01-03
     reason: Bind RAG to original pytest and Extent files, and verify admission and replay with retained evidence.
     proof: 'python -m pytest -o junit_family=xunit1 tests/governance/change_proof.py::test_accepts_reviewed_test_changes'
-    evidenceSha256: 14921046c36b3dc39e0bee83bf46ee372de9eeab48f655ec4f8d4f8ee4637ed1
+    paths:
+      - tests/test_contracts.py
+      - tests/governance/rag_extent_proof.py
+```
+
+</details>
+
+<details>
+<summary><strong>Original receipts for the merged g19 RAG scope</strong></summary>
+
+```yaml
+testChanges:
+  - id: PY-010-G19-RAG-EN
+    status: VERIFIED
+    base: 98b65137f9717806541783855a325bcf1ccf8694
+    expires: 2027-01-03
+    reason: Requalify the existing protected RAG tests against the merged g19 tree.
+    proof: 'python -m pytest -o junit_family=xunit1 tests/governance/change_proof.py::test_accepts_reviewed_test_changes'
+    evidenceSha256: 09b882b1a9a0782794f990281386bbee669bea1843d660088d729db410929027
+    paths:
+      - tests/test_contracts.py
+      - tests/governance/rag_extent_proof.py
+  - id: PY-010-G19-RAG-RO
+    status: VERIFIED
+    base: c98532056dd30a5ba3a4ef1f40b8967afabb10b8
+    expires: 2027-01-03
+    reason: Requalify the existing protected RAG tests against the merged g19 tree.
+    proof: 'python -m pytest -o junit_family=xunit1 tests/governance/change_proof.py::test_accepts_reviewed_test_changes'
+    evidenceSha256: 1921207af4469c8683d9aaa4a4ab8ccd344fd7eaf2ebc70b49bed48628623092
     paths:
       - tests/test_contracts.py
       - tests/governance/rag_extent_proof.py
