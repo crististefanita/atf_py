@@ -16,6 +16,7 @@ from .ui import AuditEvent
 _FRAME_LIMIT = 16 * 1024 * 1024
 _ENTRY = "com.atf.reporting.bridge.Bridge"
 _REPORTING = "atf.api:atf-reporting:1.0.0-j31"
+_PUBLICATION_BUDGETS = {"hello": 120, "open": 120, "close": 300, "flush": 300, "audit": 300}
 
 
 def sha256(path: Path) -> str:
@@ -73,8 +74,9 @@ class Transport:
             raise ValueError("The Extent request exceeds the protocol frame limit.")
         self.requests.put(frame)
         try:
-            budgets = {"hello": 120, "open": 120, "close": 300, "flush": 300, "audit": 300}
-            deadline = max(self.timeout, budgets.get(operation, 0))
+            publication = _PUBLICATION_BUDGETS.get(operation, 0)
+            evidence = 180 if operation in {"event", "failure"} and payload.get("screenshot") else 0
+            deadline = max(self.timeout, publication, evidence)
             response = self.responses.get(timeout=deadline)
         except Empty as problem:
             error = TimeoutError(f"Extent operation '{operation}' exceeded its deadline.")
