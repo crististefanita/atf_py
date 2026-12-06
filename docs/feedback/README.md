@@ -5,6 +5,7 @@
 | ID | Observație | Criteriu de închidere |
 |---|---|---|
 | PY-001 | Controlul modificărilor cu recipise native pytest cere admitere în biblioteca comună. | Califică parserul la producător cu probe pozitive și negative. |
+| PY-002 | Rulările Windows au evidențiat porniri lente ale Chromium, profiluri Selenium blocate și termene Extent depășite. | Califică proba de componentă și cele șase cazuri Shop pe fiecare motor, apoi reconciliază HTML-ul și recipisele originale. |
 
 ## Livrat
 
