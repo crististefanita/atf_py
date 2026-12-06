@@ -113,6 +113,16 @@ def test_order_contract_keeps_an_independent_total_and_correlates_invoice():
     )
 
 
+@pytest.mark.parametrize(
+    "method,accepted", [("GET", True), ("QUERY", True), ("OPTIONS", False), ("POST", False)]
+)
+def test_catalog_search_admits_original_requests_and_excludes_preflight(method, accepted):
+    candidate = Exchange(
+        1, method, "https://shop.example.test/products/search", 200, "", "", "application/json", 1
+    )
+    assert shop_contracts.is_catalog_search(candidate) is accepted
+
+
 def test_actions_keep_values_private_and_failed_comparison_remains_auditable():
     observed = []
     browser = SimpleNamespace(fill=lambda *_: None, screenshot=lambda: b"checkpoint")

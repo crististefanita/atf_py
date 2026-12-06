@@ -14,3 +14,5 @@
 | PY-BASE | One neutral contract for two engines, six Shop identities and a shared Extent bridge. | [Testing strategy](../testing/README.md) |
 | PY-RAG | Git citations and replay rejection for changed evidence. | [RAG contract](../RAG.md) |
 | PY-003 | Read Playwright layout and count from one DOM query and wait for catalog filters. | [Observation regression](../../tests/test_contracts.py) |
+| PY-004 | Admit the demo's `QUERY` search and exclude its `OPTIONS` preflight. | [Search input regression](../../tests/test_contracts.py) |
+| PY-005 | Reconcile identical PNGs at their first authored checkpoint, where Extent embeds them. | [Artifact reconciliation](../Reporting.md) |
