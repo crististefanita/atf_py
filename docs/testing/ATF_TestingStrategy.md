@@ -15,6 +15,8 @@ ATF Python verifies one Practice Shop contract through Playwright and Selenium. 
 
 Use the [verification map and selectors](README.md). The default selection runs without a browser. Browser component and public Shop qualifications are explicit.
 
+See the [testing guide](ATF_TestingGuide.md) for the matrix and commands.
+
 ## Interpret and retain evidence
 
 Match the native result, original Extent HTML and Java audit from the same run. Retain the producer commit and browser profile.
