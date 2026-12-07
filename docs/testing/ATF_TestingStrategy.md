@@ -15,6 +15,8 @@ ATF Python verifică un singur contract Practice Shop prin Playwright și Seleni
 
 Folosește [harta verificărilor și selectorii](README.md). Selecția implicită rulează fără browser. Componentele din browser și calificarea Shop-ului public se selectează explicit.
 
+Vezi [ghidul de testare](ATF_TestingGuide.md) pentru matrice și comenzi.
+
 ## Interpretează și păstrează dovezile
 
 Corelează rezultatul nativ, HTML-ul Extent original și auditul Java din aceeași rulare. Păstrează commitul producătorului și profilul browserului.

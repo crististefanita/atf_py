@@ -4,6 +4,8 @@
 
 [Strategia de testare](ATF_TestingStrategy.md) stabilește nivelurile și dovezile. Această pagină le leagă de selecțiile existente.
 
+Folosește [ghidul de testare](ATF_TestingGuide.md) pentru a alege nivelul și selecția executabilă.
+
 | Selecție | Ce verifică | Dependențe |
 |---|---|---|
 | Implicită | Configurație, contracte API și Shop, surse RAG, transportul rapoartelor și paritate offline | Python și Git |
