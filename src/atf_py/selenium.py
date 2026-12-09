@@ -17,6 +17,16 @@ from .core import Configuration
 from .ui import OBSERVE_ELEMENT, Observation, measure_release
 
 
+class _OwnedChromeService(Service):
+    def send_remote_shutdown_command(self) -> None:
+        """Stop the owned subprocess after the W3C quit command."""
+
+    def stop(self) -> None:
+        super().stop()
+        if self.process is not None and self.process.poll() is None:
+            self.process.wait(timeout=5)
+
+
 def _locator(selector: str) -> tuple[str, str]:
     if selector.startswith("xpath="):
         return By.XPATH, selector[6:]
@@ -38,7 +48,7 @@ class SeleniumBrowser:
                 raise ValueError("Set SE_BROWSER_PATH to an installed Chrome executable.")
             options.binary_location = str(browser_binary)
         options.set_capability("goog:loggingPrefs", {"performance": "ALL"})
-        service = Service(str(config.driver_binary)) if config.driver_binary else Service()
+        service = _OwnedChromeService(str(config.driver_binary) if config.driver_binary else None)
         profiles = config.root / "target/ui-profiles"
         profiles.mkdir(parents=True, exist_ok=True)
         self.profile = TemporaryDirectory(prefix="selenium-", dir=profiles)
@@ -59,6 +69,8 @@ class SeleniumBrowser:
             try:
                 if driver is not None:
                     driver.quit()
+                else:
+                    service.stop()
             except Exception as cleanup:
                 error.add_note(f"Browser cleanup: {cleanup}")
             try:

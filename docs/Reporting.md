@@ -55,6 +55,8 @@ The lifecycle measures Selenium WebDriver shutdown and profile cleanup separatel
 
 Each phase records its duration and outcome. Archived runs retain their aggregate release measurement.
 
+Selenium closes the session with W3C quit, stops its local driver process and then removes the profile. Cleanup confirms that the owned driver process has exited.
+
 Selenium gives Chrome at least the configured browser timeout to release its temporary profile. Pytest records a cleanup failure when the profile remains locked at the deadline.
 
 The Shop checkout waits for the browser to finish postcode lookups before entering the configured street, city and state. Both browsers use the same field comparisons and evidence policies.
