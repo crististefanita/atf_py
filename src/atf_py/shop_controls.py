@@ -39,6 +39,7 @@ CONTROLS = {
     "COUNTRY": "select[data-test='country']",
     "POSTAL_CODE": "input[data-test='postal_code']",
     "HOUSE_NUMBER": "input[data-test='house_number']",
+    "POSTCODE_LOOKUP_LOADING": "[data-test='postcode-lookup-loading']",
     "STREET": "input[data-test='street']",
     "CITY": "input[data-test='city']",
     "STATE": "input[data-test='state']",

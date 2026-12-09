@@ -13,7 +13,8 @@ from atf_py.governance import (
     inspect_documents,
     match_run,
     native_outcome,
-    verify_publications,)
+    verify_publications,
+)
 from atf_py.playwright import PlaywrightBrowser
 from atf_py.reporting import sha256
 from atf_py.shop import SCENARIOS, Journey
@@ -111,6 +112,26 @@ def test_passive_traffic_filters_origins_and_redacts_every_retained_payload():
     assert "private" not in result.url + result.request_json + result.response_json
     assert json.loads(result.response_json) == {"token": "[redacted]", "total": 12.5}
     assert safe_json("invalid-json containing private data") == ""
+
+
+def test_postcode_lookup_remains_pending_until_the_last_response_finishes():
+    traffic = Traffic()
+    traffic.capture("https://api.example.test")
+    path = "/postcode-lookup"
+    cdp = lambda _method, _params: {}
+    request = {"method": "GET", "url": "https://api.example.test" + path}
+    for identifier in ("postcode", "house-number"):
+        traffic.observe("requestWillBeSent", {"requestId": identifier, "request": request}, cdp)
+        traffic.observe("responseReceived", {"requestId": identifier, "response": {"status": 200}}, cdp)
+
+    traffic.observe("loadingFinished", {"requestId": "postcode"}, cdp)
+    assert traffic.has_pending(0, "GET", path)
+    assert not traffic.has_pending(0, "POST", path)
+    assert not traffic.has_pending(traffic.sequence, "GET", path)
+
+    traffic.observe("loadingFinished", {"requestId": "house-number"}, cdp)
+    assert not traffic.has_pending(0, "GET", path)
+    assert len(traffic.since(0)) == 2
 
 
 def test_http_rejects_negative_budget_before_network_allocation():

@@ -89,5 +89,9 @@ class PlaywrightBrowser:
         self._drain()
         return self.traffic.since(marker)
 
+    def has_pending_request(self, marker: int, method: str, path: str) -> bool:
+        self._drain()
+        return self.traffic.has_pending(marker, method, path)
+
     def close(self) -> None:
         self.resources.close()
