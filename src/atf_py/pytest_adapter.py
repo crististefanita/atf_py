@@ -221,11 +221,20 @@ def pytest_runtest_makereport(item, call):
 @pytest.hookimpl(trylast=True)
 def pytest_sessionfinish(session, exitstatus):
     owner = session.config.stash.get(_RUN, None)
-    if owner is None:
+    missing = (
+        {item.nodeid for item in session.items} - (owner.cases.keys() if owner else set())
+        if exitstatus == pytest.ExitCode.OK and session.config.stash.get(_SOURCE, None) is not None
+        else set()
+    )
+    if owner is None and not missing:
         return
-    report = owner.report
     try:
-        report.close()
+        if owner is not None:
+            owner.report.close()
+        if missing:
+            raise ValueError(f"Selected pytest items never entered the audited runner: {', '.join(sorted(missing))}.")
+        assert owner is not None
+        report = owner.report
         execution_source(owner.configuration.root, owner.source_inputs["selection"], owner.source_inputs)
         path = report.path
         receipt = {

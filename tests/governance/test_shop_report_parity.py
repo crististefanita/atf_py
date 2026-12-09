@@ -8,7 +8,7 @@ from urllib.parse import urlsplit
 import pytest
 
 from atf_py.core import project_root
-from atf_py.governance import match_run
+from atf_py.governance import match_run, verify_shop_cohort
 from atf_py.reporting import sha256
 from atf_py.shop import SCENARIOS
 from atf_py.shop_contracts import invoice
@@ -24,7 +24,6 @@ _API_IDENTITIES = {_ORDER_ID, _INVOICE_ID, _INVOICE_LINK, _CART_LINK}
 
 
 def _retained_run(directory: Path, engine: str, expected: dict):
-    directory = directory / engine
     native = json.loads((directory / "native.json").read_text(encoding="utf-8"))
     audit = match_run(directory, native)
     assert native["engine"] == engine and native["exitCode"] == 0
@@ -118,7 +117,15 @@ def _project_case(case: dict, policy: str):
     ]
 
 
-@pytest.mark.parametrize("cohort", ["shop", "shop-pliers-20261209"])
+def test_source_qualified_cohort_rejects_an_unrelated_producing_revision():
+    directory = project_root() / "artifacts/reports/shop-pliers-current-source-20261209"
+    manifest = json.loads((directory / "manifest.json").read_bytes())
+    manifest["sourceRevision"] = "0" * 40
+    with pytest.raises(ValueError, match="source, release or pytest outcomes differ"):
+        verify_shop_cohort(directory, manifest)
+
+
+@pytest.mark.parametrize("cohort", ["shop", "shop-pliers-20261209", "shop-pliers-current-source-20261209"])
 def test_retained_shop_reports_match_across_engines(cohort):
     expected = {
         (scenario.identity.test_class, scenario.identity.method): scenario.policy for scenario in SCENARIOS
@@ -149,8 +156,12 @@ def test_retained_shop_reports_match_across_engines(cohort):
             assert {name: sha256(folder / name) for name in names} == run["files"]
             inputs = json.loads((folder / "qualification-inputs.json").read_text(encoding="utf-8"))
             assert inputs["engine"] == run["name"] and inputs["sourceRevision"] == revision
-    playwright, playwright_inputs, playwright_viewport = _retained_run(directory, "playwright", expected)
-    selenium, selenium_inputs, selenium_viewport = _retained_run(directory, "selenium", expected)
+    folders = (
+        verify_shop_cohort(directory) if cohort == "shop-pliers-current-source-20261209"
+        else (directory / "playwright", directory / "selenium")
+    )
+    playwright, playwright_inputs, playwright_viewport = _retained_run(folders[0], "playwright", expected)
+    selenium, selenium_inputs, selenium_viewport = _retained_run(folders[1], "selenium", expected)
 
     assert playwright_inputs == selenium_inputs, "Compare runs produced from the same execution inputs"
     assert playwright_viewport == selenium_viewport, "Compare runs captured at the same viewport"

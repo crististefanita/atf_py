@@ -47,6 +47,10 @@ Pentru Toolshop izolat, setează `ATF_APP_BASE_URL`, `ATF_SHOP_API_URL` și `ATF
 
 Pentru a verifica sursa unei rulări arhivate, folosește commitul producător din manifest și reconstruiește artefactele de execuție declarate. Păstrează raportul sub identificatorul de rulare consemnat.
 
+`uv run --locked python -m atf_py.governance catalog <dosar>` verifică inventarul, amprentele SHA-256, sursa și eliberarea browserului. Apoi confruntă XML-ul pytest cu dovada nativă și cu Extent.
+
+Suita de guvernanță compară dovezile funcționale dintre motoare. O sesiune auditată poate reuși dacă fiecare test selectat a intrat în runner.
+
 Selenium acordă Chrome cel puțin timpul de așteptare configurat pentru a elibera profilul temporar. Pytest consemnează o eroare de curățare dacă profilul rămâne blocat la expirarea termenului.
 
 Aplicația termină căutările după codul poștal înainte ca scenariul să completeze strada, orașul și regiunea configurate. Ambele motoare aplică aceleași comparații ale câmpurilor și aceleași reguli de evidență.
