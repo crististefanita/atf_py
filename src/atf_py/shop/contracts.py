@@ -5,9 +5,9 @@ import re
 from dataclasses import dataclass
 from urllib.parse import parse_qs, urlsplit
 
-from .api import Exchange
-from .core import Comparison, compare
-from .ui import NetworkValidation
+from ..api import Exchange
+from ..core import Comparison, compare
+from ..ui import NetworkValidation
 
 
 def match(name: str, expected: object, observed: object, accepted: bool) -> Comparison:

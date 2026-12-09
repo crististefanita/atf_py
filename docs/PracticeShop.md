@@ -13,4 +13,4 @@ Plata este demo. Prețul unitar observat înainte de adăugare și cantitatea co
 
 Traseele cu dovezi exclusiv UI pot folosi trafic pentru sincronizare. Contul existent se pregătește separat și rămâne local.
 
-[Cazuri și pași](../src/atf_py/shop.py) · [Comparații de aplicație](../src/atf_py/shop_contracts.py)
+[Cazuri și pași](../src/atf_py/shop/__init__.py) · [Comparații de aplicație](../src/atf_py/shop/contracts.py)

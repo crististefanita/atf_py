@@ -28,7 +28,7 @@ flowchart LR
 <details>
 <summary><strong>Referințe — implementare și dovezi publicate</strong></summary>
 
-[Fluxul RAG](../src/atf_py/rag.py) · [Verificator nativ](../src/atf_py/governance.py) · [Catalogul rapoartelor](../artifacts/reports/README.md)
+[Fluxul RAG](../src/atf_py/rag/__init__.py) · [Verificator nativ](../src/atf_py/governance/__init__.py) · [Catalogul rapoartelor](../artifacts/reports/README.md)
 
 </details>
 

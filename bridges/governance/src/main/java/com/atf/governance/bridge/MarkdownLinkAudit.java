@@ -26,7 +26,7 @@ public final class MarkdownLinkAudit {
             new DocumentationParityRules.Profile(true, true, true, false), Pattern.compile("[ăâîșțĂÂÎȘȚ]"),
             Pattern.compile("^(?:#|\\||<)"), 90, List.of(Pattern.compile("\\]\\(([^)]+)\\)")));
 
-    record Request(String root, List<String> documents, String englishRoot) { }
+    record Request(String root, List<String> documents, String englishRoot, List<String> cohesionSources) { }
     record Finding(String rule, String path, String message, String hint) { }
     record Result(String coordinate, int documents, List<Finding> findings) { }
 
@@ -40,6 +40,10 @@ public final class MarkdownLinkAudit {
         var root = Path.of(request.root()).toRealPath();
         var scope = ProjectScope.required(root, request.documents());
         var findings = new ArrayList<Finding>();
+        if (request.cohesionSources() != null) {
+            GovernancePublication.verify(atf.governance.packages.PackageCohesionRules.class, JSON);
+            findings.addAll(DirectoryCohesion.inspect(root, request.cohesionSources(), request.documents()));
+        }
         var translated = new LinkedHashMap<String, String>();
         for (var file : scope.files()) {
             if (!file.getFileName().toString().endsWith(".md"))

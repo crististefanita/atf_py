@@ -12,6 +12,8 @@ Scrie codul, comentariile, mesajele de test și numele tehnice în engleză. În
 
 Un caz de testare are o intenție și așteptări independente. Un verdict negativ păstrează valorile care explică problema.
 
+Comanda de documentație aplică pragul J0 de opt fișiere Python pe director. Fiecare grup Markdown are un index și cel mult opt intrări directe.
+
 ## Reguli de documentație și remedieri
 
 | Semnal | Indicație pentru autor |

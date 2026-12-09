@@ -9,8 +9,8 @@ from pathlib import Path
 from uuid import UUID
 from xml.etree import ElementTree
 
-from .core import project_root
-from .reporting import java_command, sha256
+from ..core import project_root
+from ..reporting import java_command, sha256
 
 
 def _java(
@@ -147,6 +147,16 @@ def _doc_paths(root: Path) -> list[str]:
     )
 
 
+def _cohesion_source_paths(root: Path) -> list[str]:
+    return sorted(
+        path.relative_to(root).as_posix()
+        for owner in ("src/atf_py", "tests")
+        for path in (root / owner).rglob("*.py")
+        if path.is_file()
+        and not any(part.startswith(".") or part == "__pycache__" for part in path.relative_to(root).parts)
+    )
+
+
 def inspect_documents(root: Path, english: Path | None = None) -> dict:
     documents = _doc_paths(root)
     strategy = "docs/testing/ATF_TestingStrategy.md"
@@ -162,6 +172,7 @@ def inspect_documents(root: Path, english: Path | None = None) -> dict:
             "root": str(root),
             "documents": documents,
             "englishRoot": str(english) if english else None,
+            "cohesionSources": _cohesion_source_paths(root),
         },
     )
 
@@ -191,11 +202,15 @@ def _validate_release_phases(invocations: list[dict], engine: str) -> None:
         released = "FAILED" not in statuses
         if (
             tuple(item.get("phase") for item in phases) != expected
-            or any(type(value) not in (int, float) or not isfinite(value) or value < 0 for value in duration)
+            or any(
+                type(value) not in (int, float) or not isfinite(value) or value < 0 for value in duration
+            )
             or any(status not in ("COMPLETED", "FAILED") for status in statuses)
             or row.get("releaseStatus") != ("RELEASED" if released else "FAILED")
         ):
-            raise ValueError("REPORT-LIFECYCLE: reconcile browser shutdown and cleanup phases with the release result.")
+            raise ValueError(
+                "REPORT-LIFECYCLE: reconcile browser shutdown and cleanup phases with the release result."
+            )
 
 
 def match_run(directory: Path, native: dict) -> dict:
@@ -257,7 +272,7 @@ def verify_run(
         }
         execution_source(root, native["selection"], expected)
     if shop:
-        from .shop import SCENARIOS
+        from ..shop import SCENARIOS
 
         expected = {(case.identity.test_class, case.identity.method): "PASS" for case in SCENARIOS}
         if (
@@ -285,7 +300,7 @@ def verify_run(
 
 def verify_shop_cohort(directory: Path, manifest: dict | None = None) -> tuple[Path, Path]:
     """Admit a frozen Shop publication from its native and producing-source records."""
-    from .shop import SCENARIOS
+    from ..shop import SCENARIOS
 
     engines = ("playwright", "selenium")
     originals = {"audit.json", "extent-report.html", "lifecycle.json", "native.json", "pytest.xml"}
@@ -429,7 +444,3 @@ def main() -> None:
                 indent=2,
             )
         )
-
-
-if __name__ == "__main__":
-    main()

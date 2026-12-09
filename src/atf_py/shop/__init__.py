@@ -6,13 +6,13 @@ from dataclasses import dataclass
 from time import monotonic
 from urllib.parse import urljoin, urlsplit
 
-from . import shop_contracts as rules
-from .api import Exchange
-from .core import Comparison, compare
-from .reporting import CaseIdentity
-from .shop_controls import CONTROLS as BY
-from .shop_settings import Account, ShopSettings, existing_account, synthetic_account
-from .ui import NetworkValidation, Observation, Ui
+from ..api import Exchange
+from ..core import Comparison, compare
+from ..reporting import CaseIdentity
+from ..ui import NetworkValidation, Observation, Ui
+from . import contracts as rules
+from .controls import CONTROLS as BY
+from .settings import Account, ShopSettings, existing_account, synthetic_account
 
 
 @dataclass(frozen=True, slots=True)

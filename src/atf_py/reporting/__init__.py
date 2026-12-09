@@ -13,8 +13,8 @@ from shutil import which
 from threading import Thread
 from time import monotonic, perf_counter_ns
 
-from .core import Configuration
-from .ui import AuditEvent
+from ..core import Configuration
+from ..ui import AuditEvent
 
 _FRAME_LIMIT = 16 * 1024 * 1024
 _SHUTDOWN_TIMEOUT = 5.0

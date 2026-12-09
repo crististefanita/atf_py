@@ -38,7 +38,7 @@ flowchart LR
 <details>
 <summary><strong>Referințe — surse</strong></summary>
 
-[Adaptor pytest](src/atf_py/pytest_adapter.py) · [Implementarea scenariilor Shop](src/atf_py/shop.py)
+[Adaptor pytest](src/atf_py/pytest_adapter.py) · [Implementarea scenariilor Shop](src/atf_py/shop/__init__.py)
 
 </details>
 
