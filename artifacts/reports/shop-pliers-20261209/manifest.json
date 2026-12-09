@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "sourceRevision": "fc5cc38ef4e29bbabb76bf80dc0366d5cf449a9a",
+  "toolshopRevision": "d397d9c627691b186497e218436934c196288059",
+  "mariaDBVersion": "10.6.11",
+  "environment": "isolated",
+  "engines": [
+    {
+      "name": "playwright",
+      "passed": 6,
+      "caseMethods": [
+        "selectedProductKeepsItsIdentityOnTheDetailPage",
+        "configuredGuestCanCompletePurchase",
+        "configuredGuestCanCompletePurchaseWithUiEvidenceOnly",
+        "configuredGuestCompletesOneUiOnlyFlow",
+        "newAccountCanCompletePurchase",
+        "existingAccountCanCompletePurchase"
+      ],
+      "files": {
+        "qualification-inputs.json": "900f01071afb5e5311825c2adc4a6d113d419e9a4d87fa93697f26b0ed795c8e",
+        "audit.json": "cf121f81d5c3845537d8182bd268d0660f3c44c5fbbc43e4a007a8b38983b534",
+        "extent-report.html": "6b21907febc9c07623ec59d7cd4ce07147d66f0259884d23865d863dc8ecb4ba",
+        "pytest.xml": "fe42705c2f8bea751c299c7cbd6f0c28f83e590ac5d09b0e0a9b084a65d4b34d",
+        "native.json": "4e72c5a3cb11db26bf5495b59bd87a098c51c7b0452906c5440603bc8a1f47f1"
+      }
+    },
+    {
+      "name": "selenium",
+      "passed": 6,
+      "caseMethods": [
+        "selectedProductKeepsItsIdentityOnTheDetailPage",
+        "configuredGuestCanCompletePurchase",
+        "configuredGuestCanCompletePurchaseWithUiEvidenceOnly",
+        "configuredGuestCompletesOneUiOnlyFlow",
+        "newAccountCanCompletePurchase",
+        "existingAccountCanCompletePurchase"
+      ],
+      "files": {
+        "qualification-inputs.json": "298801892df063a1d7e4e29b140426dc88292f6b4443fd2b3238cd984619345e",
+        "audit.json": "9d0aa9f2023e40cbbd4ac98272d77a6c4d37909ef02d05327956e37f9f2a737a",
+        "extent-report.html": "c9b8bc06e9db21eeedc79ce4c27465edcc4ad12f03eee334034858eefd0df8df",
+        "pytest.xml": "acb4ff86b1810196f2d4712965748288030c3f8ca55cd577b2a148f2578500ab",
+        "native.json": "3f4b367398756847ace7f27c62434c4ed865d63664d820e36e6bfc446d9a133c"
+      }
+    }
+  ]
+}

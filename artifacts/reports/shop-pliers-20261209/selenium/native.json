@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 1,
+  "runner": "pytest",
+  "engine": "selenium",
+  "runId": "selenium-49688b1f-fd3f-4a90-b178-d489f3af8e30",
+  "exitCode": 0,
+  "htmlSha256": "c9b8bc06e9db21eeedc79ce4c27465edcc4ad12f03eee334034858eefd0df8df",
+  "auditSha256": "9d0aa9f2023e40cbbd4ac98272d77a6c4d37909ef02d05327956e37f9f2a737a",
+  "sourceInputs": {
+    "bridges/governance/cli/pom.xml": "481ab8630c43debeb5d1ed91e7a5a21418dc5030be73b5bb2956b218e2d46693",
+    "bridges/governance/pom.xml": "95e0281afba3a8f14d2fe5f6555b20438fcc09e59b15e053a9aad4895de200e7",
+    "bridges/governance/src/main/java/com/atf/governance/bridge/DocumentationProfile.java": "376b307e0d6793eb7f3e095b0cb1425afdc9ce83e36cb7f04ad6967ffdd7732b",
+    "bridges/governance/src/main/java/com/atf/governance/bridge/GovernancePublication.java": "dbcb138e463cd28ece9030c976680db470f6243b277b6a14a3a28a6549885250",
+    "bridges/governance/src/main/java/com/atf/governance/bridge/MarkdownLinkAudit.java": "d63815176562d80dea5306b8b6513cf97aaf48280cf1365bfd9cd0e6bb635e2e",
+    "bridges/governance/src/main/java/com/atf/governance/bridge/TestChangeAudit.java": "b28f11a074f7d2c221da091535b746028bb121da9b5430da247b8f88fbcc0d2e",
+    "bridges/reporting/pom.xml": "367c66496134950cc57badb28d4568ffb30029483a9bfd88617fea00f801ee61",
+    "bridges/reporting/src/main/java/com/atf/reporting/bridge/Bridge.java": "2490c069e5b7a49b114e4b5ee930d93772157cc5512edfb2f7f9f571e13d1435",
+    "bridges/reporting/src/main/java/com/atf/reporting/bridge/BrowserApiEvidence.java": "f378c3903b74715f40023a00a0f1abf3bf069dd717aa275350320ad7354ef2ef",
+    "bridges/reporting/src/main/java/com/atf/reporting/bridge/PublishedEvidenceAudit.java": "02c1992b5fde544f7d3e96231f97da367538d5f1f093de51b999ecfed8f8ee37",
+    "bridges/reporting/src/main/java/com/atf/reporting/bridge/ReportCase.java": "ad8a050eaaade73127094d58e97e8957c50afdda5c3c76c579621d17dbb5dae8",
+    "bridges/reporting/src/main/java/com/atf/reporting/bridge/ReportRun.java": "0c5613bfd6ceba8b5544d5e1bc66da1e22c40c8593f898d3a3db4f62ef146ed4",
+    "bridges/reporting/src/main/java/com/atf/reporting/ReportEvidenceReview.java": "cad8e3afd7176f6a51d2a3061c184e90ab1c390e81fe13123cd4160d764c3113",
+    "config/atf.properties": "b48dcd1a5cd774cb02e674cde8867d37e8ff63351a329fb05c9445d8bab344c7",
+    "config/practice-shop.properties": "ddd1aacb971942b548291989ed06f893bb5cb6ee8e92c10953d697f0512200ea",
+    "lib/publications.json": "2da805c8e1a298b6e1001517f79a5e3a1e455e3199494796ae626af81df31772",
+    "pyproject.toml": "9f25257b7a87fe6c00b76e39d7122170a41b8d0075decad861a4d910a7828b23",
+    "src/atf_py/__init__.py": "274af6a14f772fae9781c9a042210cf2c570a6d6aa10be036ffff9927d255c05",
+    "src/atf_py/api.py": "955a134f7d75424303cc3357e001786544978c0da7e5722e32fb36c04302dcd3",
+    "src/atf_py/core.py": "c490ec31b45f8d7ab59491b385acab8cbbc7ded39b5e51ed511bf53fd19b358d",
+    "src/atf_py/governance.py": "52ae02c64045c489e002dab75160a84971bb7869a7355ae0c7f106ac69aac6ba",
+    "src/atf_py/playwright.py": "900852f3f5c41f1cfee8832b13a7d5f7b0a51ad9cdda89f8f558aa2ced09d353",
+    "src/atf_py/pytest_adapter.py": "bebeb9d40415933dbd2b33a63e3a1699fd5be0b218d2f4c3312240310728f606",
+    "src/atf_py/rag.py": "040f560674c3b9d0f61a28f4f0858417ba211db6d725090200732e0c1ada4844",
+    "src/atf_py/rag_pilot.py": "1af9093a36baa0a187cbd0afccf196acdb6848444b5af51a0bfe7b32dd773ce5",
+    "src/atf_py/reporting.py": "8adca5c92652d954644a97177ed8e08afb813edf23bd220e8b9a97595b1c5546",
+    "src/atf_py/selenium.py": "6ee8d29dcc9e3e24d12c442c41ef363b7e5cba7029776c36be559c3179963c01",
+    "src/atf_py/shop.py": "dbc39828d8f4de6594b33054536e76ba73a59ff428dfc9ffde2428ae5f162dd1",
+    "src/atf_py/shop_contracts.py": "21c3b2704dd6d5b3eb65d98655fb5f075adac9ebefb36da0ff7818462dcf9c29",
+    "src/atf_py/shop_controls.py": "72e540f128181fdfda20cb240fcc777562f2472936a53c84964007e9f2684250",
+    "src/atf_py/shop_settings.py": "c4437c592c8b1f34e9ee7d766e1683e9d3d90eb38ba138d839cc7ffcecf75589",
+    "src/atf_py/ui.py": "3150c20cc1729f72282fd3a0cbce9654df44d89c8210639b73acdfefafe99157",
+    "tests/browser/test_provider.py": "226d8721c0bc21523fcca8403fa332692da5c63dd46a727da571edafe1af32a4",
+    "tests/conftest.py": "fb9168291f42ee16e83de8d3246edb3c686b7abb7ded70150491e7f7f5fcb754",
+    "tests/governance/change_proof.py": "91ba00d3e5c2c1e6d7086605e18ec67894f120281f51a6833df857e909c503e1",
+    "tests/governance/rag_extent_proof.py": "9f27618f3bb3274b863dbb2675ecc1859a7fe71b3762f1a08740df9a5bef3e59",
+    "tests/governance/rag_pilot_proof.py": "6eb1f76bef01aebf71ccaa44555026df8513cca6c4eb8fc978634fb50c18a2f0",
+    "tests/governance/test_shop_report_parity.py": "f9b0de9963a5951c17a4931fbcb66c0ea446f3d7d472195909465632106811ea",
+    "tests/shop/test_shop.py": "d013f39b06f0af7f463398cf925d9a1cfb051dee4169f14fe90eb44c66a942de",
+    "tests/test_contracts.py": "fe12ab3ecf9af4fb752b654ef0a56a735864dcea8b902eb43a9df68254b17059",
+    "tests/test_extent_transport.py": "63442775584fab29ab6dfa087640fe6bff66fea07316ad8e31b5f8736ad2172d",
+    "uv.lock": "c9770a4ddf49c53f4c08a2f098549bab8e285c88fd1b8fe538ed30ce3e303917"
+  },
+  "cases": [
+    {
+      "nodeid": "tests/shop/test_shop.py::test_shop_scenario[CatalogUiIT]",
+      "testClass": "CatalogUiIT",
+      "method": "selectedProductKeepsItsIdentityOnTheDetailPage",
+      "outcome": "PASS",
+      "phases": {
+        "setup": "passed",
+        "call": "passed",
+        "teardown": "passed"
+      }
+    },
+    {
+      "nodeid": "tests/shop/test_shop.py::test_shop_scenario[ShopPurchaseUiIT]",
+      "testClass": "ShopPurchaseUiIT",
+      "method": "configuredGuestCanCompletePurchase",
+      "outcome": "PASS",
+      "phases": {
+        "setup": "passed",
+        "call": "passed",
+        "teardown": "passed"
+      }
+    },
+    {
+      "nodeid": "tests/shop/test_shop.py::test_shop_scenario[ShopUiOnlyPurchaseUiIT]",
+      "testClass": "ShopUiOnlyPurchaseUiIT",
+      "method": "configuredGuestCanCompletePurchaseWithUiEvidenceOnly",
+      "outcome": "PASS",
+      "phases": {
+        "setup": "passed",
+        "call": "passed",
+        "teardown": "passed"
+      }
+    },
+    {
+      "nodeid": "tests/shop/test_shop.py::test_shop_scenario[ShopSingleFlowUiIT]",
+      "testClass": "ShopSingleFlowUiIT",
+      "method": "configuredGuestCompletesOneUiOnlyFlow",
+      "outcome": "PASS",
+      "phases": {
+        "setup": "passed",
+        "call": "passed",
+        "teardown": "passed"
+      }
+    },
+    {
+      "nodeid": "tests/shop/test_shop.py::test_shop_scenario[ShopNewAccountUiIT]",
+      "testClass": "ShopNewAccountUiIT",
+      "method": "newAccountCanCompletePurchase",
+      "outcome": "PASS",
+      "phases": {
+        "setup": "passed",
+        "call": "passed",
+        "teardown": "passed"
+      }
+    },
+    {
+      "nodeid": "tests/shop/test_shop.py::test_shop_scenario[ShopAuthenticatedUiIT]",
+      "testClass": "ShopAuthenticatedUiIT",
+      "method": "existingAccountCanCompletePurchase",
+      "outcome": "PASS",
+      "phases": {
+        "setup": "passed",
+        "call": "passed",
+        "teardown": "passed"
+      }
+    }
+  ]
+}
