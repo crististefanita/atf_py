@@ -6,10 +6,14 @@ from types import SimpleNamespace
 import pytest
 from playwright.sync_api import Error as PlaywrightError
 
-from atf_py import rag, shop_contracts
+from atf_py import rag, selenium, shop_contracts
 from atf_py.api import Exchange, Traffic, exchange, safe_json
 from atf_py.core import Configuration, compare, project_root
-from atf_py.governance import inspect_documents, match_run, native_outcome, verify_publications
+from atf_py.governance import (
+    inspect_documents,
+    match_run,
+    native_outcome,
+    verify_publications,)
 from atf_py.playwright import PlaywrightBrowser
 from atf_py.reporting import sha256
 from atf_py.shop import SCENARIOS, Journey
@@ -43,6 +47,33 @@ def test_configuration_resolves_output_from_an_alternate_checkout(tmp_path, monk
         (tmp_path / name).write_bytes((root / name).read_bytes())
     monkeypatch.chdir(tmp_path / "config")
     assert Configuration.load().reports == tmp_path.resolve() / "target/atf-reports"
+
+
+@pytest.mark.parametrize("unlock_after", [25, None])
+def test_selenium_profile_cleanup_honors_the_browser_wait_budget(monkeypatch, unlock_after):
+    elapsed = 0.0
+
+    def sleep(seconds):
+        nonlocal elapsed
+        elapsed += seconds
+
+    def cleanup():
+        if unlock_after is None or elapsed < unlock_after:
+            raise PermissionError("Chrome still owns the profile")
+
+    monkeypatch.setattr(selenium, "monotonic", lambda: elapsed)
+    monkeypatch.setattr(selenium, "sleep", sleep)
+    browser = selenium.SeleniumBrowser.__new__(selenium.SeleniumBrowser)
+    browser.timeout = 30
+    browser.profile = SimpleNamespace(cleanup=cleanup)
+
+    if unlock_after is None:
+        with pytest.raises(PermissionError, match="Chrome still owns the profile"):
+            browser._remove_profile()
+        assert elapsed == browser.timeout
+    else:
+        browser._remove_profile()
+        assert elapsed == unlock_after
 
 
 def test_passive_traffic_filters_origins_and_redacts_every_retained_payload():
