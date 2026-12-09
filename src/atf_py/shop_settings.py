@@ -4,7 +4,7 @@ import asyncio
 import os
 from dataclasses import dataclass
 from pathlib import Path
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlsplit
 from uuid import uuid4
 
 from .api import exchange
@@ -50,7 +50,9 @@ class ShopSettings:
         quantity = int(needed("quantity"))
         if not 1 <= quantity <= 99:
             raise ValueError("shop.quantity must be between 1 and 99.")
-        account = local_path(root, needed("account.file"), "shop.account.file")
+        account = local_path(
+            root, os.environ.get("ATF_SHOP_ACCOUNT_FILE", needed("account.file")), "shop.account.file"
+        )
         if account.parent != root / "config" or not account.name.endswith(".local.properties"):
             raise ValueError("Put the existing-account fixture under config/*.local.properties.")
         guest = {key: needed(f"guest.{key}") for key in ("email", "firstName", "lastName")}
@@ -65,8 +67,12 @@ class ShopSettings:
                 "state",
             )
         }
+        api = http_url(os.environ.get("ATF_SHOP_API_URL", needed("api.url")), "shop.api.url")
+        url = urlsplit(api)
+        if url.scheme != "https" or url.path not in {"", "/"} or url.query:
+            raise ValueError("shop.api.url must be a credential-free HTTPS origin.")
         return cls(
-            http_url(needed("api.url"), "shop.api.url"),
+            api,
             needed("product.name"),
             quantity,
             needed("payment.method"),
