@@ -383,6 +383,12 @@ class Journey:
     def _billing(self) -> None:
         a = self.settings.billing
         self._ready("COUNTRY")
+        if self.authenticated:
+            self.ui.wait(
+                "Saved billing address is populated",
+                lambda: self._observe("POSTAL_CODE"),
+                lambda field: field.visible and bool(field.value.strip()),
+            )
         marker = self._marker()
         self.ui.select("Select billing country", BY["COUNTRY"], a["country"])
         self._fill("POSTAL_CODE", a["postalCode"])
