@@ -25,6 +25,7 @@ def _locator(selector: str) -> tuple[str, str]:
 
 class SeleniumBrowser:
     def __init__(self, config: Configuration) -> None:
+        self.timeout = config.timeout
         options = webdriver.ChromeOptions()
         options.add_argument("--remote-debugging-pipe")
         options.add_argument(f"--window-size={config.width},{config.height}")
@@ -66,7 +67,6 @@ class SeleniumBrowser:
                 error.add_note(f"Browser profile cleanup: {cleanup}")
             raise
         self.driver = driver
-        self.timeout = config.timeout
         self.traffic = Traffic()
 
     def navigate(self, url: str) -> None:
@@ -163,7 +163,8 @@ class SeleniumBrowser:
         self._remove_profile()
 
     def _remove_profile(self) -> None:
-        deadline = monotonic() + 20
+        # Chrome can hold its SQLite logs open briefly after the WebDriver session ends.
+        deadline = monotonic() + max(20, self.timeout)
         while True:
             try:
                 self.profile.cleanup()
