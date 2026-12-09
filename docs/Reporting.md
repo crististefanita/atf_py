@@ -51,6 +51,10 @@ To verify an archived run against its source, use the producing commit from the 
 
 The governance suite compares the two providers' business evidence. A successful audited session requires a runner invocation for every selected pytest item.
 
+The lifecycle measures Selenium WebDriver shutdown and profile cleanup separately. For Playwright it measures context close, browser close and runtime stop.
+
+Each phase records its duration and outcome. Archived runs retain their aggregate release measurement.
+
 Selenium gives Chrome at least the configured browser timeout to release its temporary profile. Pytest records a cleanup failure when the profile remains locked at the deadline.
 
 The Shop checkout waits for the browser to finish postcode lookups before entering the configured street, city and state. Both browsers use the same field comparisons and evidence policies.

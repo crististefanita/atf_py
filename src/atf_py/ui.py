@@ -2,7 +2,7 @@
 
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from time import monotonic, monotonic_ns, sleep
+from time import monotonic, monotonic_ns, perf_counter_ns, sleep
 from typing import Protocol
 
 from .api import Exchange
@@ -31,6 +31,16 @@ class Observation:
     visibility: str = ""
     read_only: bool = False
     selected_text: str = ""
+
+
+def measure_release(phases: list[dict], phase: str, operation: Callable[[], None]) -> None:
+    started = perf_counter_ns()
+    status = "FAILED"
+    try:
+        operation()
+        status = "COMPLETED"
+    finally:
+        phases.append({"phase": phase, "elapsedMillis": (perf_counter_ns() - started) / 1e6, "status": status})
 
 
 class Browser(Protocol):

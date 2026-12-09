@@ -14,7 +14,7 @@ from selenium.webdriver.support.ui import Select, WebDriverWait
 
 from .api import Exchange, Traffic
 from .core import Configuration
-from .ui import OBSERVE_ELEMENT, Observation
+from .ui import OBSERVE_ELEMENT, Observation, measure_release
 
 
 def _locator(selector: str) -> tuple[str, str]:
@@ -156,15 +156,16 @@ class SeleniumBrowser:
         return self.traffic.has_pending(marker, method, path)
 
     def close(self) -> None:
+        self.release_phases: list[dict] = []
         try:
-            self.driver.quit()
-        except Exception as error:
+            measure_release(self.release_phases, "webdriver-quit", self.driver.quit)
+        except BaseException as error:
             try:
-                self._remove_profile()
-            except Exception as cleanup:
+                measure_release(self.release_phases, "profile-cleanup", self._remove_profile)
+            except BaseException as cleanup:  # noqa: BLE001 - Preserve the original shutdown failure.
                 error.add_note(f"Browser profile cleanup: {cleanup}")
             raise
-        self._remove_profile()
+        measure_release(self.release_phases, "profile-cleanup", self._remove_profile)
 
     def _remove_profile(self) -> None:
         # Chrome can hold its SQLite logs open briefly after the WebDriver session ends.
