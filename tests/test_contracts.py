@@ -292,6 +292,17 @@ def test_native_reconciliation_rejects_a_modified_original_report(tmp_path):
         ],
     }
     assert match_run(tmp_path, native)["runId"] == identity
+    with_source = native | {
+        "schemaVersion": 2,
+        "inputPolicy": "selected-owner-inputs-v2",
+        "selection": "browser",
+        "sourceCommit": "a" * 40,
+        "sourceInputs": {"src/atf_py/ui.py": "b" * 64},
+        "runtimeInputs": {"target/Bridge.class": "c" * 64},
+    }
+    assert match_run(tmp_path, with_source)["runId"] == identity
+    with pytest.raises(ValueError, match="REPORT-SOURCE"):
+        match_run(tmp_path, with_source | {"runtimeInputs": {}})
     html.write_text("replacement", encoding="utf-8")
     with pytest.raises(ValueError, match="restore the original HTML"):
         match_run(tmp_path, native)

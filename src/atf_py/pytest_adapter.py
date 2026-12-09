@@ -3,12 +3,13 @@
 import json
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from pathlib import Path
 from time import perf_counter_ns
 
 import pytest
 
 from .core import Configuration, project_root
-from .governance import match_run, native_outcome, runner_inputs
+from .governance import execution_source, match_run, native_outcome
 from .playwright import PlaywrightBrowser
 from .reporting import CaseIdentity, Report, sha256
 from .selenium import SeleniumBrowser
@@ -120,6 +121,7 @@ class _Run:
 
 
 _RUN = pytest.StashKey[_Run]()
+_SOURCE = pytest.StashKey[dict]()
 
 
 def pytest_addoption(parser):
@@ -132,6 +134,22 @@ def pytest_addoption(parser):
     )
     group.addoption("--shop", action="store_true", help="Run the existing six demo Shop scenarios.")
     group.addoption("--case", action="append", default=[], help="Select a declared Shop case class.")
+
+
+def pytest_sessionstart(session):
+    config = session.config
+    browser, shop = config.getoption("--browser"), config.getoption("--shop")
+    if browser == shop or config.getoption("collectonly"):
+        return
+    if config.getoption("numprocesses", default=0) or hasattr(config, "workerinput"):
+        raise pytest.UsageError("Audited browser selections require sequential pytest execution.")
+    root = project_root()
+    if Path(__file__).resolve().parent != root / "src/atf_py":
+        raise pytest.UsageError("REPORT-SOURCE: use the editable package from the qualifying checkout.")
+    try:
+        config.stash[_SOURCE] = execution_source(root, "shop" if shop else "browser")
+    except (OSError, ValueError) as error:
+        raise pytest.UsageError(str(error)) from error
 
 
 def pytest_collection_modifyitems(config, items):
@@ -174,7 +192,7 @@ def audited_case(request, configuration):
     owner = config.stash.get(_RUN, None)
     if owner is None:
         name = "Practice Shop" if config.getoption("--shop") else "Browser component contract"
-        source_inputs = runner_inputs(configuration.root)
+        source_inputs = config.stash[_SOURCE]
         owner = _Run(configuration, Report(configuration, name), source_inputs)
         config.stash[_RUN] = owner
 
@@ -208,13 +226,10 @@ def pytest_sessionfinish(session, exitstatus):
     report = owner.report
     try:
         report.close()
-        if owner.source_inputs != runner_inputs(owner.configuration.root):
-            raise ValueError(
-                "REPORT-SOURCE: the runner inputs changed during execution. Run the selection again."
-            )
+        execution_source(owner.configuration.root, owner.source_inputs["selection"], owner.source_inputs)
         path = report.path
         receipt = {
-            "schemaVersion": 1,
+            "schemaVersion": 2,
             "runner": "pytest",
             "engine": owner.configuration.engine,
             "runId": path.parent.name,
@@ -222,7 +237,7 @@ def pytest_sessionfinish(session, exitstatus):
             "htmlSha256": sha256(path),
             "auditSha256": sha256(path.with_name("audit.json")),
             "lifecycleSha256": sha256(path.with_name("lifecycle.json")),
-            "sourceInputs": owner.source_inputs,
+            **owner.source_inputs,
             "cases": [
                 {
                     "nodeid": node,
