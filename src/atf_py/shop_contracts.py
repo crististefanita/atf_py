@@ -144,16 +144,21 @@ def login(row: Exchange) -> NetworkValidation:
 
 def cart_addition(row: Exchange, identity: str, quantity: int) -> NetworkValidation:
     body = _object(row.request_json)
+    observed = body.get("quantity")
     return _validation(
         row,
         compare("API cart request product", identity, body.get("product_id")),
-        compare("API cart request quantity", quantity, body.get("quantity")),
+        match(
+            "API cart request quantity", quantity, observed, type(observed) is int and observed == quantity
+        ),
     )
 
 
 def cart_state(row: Exchange, identity: str, quantity: int) -> NetworkValidation:
     present = any(
-        entry.get("product_id") == identity and entry.get("quantity") == quantity
+        entry.get("product_id") == identity
+        and type(entry.get("quantity")) is int
+        and entry["quantity"] == quantity
         for entry in _rows(_object(row.response_json), "cart_items")
     )
     expected = f"{identity} x {quantity}"
@@ -188,7 +193,12 @@ def order(row: Exchange, confirmation: str, expected: OrderExpectation, cart: st
     order_id, total = body.get("id"), body.get("total")
     return _validation(
         row,
-        match("API order id", "non-empty", order_id, bool(order_id)),
+        match(
+            "API order id",
+            "non-empty",
+            order_id,
+            isinstance(order_id, (str, int, float)) and bool(str(order_id).strip()),
+        ),
         match("API invoice number", "non-empty", invoice_number, bool(invoice_number)),
         compare("UI/API invoice correlation", invoice_number, invoice(confirmation)),
         match(
