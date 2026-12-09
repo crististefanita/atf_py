@@ -2,6 +2,11 @@
   "schemaVersion": 1,
   "cart": [
     {
+      "quantity": "4294967297",
+      "product": "product-a",
+      "accepted": false
+    },
+    {
       "quantity": "1",
       "product": "product-a",
       "accepted": true
