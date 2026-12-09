@@ -1,0 +1,2 @@
+# Exclude archived report outputs from GitHub language statistics.
+** -linguist-detectable
