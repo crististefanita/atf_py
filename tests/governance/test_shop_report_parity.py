@@ -5,8 +5,11 @@ import re
 from pathlib import Path
 from urllib.parse import urlsplit
 
+import pytest
+
 from atf_py.core import project_root
 from atf_py.governance import match_run
+from atf_py.reporting import sha256
 from atf_py.shop import SCENARIOS
 from atf_py.shop_contracts import invoice
 
@@ -20,15 +23,19 @@ _API_POLICIES = {"existing-account", "new-account", "guest-api"}
 _API_IDENTITIES = {_ORDER_ID, _INVOICE_ID, _INVOICE_LINK, _CART_LINK}
 
 
-def _retained_run(root: Path, engine: str, expected: dict):
-    directory = root / "artifacts/reports/shop" / engine
+def _retained_run(directory: Path, engine: str, expected: dict):
+    directory = directory / engine
     native = json.loads((directory / "native.json").read_text(encoding="utf-8"))
     audit = match_run(directory, native)
     assert native["engine"] == engine and native["exitCode"] == 0
     cases = {(row["testClass"], row["method"]): row for row in audit["cases"]}
     assert cases.keys() == expected.keys(), f"{engine}: the native Shop selection differs"
     assert all(row["outcome"] == "PASS" and row["releaseStatus"] == "RELEASED" for row in cases.values())
-    return cases, native["sourceInputs"], (audit["viewportWidth"], audit["viewportHeight"])
+    return (
+        cases,
+        native["sourceInputs"],
+        (audit["viewportWidth"], audit["viewportHeight"]),
+    )
 
 
 def _project_case(case: dict, policy: str):
@@ -75,7 +82,11 @@ def _project_case(case: dict, policy: str):
 
     def project_comparisons(rows):
         return [
-            (row["name"], *replacements.get(row["name"], (row["expected"], row["actual"])), row["passed"])
+            (
+                row["name"],
+                *replacements.get(row["name"], (row["expected"], row["actual"])),
+                row["passed"],
+            )
             for row in rows
         ]
 
@@ -86,7 +97,12 @@ def _project_case(case: dict, policy: str):
                 f"{policy}: the cart exchange must use the active cart"
             )
             path = "/carts/<cart>"
-        return (exchange["method"], path, exchange["status"], project_comparisons(exchange["comparisons"]))
+        return (
+            exchange["method"],
+            path,
+            exchange["status"],
+            project_comparisons(exchange["comparisons"]),
+        )
 
     return [
         (
@@ -102,13 +118,39 @@ def _project_case(case: dict, policy: str):
     ]
 
 
-def test_retained_shop_reports_match_across_engines():
+@pytest.mark.parametrize("cohort", ["shop", "shop-pliers-20261209"])
+def test_retained_shop_reports_match_across_engines(cohort):
     expected = {
         (scenario.identity.test_class, scenario.identity.method): scenario.policy for scenario in SCENARIOS
     }
-    root = project_root()
-    playwright, playwright_inputs, playwright_viewport = _retained_run(root, "playwright", expected)
-    selenium, selenium_inputs, selenium_viewport = _retained_run(root, "selenium", expected)
+    directory = project_root() / "artifacts/reports" / cohort
+    if cohort == "shop-pliers-20261209":
+        manifest = json.loads((directory / "manifest.json").read_text(encoding="utf-8"))
+        revision = manifest["sourceRevision"]
+        assert manifest["schemaVersion"] == 1 and re.fullmatch(r"[a-f0-9]{40}", revision)
+        assert sorted(run["name"] for run in manifest["engines"]) == [
+            "playwright",
+            "selenium",
+        ]
+        names = {
+            "audit.json",
+            "extent-report.html",
+            "native.json",
+            "pytest.xml",
+            "qualification-inputs.json",
+        }
+        for run in manifest["engines"]:
+            folder = directory / run["name"]
+            assert folder.is_dir() and not folder.is_symlink() and not folder.is_junction()
+            assert run["passed"] == len(expected)
+            assert run["caseMethods"] == [method for _, method in expected]
+            assert run["files"].keys() == names == {path.name for path in folder.iterdir()}
+            assert all(path.is_file() and not path.is_symlink() for path in folder.iterdir())
+            assert {name: sha256(folder / name) for name in names} == run["files"]
+            inputs = json.loads((folder / "qualification-inputs.json").read_text(encoding="utf-8"))
+            assert inputs["engine"] == run["name"] and inputs["sourceRevision"] == revision
+    playwright, playwright_inputs, playwright_viewport = _retained_run(directory, "playwright", expected)
+    selenium, selenium_inputs, selenium_viewport = _retained_run(directory, "selenium", expected)
 
     assert playwright_inputs == selenium_inputs, "Compare runs produced from the same execution inputs"
     assert playwright_viewport == selenium_viewport, "Compare runs captured at the same viewport"

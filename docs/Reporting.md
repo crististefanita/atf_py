@@ -5,10 +5,11 @@
 | `extent-report.html` | Publicatorul Extent j31 | Pași, comparații, capturi și rezultat. |
 | `audit.json` | Puntea Java | Inventarul cazurilor și amprenta HTML. |
 | `native.json` | pytest | Identități, faze și codul de ieșire nativ. |
+| `lifecycle.json` | Adaptorul pytest | Durate monotone pentru achiziție, pregătire și eliberare per invocare și pentru deschiderea și închiderea raportului. |
 
 Rularea nouă își rezervă directorul `<motor>-<UUID>`. Catalogul poate păstra o copie verificată sub numele stabil al motorului.
 
-Java inspectează HTML-ul original după închidere. Python reconciliază verdictul cu fazele pytest, identitățile și amprentele fișierelor.
+Java inspectează HTML-ul original după închidere. Python reconciliază verdictul cu fazele pytest, identitățile și amprentele fișierelor. Dovada nativă include SHA-256 pentru fișierul de măsurători la rulările noi.
 
 Când două capturi au octeți identici, Extent inserează prima la punctul de control inițial. Auditul păstrează fiecare captură, iar inspectorul verifică ordinea imaginilor inserate.
 
@@ -33,7 +34,7 @@ Inventarul surselor și zona vizibilă trebuie să coincidă între seturi. Test
 | Mod | Întrebare | Criterii |
 |---|---|---|
 | Dovezi păstrate | Dovezile publicate sunt intacte? | Confruntă fazele pytest, identitățile cazurilor, auditul și HTML-ul original. |
-| Selecția Shop | Rularea conține toată selecția Shop? | Adaugă `--shop` pentru a cere toate cele șase identități cu verdict de reușită în fiecare rulare. |
+| Selecția Shop | Rularea conține toată selecția Shop? | Adaugă `--shop` pentru a cere verdict de reușită și eliberarea browserului pentru toate cele șase identități din fiecare rulare. |
 | Sursa curentă | Dovezile califică acest checkout? | Adaugă `--current-source` pentru a cere căile și amprentele SHA-256 exacte din recipisă. |
 
 Commitul producător identifică execuția originală. Verificatorul este checkout-ul din care rulează auditul. Catalogul consemnează producătorul separat de fișierele păstrate.

@@ -11,7 +11,7 @@ from pathlib import Path
 from queue import Empty, Queue
 from shutil import which
 from threading import Thread
-from time import monotonic
+from time import monotonic, perf_counter_ns
 
 from .core import Configuration
 from .ui import AuditEvent
@@ -20,7 +20,13 @@ _FRAME_LIMIT = 16 * 1024 * 1024
 _SHUTDOWN_TIMEOUT = 5.0
 _ENTRY = "com.atf.reporting.bridge.Bridge"
 _REPORTING = "atf.api:atf-reporting:1.0.0-j31"
-_PUBLICATION_BUDGETS = {"hello": 120, "open": 120, "close": 300, "flush": 300, "audit": 300}
+_PUBLICATION_BUDGETS = {
+    "hello": 120,
+    "open": 120,
+    "close": 300,
+    "flush": 300,
+    "audit": 300,
+}
 
 
 def sha256(path: Path) -> str:
@@ -215,6 +221,9 @@ class CaseIdentity:
 
 class Report:
     def __init__(self, config: Configuration, suite: str) -> None:
+        started = perf_counter_ns()
+        self.engine = config.engine
+        self.invocations: list[dict] = []
         self.transport = Transport(config.root, max(config.timeout, 45))
         try:
             info = self.transport.send("hello")
@@ -245,6 +254,7 @@ class Report:
         except BaseException as error:
             self.transport.abort(error)
             raise
+        self.open_millis = (perf_counter_ns() - started) / 1e6
 
     def case(self, identity: CaseIdentity) -> None:
         self.transport.send(
@@ -292,6 +302,7 @@ class Report:
         )
 
     def close(self) -> None:
+        started = perf_counter_ns()
         try:
             closed = self.transport.send("close")
             if closed.get("inspected") is not True:
@@ -300,3 +311,14 @@ class Report:
             self.transport.abort(error)
             raise
         self.transport.close()
+        if self.invocations:
+            receipt = {
+                "schemaVersion": 2,
+                "engine": self.engine,
+                "clock": "perf_counter_ns",
+                "reportOpenMillis": self.open_millis,
+                "reportCloseMillis": (perf_counter_ns() - started) / 1e6,
+                "invocations": self.invocations,
+            }
+            with self.path.with_name("lifecycle.json").open("x", encoding="utf-8") as file:
+                file.write(json.dumps(receipt, indent=2) + "\n")

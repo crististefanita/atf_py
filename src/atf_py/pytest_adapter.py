@@ -3,6 +3,7 @@
 import json
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from time import perf_counter_ns
 
 import pytest
 
@@ -32,6 +33,13 @@ def execute(
     browser: Browser | None = None
     prepared = False
     status = "PASS"
+    timing = {
+        "identity": f"{identity.package}.{identity.test_class}#{identity.method}",
+        "acquireMillis": 0.0,
+        "prepareMillis": 0.0,
+        "releaseMillis": 0.0,
+        "releaseStatus": "NOT_ACQUIRED",
+    }
 
     def retain(error: BaseException) -> None:
         nonlocal primary, status
@@ -48,36 +56,56 @@ def execute(
             retain(error)
             return None
 
+    started = perf_counter_ns()
     try:
-        browser = provider(config)
-        ui = Ui(browser, report.event, config.timeout)
-        send("begin-preparation", browser=browser.description)
-        if prepare:
-            prepare(ui)
-        send("complete-preparation")
+        try:
+            browser = provider(config)
+        finally:
+            timing["acquireMillis"] = (perf_counter_ns() - started) / 1e6
+        started = perf_counter_ns()
+        try:
+            ui = Ui(browser, report.event, config.timeout)
+            send("begin-preparation", browser=browser.description)
+            if prepare:
+                prepare(ui)
+            send("complete-preparation")
+        finally:
+            timing["prepareMillis"] = (perf_counter_ns() - started) / 1e6
         prepared = True
         body(ui)
-    except pytest.skip.Exception as error:
-        primary, status = error, "SKIP"
-        attempt(lambda reason=str(error): send("skip", reason=reason))
     except BaseException as error:
-        retain(error)
-        image = attempt(browser.screenshot) if browser else None
-        title = "Test failure diagnostic" if prepared else "Setup failed; test body was not executed"
-        attempt(lambda failure=error: report.failure(title, failure, image or b""))
+        if isinstance(error, pytest.skip.Exception) and prepared:
+            primary, status = error, "SKIP"
+            attempt(lambda reason=str(error): send("skip", reason=reason))
+        else:
+            failure = error
+            if isinstance(error, pytest.skip.Exception):
+                failure = RuntimeError(f"Setup cannot skip the pytest invocation: {error}")
+                failure.__cause__ = error
+            retain(failure)
+            image = attempt(browser.screenshot) if browser else None
+            title = "Test failure diagnostic" if prepared else "Setup failed; test body was not executed"
+            attempt(lambda: report.failure(title, failure, image or b""))
     finally:
         attempt(lambda: send("cleanup", outcome=status))
         if browser:
+            started = perf_counter_ns()
             try:
                 browser.close()
-            except Exception as error:
+            except BaseException as error:
+                timing["releaseStatus"] = "FAILED"
                 retain(error)
                 attempt(lambda failure=error: report.failure("Browser cleanup failed", failure))
             else:
+                timing["releaseStatus"] = "RELEASED"
+            finally:
+                timing["releaseMillis"] = (perf_counter_ns() - started) / 1e6
+            if timing["releaseStatus"] == "RELEASED":
                 attempt(lambda: send("released", browser=browser.description))
         terminal = attempt(lambda: send("finish", outcome=status))
         if terminal and terminal.get("outcome") != status:
             retain(AssertionError("The published report rejected the invocation outcome."))
+        report.invocations.append(timing)
     if primary is not None:
         raise primary
 
@@ -97,7 +125,11 @@ _RUN = pytest.StashKey[_Run]()
 def pytest_addoption(parser):
     group = parser.getgroup("atf")
     group.addoption("--engine", choices=("playwright", "selenium"))
-    group.addoption("--browser", action="store_true", help="Run the real browser component contract.")
+    group.addoption(
+        "--browser",
+        action="store_true",
+        help="Run the real browser component contract.",
+    )
     group.addoption("--shop", action="store_true", help="Run the existing six demo Shop scenarios.")
     group.addoption("--case", action="append", default=[], help="Select a declared Shop case class.")
 
@@ -107,6 +139,10 @@ def pytest_collection_modifyitems(config, items):
     chosen = set(config.getoption("--case"))
     if (browser and shop) or (chosen and not shop):
         raise pytest.UsageError("Select one of --browser or --shop. Use --case only with --shop.")
+    if (browser or shop) and (
+        config.getoption("numprocesses", default=0) or hasattr(config, "workerinput")
+    ):
+        raise pytest.UsageError("Audited browser selections require sequential pytest execution.")
     if chosen:
         from .shop import SCENARIOS
 
@@ -143,7 +179,9 @@ def audited_case(request, configuration):
         config.stash[_RUN] = owner
 
     def invoke(
-        identity: CaseIdentity, body: Callable[[Ui], None], prepare: Callable[[Ui], None] | None = None
+        identity: CaseIdentity,
+        body: Callable[[Ui], None],
+        prepare: Callable[[Ui], None] | None = None,
     ):
         if request.node.nodeid in owner.cases:
             raise ValueError("An audited test item owns exactly one browser invocation.")
@@ -183,6 +221,7 @@ def pytest_sessionfinish(session, exitstatus):
             "exitCode": int(exitstatus),
             "htmlSha256": sha256(path),
             "auditSha256": sha256(path.with_name("audit.json")),
+            "lifecycleSha256": sha256(path.with_name("lifecycle.json")),
             "sourceInputs": owner.source_inputs,
             "cases": [
                 {
