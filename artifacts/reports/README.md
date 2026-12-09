@@ -4,7 +4,9 @@
 
 ## Șase scenarii Shop pe Playwright și Selenium
 
-Rularea din 9 decembrie 2026 a trecut 6/6 pe fiecare motor pe revizia `fc5cc38`. Instanța izolată Toolshop Sprint 5 a folosit Pliers din stoc, cantitatea 2 și câte un cont sintetic proaspăt. [Manifestul](shop-pliers-20261209/manifest.json) leagă fișierele originale, revizia și intrările rulării.
+Rularea din 9 decembrie 2026 a trecut 6/6 pe fiecare motor pe revizia `fc5cc38`. Fiecare rulare a folosit două produse Pliers din stoc și un cont sintetic proaspăt în instanța izolată Toolshop Sprint 5.
+
+[Manifestul](shop-pliers-20261209/manifest.json) leagă fișierele originale, revizia și datele de intrare.
 
 | Motor | Raport Extent | Comparații | Rezultat nativ |
 | --- | --- | --- | --- |
