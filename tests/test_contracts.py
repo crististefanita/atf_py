@@ -12,8 +12,10 @@ from atf_py.core import Configuration, compare, project_root
 from atf_py.governance import inspect_documents, match_run, native_outcome, verify_publications
 from atf_py.playwright import PlaywrightBrowser
 from atf_py.reporting import sha256
-from atf_py.shop import SCENARIOS
-from atf_py.ui import Ui
+from atf_py.shop import SCENARIOS, Journey
+from atf_py.shop_controls import CONTROLS
+from atf_py.shop_settings import ShopSettings
+from atf_py.ui import Observation, Ui
 
 
 @pytest.mark.parametrize(
@@ -111,6 +113,74 @@ def test_order_contract_keeps_an_independent_total_and_correlates_invoice():
     assert not all(
         row.passed for row in shop_contracts.order(event, "Thanks! INV-A-3.", order, "c1").comparisons
     )
+
+
+def test_shop_acceptance_matches_the_java_fixture():
+    fixture = json.loads((project_root() / "tests/shop_acceptance.json").read_text(encoding="utf-8"))
+    assert fixture["schemaVersion"] == 1
+    for cart in fixture["cart"]:
+        line = '{"product_id":' + json.dumps(cart["product"]) + ',"quantity":' + cart["quantity"] + "}"
+        exchange = Exchange(
+            1,
+            "POST",
+            "https://shop.example.test/carts/cart-a",
+            200,
+            safe_json(line),
+            safe_json('{"cart_items":[' + line + "]}"),
+            "application/json",
+            1,
+        )
+        added = shop_contracts.cart_addition(exchange, "product-a", 1)
+        saved = shop_contracts.cart_state(exchange, "product-a", 1)
+        assert all(row.passed for row in added.comparisons) is cart["accepted"], line
+        assert all(row.passed for row in saved.comparisons) is cart["accepted"], line
+    for order in fixture["orders"]:
+        exchange = Exchange(
+            1,
+            "POST",
+            "https://shop.example.test/invoices",
+            201,
+            safe_json(json.dumps({"cart_id": order["cart"]})),
+            safe_json(
+                json.dumps({"id": order["orderId"], "invoice_number": order["invoice"], "total": 10})
+            ),
+            "application/json",
+            1,
+        )
+        expected = shop_contracts.OrderExpectation.from_price("10.00", 1)
+        result = shop_contracts.order(exchange, "Thanks for your order! INV-123", expected, "cart-a")
+        assert all(row.passed for row in result.comparisons) is order["accepted"], order
+
+
+def test_catalog_requires_the_selected_product_purchase_action():
+    root = project_root()
+    fixture = json.loads((root / "tests/shop_acceptance.json").read_text(encoding="utf-8"))
+    base = "https://shop.example.test"
+    selected = f"{base}/product/product-a"
+    for case in fixture["catalog"]:
+        observations = {
+            CONTROLS["CARDS"]: Observation(visible=True, href=selected),
+            CONTROLS["CARD_NAMES"]: Observation(visible=True, text="Pliers"),
+            CONTROLS["PRODUCT_NAME"]: Observation(visible=True, text="Pliers"),
+            CONTROLS["ADD_TO_CART"]: Observation(visible=case["visible"], text=case["action"]),
+        }
+        recorded = []
+        browser = SimpleNamespace(
+            navigate=lambda _: None,
+            click=lambda _: None,
+            observe=observations.__getitem__,
+            current_url=lambda: selected,
+            screenshot=lambda: b"checkpoint",
+        )
+        ui = Ui(browser, recorded.append, 1)
+        journey = Journey(SCENARIOS[0], base, ShopSettings.load(root))
+        journey.prepare(ui)
+        if case["accepted"]:
+            journey.run(ui)
+        else:
+            with pytest.raises(AssertionError, match="Product detail offers its purchase action"):
+                journey.run(ui)
+        assert recorded[-1].comparisons[-1].passed is case["accepted"]
 
 
 @pytest.mark.parametrize(

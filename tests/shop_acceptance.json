@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "cart": [
+    {
+      "quantity": "1",
+      "product": "product-a",
+      "accepted": true
+    },
+    {
+      "quantity": "1.0",
+      "product": "product-a",
+      "accepted": false
+    },
+    {
+      "quantity": "1e0",
+      "product": "product-a",
+      "accepted": false
+    },
+    {
+      "quantity": "\"1\"",
+      "product": "product-a",
+      "accepted": false
+    },
+    {
+      "quantity": "true",
+      "product": "product-a",
+      "accepted": false
+    },
+    {
+      "quantity": "1",
+      "product": "product-b",
+      "accepted": false
+    }
+  ],
+  "orders": [
+    {
+      "orderId": "order-a",
+      "cart": "cart-a",
+      "invoice": "INV-123",
+      "accepted": true
+    },
+    {
+      "orderId": "   ",
+      "cart": "cart-a",
+      "invoice": "INV-123",
+      "accepted": false
+    },
+    {
+      "orderId": null,
+      "cart": "cart-a",
+      "invoice": "INV-123",
+      "accepted": false
+    },
+    {
+      "orderId": "order-a",
+      "cart": "cart-b",
+      "invoice": "INV-123",
+      "accepted": false
+    },
+    {
+      "orderId": "order-a",
+      "cart": "cart-a",
+      "invoice": "INV-124",
+      "accepted": false
+    }
+  ],
+  "catalog": [
+    {
+      "action": "Add to cart",
+      "visible": true,
+      "accepted": true
+    },
+    {
+      "action": "",
+      "visible": false,
+      "accepted": false
+    },
+    {
+      "action": "Buy now",
+      "visible": true,
+      "accepted": false
+    }
+  ]
+}

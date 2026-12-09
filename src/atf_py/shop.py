@@ -189,15 +189,25 @@ class Journey:
         name = self._ready("CARD_NAMES").text
         self._click("CARDS", "Open the selected product")
         detail = self._ready("PRODUCT_NAME")
+        purchase = self._observe("ADD_TO_CART")
+        expected_route = urlsplit(card.href).path
+        route = urlsplit(self.ui.browser.current_url()).path
         self._checkpoint(
             "Product detail preserves catalog identity",
             [
                 rules.match("Catalog product identity", "non-empty", name, bool(name.strip())),
                 compare("Product name on detail page", name, detail.text),
-                compare(
+                rules.match(
                     "Selected product route",
-                    urlsplit(card.href).path,
-                    urlsplit(self.ui.browser.current_url()).path,
+                    expected_route,
+                    route,
+                    route.startswith("/product/") and route == expected_route,
+                ),
+                rules.match(
+                    "Product detail offers its purchase action",
+                    "Add to cart",
+                    purchase.text,
+                    purchase.visible and purchase.text == "Add to cart",
                 ),
             ],
         )
