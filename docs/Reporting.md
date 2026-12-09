@@ -15,6 +15,8 @@ Când două capturi au octeți identici, Extent inserează prima la punctul de c
 
 Fișierul de măsurători separă închiderea Selenium WebDriver de curățarea profilului. Pentru Playwright, măsoară închiderea contextului, închiderea browserului și oprirea runtime-ului.
 
+Selenium închide sesiunea prin comanda W3C, oprește procesul local ChromeDriver și curăță profilul. Verificarea confirmă că procesul local s-a oprit.
+
 Fiecare fază consemnează durata și rezultatul. Rulările arhivate păstrează durata totală a eliberării.
 
 ## Închiderea transportului
