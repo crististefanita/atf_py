@@ -39,7 +39,9 @@ Inventarul surselor și zona vizibilă trebuie să coincidă între seturi. Test
 
 Commitul producător identifică execuția originală. Verificatorul este checkout-ul din care rulează auditul. Catalogul consemnează producătorul separat de fișierele păstrate.
 
-Inventarul acoperă codul și testele Python, dependențele, proprietățile și punțile Java. O diferență între intrări produce `REPORT-SOURCE`. Pentru raportul istoric, folosește modul pentru dovezi păstrate.
+Pytest captează sursele din commit înainte de colectare și le reverifică după închiderea raportului. Dovada versiunea 2 leagă sursele, lockfile-ul, testele selectate, publicațiile fixate și puntea compilată.
+
+`--current-source` cere dovada nouă și aplică verificările Git și SHA-256 folosite de J8. Arhivele existente rămân verificabile în modul pentru dovezi păstrate. [Profilul de sursă](../config/execution-owners.json)
 
 <details>
 <summary><strong>Verificarea unei publicări</strong></summary>
