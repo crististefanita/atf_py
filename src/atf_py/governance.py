@@ -6,6 +6,7 @@ import re
 import subprocess
 from pathlib import Path
 from uuid import UUID
+from xml.etree import ElementTree
 
 from .core import project_root
 from .reporting import java_command, sha256
@@ -254,6 +255,100 @@ def verify_run(
     }
 
 
+def verify_shop_cohort(directory: Path, manifest: dict | None = None) -> tuple[Path, Path]:
+    """Admit a frozen Shop publication from its native and producing-source records."""
+    from .shop import SCENARIOS
+
+    engines = ("playwright", "selenium")
+    originals = {"audit.json", "extent-report.html", "lifecycle.json", "native.json", "pytest.xml"}
+
+    def entries(folder: Path, files: set[str], directories: set[str]) -> None:
+        if folder.is_symlink() or folder.is_junction() or not folder.is_dir():
+            raise ValueError(f"REPORT-COHORT: unexpected directory {folder}.")
+        actual = {path.name: path for path in folder.iterdir()}
+        if actual.keys() != files | directories or any(
+            path.is_symlink()
+            or path.is_junction()
+            or not (path.is_dir() if name in directories else path.is_file())
+            for name, path in actual.items()
+        ):
+            raise ValueError(f"REPORT-COHORT: unexpected original files in {folder}.")
+
+    entries(directory, {".gitattributes", "manifest.json"}, set(engines))
+    if manifest is None:
+        manifest = json.loads((directory / "manifest.json").read_bytes())
+    revision = manifest["sourceRevision"]
+    records = manifest["engines"]
+    if (
+        manifest["schemaVersion"] != 2
+        or not re.fullmatch(r"[a-f0-9]{40}", revision)
+        or sorted(row["engine"] for row in records) != list(engines)
+    ):
+        raise ValueError("REPORT-COHORT: invalid source revision or engine inventory.")
+    methods = [case.identity.method for case in SCENARIOS]
+    cases = {(case.identity.test_class, case.identity.method): "PASS" for case in SCENARIOS}
+    reports = []
+    snapshots = []
+    for engine in engines:
+        row = next(item for item in records if item["engine"] == engine)
+        run_id = row["runId"]
+        if (
+            not re.fullmatch(engine + r"-[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}", run_id)
+            or row["passed"] != len(cases)
+            or row["currentSource"] != "PASSED"
+            or row["caseMethods"] != methods
+        ):
+            raise ValueError(f"REPORT-COHORT: invalid {engine} run or selection.")
+        folder = directory / engine
+        report = folder / run_id
+        entries(folder, {"qualification-inputs.json"}, {run_id})
+        entries(report, originals, set())
+        input_name = f"{engine}/qualification-inputs.json"
+        files = {f"{engine}/{run_id}/{name}" for name in originals} | {input_name}
+        if row["files"].keys() != files or any(
+            sha256(directory / name) != row["files"][name] for name in files
+        ):
+            raise ValueError(f"REPORT-COHORT: original {engine} file inventory or SHA-256 differs.")
+
+        inputs = json.loads((directory / input_name).read_bytes())
+        native = json.loads((report / "native.json").read_bytes())
+        audit = match_run(report, native)
+        measurement = json.loads((report / "lifecycle.json").read_bytes())
+        invocations = measurement["invocations"]
+        xml = ElementTree.parse(report / "pytest.xml").getroot()
+        suites = xml.findall("./testsuite")
+        results = xml.findall(".//testcase")
+        if (
+            inputs["engine"] != engine
+            or inputs["sourceRevision"] != revision
+            or native["schemaVersion"] != 2
+            or native["engine"] != engine
+            or native["runId"] != run_id
+            or native["sourceCommit"] != revision
+            or native["selection"] != "shop"
+            or native["exitCode"] != 0
+            or _case_map(native["cases"]) != cases
+            or any(item["releaseStatus"] != "RELEASED" for item in audit["cases"])
+            or measurement["engine"] != engine
+            or len(invocations) != len(cases)
+            or {item["identity"].split("#")[-1] for item in invocations} != set(methods)
+            or any(item["releaseStatus"] != "RELEASED" for item in invocations)
+            or len(suites) != 1
+            or int(suites[0].attrib["tests"]) != len(cases)
+            or any(int(suites[0].attrib[name]) != 0 for name in ("errors", "failures", "skipped"))
+            or len(results) != len(cases)
+            or {item.attrib["name"] for item in results}
+            != {item["nodeid"].split("::")[-1] for item in native["cases"]}
+            or any(child.tag in {"failure", "error", "skipped"} for item in results for child in item)
+        ):
+            raise ValueError(f"REPORT-COHORT: original {engine} source, release or pytest outcomes differ.")
+        reports.append(report)
+        snapshots.append((native["sourceInputs"], native["runtimeInputs"]))
+    if snapshots[0] != snapshots[1]:
+        raise ValueError("REPORT-COHORT: the browser engines used different execution inventories.")
+    return reports[0], reports[1]
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     command = parser.add_subparsers(dest="command", required=True)
@@ -268,6 +363,8 @@ def main() -> None:
     report.add_argument("directories", type=Path, nargs="+")
     report.add_argument("--shop", action="store_true")
     report.add_argument("--current-source", action="store_true")
+    catalog = command.add_parser("catalog")
+    catalog.add_argument("directory", type=Path)
     args = parser.parse_args()
     root = project_root()
     verify_publications(root)
@@ -286,6 +383,9 @@ def main() -> None:
         if result.returncode:
             raise SystemExit(result.stderr.strip() or f"Test-change gate exited with {result.returncode}.")
         print(result.stdout.strip())
+    elif args.command == "catalog":
+        reports = verify_shop_cohort(args.directory.absolute())
+        print(json.dumps([verify_run(root, directory, shop=True) for directory in reports], indent=2))
     else:
         print(
             json.dumps(

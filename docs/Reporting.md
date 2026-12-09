@@ -47,6 +47,10 @@ Use `ATF_APP_BASE_URL`, `ATF_SHOP_API_URL` and `ATF_SHOP_ACCOUNT_FILE` for isola
 
 To verify an archived run against its source, use the producing commit from the manifest and materialize the runtime inputs declared by its receipt. Keep the archived report under the recorded run ID.
 
+`uv run --locked python -m atf_py.governance catalog <cohort>` checks the file inventory, SHA-256 digests, producing source and browser release. It matches pytest XML to the original native receipt and Extent.
+
+The governance suite compares the two providers' business evidence. A successful audited session requires a runner invocation for every selected pytest item.
+
 Selenium gives Chrome at least the configured browser timeout to release its temporary profile. Pytest records a cleanup failure when the profile remains locked at the deadline.
 
 The Shop checkout waits for the browser to finish postcode lookups before entering the configured street, city and state. Both browsers use the same field comparisons and evidence policies.
