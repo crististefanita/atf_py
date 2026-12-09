@@ -179,3 +179,9 @@ class Traffic:
         return sorted(
             (entry for entry in self.completed if entry.sequence > marker), key=lambda row: row.sequence
         )
+
+    def has_pending(self, marker: int, method: str, path: str) -> bool:
+        return any(
+            request.sequence > marker and request.method == method and urlsplit(request.url).path == path
+            for request in self.pending.values()
+        )

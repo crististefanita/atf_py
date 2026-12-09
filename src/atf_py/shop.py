@@ -3,6 +3,7 @@
 import re
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
+from time import monotonic
 from urllib.parse import urljoin, urlsplit
 
 from . import shop_contracts as rules
@@ -393,10 +394,22 @@ class Journey:
         self.ui.select("Select billing country", BY["COUNTRY"], a["country"])
         self._fill("POSTAL_CODE", a["postalCode"])
         self._fill("HOUSE_NUMBER", a["houseNumber"])
+        # Toolshop debounces the postcode and house number independently for 300 ms.
+        lookup_ready_after = monotonic() + 0.3
+        lookup = "/postcode-lookup"
         self._network(
             marker,
             "billing address settlement",
-            lambda row: row.path == "/postcode-lookup" and row.status == 200,
+            lambda row: row.path == lookup and row.method == "GET" and row.status == 200,
+        )
+        self.ui.wait(
+            "Billing address lookups have finished",
+            lambda: (
+                monotonic() >= lookup_ready_after
+                and not self.ui.browser.has_pending_request(marker, "GET", lookup)
+                and not self._observe("POSTCODE_LOOKUP_LOADING").visible
+            ),
+            bool,
         )
         self._settle_address(("STREET", "CITY", "STATE"))
         fields = {"STREET": "street", "CITY": "city", "STATE": "state"}
