@@ -4,7 +4,9 @@
 
 ## Six Shop scenarios on Playwright and Selenium
 
-The December 9, 2026 cohort passed 6/6 on each engine at revision `fc5cc38`. The isolated Toolshop Sprint 5 deployment used in-stock Pliers, a quantity of two and a fresh synthetic account for each run. The [manifest](shop-pliers-20261209/manifest.json) binds the original files, revision and execution inputs.
+The December 9, 2026 cohort passed 6/6 on each engine at revision `fc5cc38`. Runs used two in-stock Pliers and a fresh synthetic account in the isolated Toolshop Sprint 5 deployment.
+
+The [manifest](shop-pliers-20261209/manifest.json) binds the original files, revision and execution inputs.
 
 | Engine | Extent report | Comparisons | Native result |
 | --- | --- | --- | --- |
