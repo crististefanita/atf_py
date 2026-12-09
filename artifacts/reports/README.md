@@ -1,5 +1,20 @@
 # Report catalog
 
+<a id="shop-pliers-native-evidence"></a>
+
+## Shop evidence by browser
+
+All six scenarios passed on each engine, with in-stock Pliers and a fresh synthetic account for each run.
+
+The pytest result includes separate durations for Playwright context, browser and runtime closure, or Selenium WebDriver shutdown and profile cleanup.
+
+Source verification confirmed that the result came from the recorded code and runtime. [Run manifest](shop-pliers-native-evidence/manifest.json)
+
+| Engine | Extent | Original evidence |
+| --- | --- | --- |
+| Playwright | [Extent](shop-pliers-native-evidence/playwright/playwright-17914ddc-bc65-4ddb-972e-b81326396d01/extent-report.html) | [pytest XML](shop-pliers-native-evidence/playwright/playwright-17914ddc-bc65-4ddb-972e-b81326396d01/pytest.xml) · [Release timings](shop-pliers-native-evidence/playwright/playwright-17914ddc-bc65-4ddb-972e-b81326396d01/lifecycle.json) · [Source](shop-pliers-native-evidence/playwright/playwright-17914ddc-bc65-4ddb-972e-b81326396d01/native.json) |
+| Selenium | [Extent](shop-pliers-native-evidence/selenium/selenium-799459d5-3f4c-47b6-b936-2e12e9b0784d/extent-report.html) | [pytest XML](shop-pliers-native-evidence/selenium/selenium-799459d5-3f4c-47b6-b936-2e12e9b0784d/pytest.xml) · [Release timings](shop-pliers-native-evidence/selenium/selenium-799459d5-3f4c-47b6-b936-2e12e9b0784d/lifecycle.json) · [Source](shop-pliers-native-evidence/selenium/selenium-799459d5-3f4c-47b6-b936-2e12e9b0784d/native.json) |
+
 <a id="shop-pliers-current-source-20261209"></a>
 
 ## Pliers with committed execution evidence
