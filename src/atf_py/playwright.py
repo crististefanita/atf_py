@@ -76,7 +76,7 @@ class PlaywrightBrowser:
         self.traffic.capture(origin)
 
     def _drain(self) -> None:
-        self.cdp.send("Runtime.evaluate", {"expression": "0"})
+        self.cdp.send("Page.getFrameTree")
         for _ in range(len(self.events)):
             event, params = self.events.popleft()
             self.traffic.observe(event, params, self.cdp.send)
