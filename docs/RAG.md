@@ -28,7 +28,7 @@ flowchart LR
 <details>
 <summary><strong>References — implementation and published evidence</strong></summary>
 
-[RAG pipeline](../src/atf_py/rag.py) · [Native verifier](../src/atf_py/governance.py) · [Report catalog](../artifacts/reports/README.md)
+[RAG pipeline](../src/atf_py/rag/__init__.py) · [Native verifier](../src/atf_py/governance/__init__.py) · [Report catalog](../artifacts/reports/README.md)
 
 </details>
 

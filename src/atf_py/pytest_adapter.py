@@ -235,7 +235,9 @@ def pytest_sessionfinish(session, exitstatus):
         if owner is not None:
             owner.report.close()
         if missing:
-            raise ValueError(f"Selected pytest items never entered the audited runner: {', '.join(sorted(missing))}.")
+            raise ValueError(
+                f"Selected pytest items never entered the audited runner: {', '.join(sorted(missing))}."
+            )
         assert owner is not None
         report = owner.report
         execution_source(owner.configuration.root, owner.source_inputs["selection"], owner.source_inputs)

@@ -13,4 +13,4 @@ Payment is a demo operation. The unit price observed before adding and the confi
 
 UI evidence paths can use traffic for synchronization. The existing account is prepared separately and stays local.
 
-[Cases and steps](../src/atf_py/shop.py) · [Application comparisons](../src/atf_py/shop_contracts.py)
+[Cases and steps](../src/atf_py/shop/__init__.py) · [Application comparisons](../src/atf_py/shop/contracts.py)

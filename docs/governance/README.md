@@ -12,6 +12,8 @@ Write code, comments, test messages and technical names in English. Translate ma
 
 A test case has one intent and independent expectations. A negative verdict keeps the values that explain the problem.
 
+The documentation command applies the J0 limit of eight Python files per directory. Each Markdown group has an index and at most eight immediate entries.
+
 ## Documentation rules and repairs
 
 | Finding | Guide for the author |

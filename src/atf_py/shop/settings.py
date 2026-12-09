@@ -7,8 +7,8 @@ from pathlib import Path
 from urllib.parse import urljoin, urlsplit
 from uuid import uuid4
 
-from .api import exchange
-from .core import http_url, local_path, project_root, properties
+from ..api import exchange
+from ..core import http_url, local_path, project_root, properties
 
 
 @dataclass(frozen=True, slots=True)
@@ -134,5 +134,5 @@ async def provision(settings: ShopSettings) -> str:
     return "verified" if present else "created and verified"
 
 
-if __name__ == "__main__":
+def main() -> None:
     print("The local Shop account was " + asyncio.run(provision(ShopSettings.load(project_root()))) + ".")

@@ -11,7 +11,7 @@ from hashlib import sha256
 from pathlib import Path, PurePosixPath
 from tempfile import TemporaryDirectory
 
-from .governance import verify_publications, verify_run
+from ..governance import verify_publications, verify_run
 
 _WORDS = re.compile(r"[a-zA-Z][a-zA-Z_]{1,39}")
 _ROOTS = {"src", "tests", "docs", "config"}
@@ -175,7 +175,7 @@ def replay(root: Path, review: Review) -> Review:
 
 
 def main() -> None:
-    from .core import project_root
+    from ..core import project_root
 
     parser = argparse.ArgumentParser(description=__doc__)
     profile = parser.add_mutually_exclusive_group(required=True)
@@ -198,7 +198,3 @@ def main() -> None:
     except (KeyError, OSError, TypeError, ValueError, subprocess.SubprocessError) as error:
         parser.exit(1, f"{error}\n")
     print(json.dumps(asdict(review), indent=2))
-
-
-if __name__ == "__main__":
-    main()

@@ -40,7 +40,9 @@ def measure_release(phases: list[dict], phase: str, operation: Callable[[], None
         operation()
         status = "COMPLETED"
     finally:
-        phases.append({"phase": phase, "elapsedMillis": (perf_counter_ns() - started) / 1e6, "status": status})
+        phases.append(
+            {"phase": phase, "elapsedMillis": (perf_counter_ns() - started) / 1e6, "status": status}
+        )
 
 
 class Browser(Protocol):

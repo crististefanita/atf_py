@@ -38,7 +38,7 @@ flowchart LR
 <details>
 <summary><strong>References — sources</strong></summary>
 
-[pytest adapter](src/atf_py/pytest_adapter.py) · [Shop scenario owner](src/atf_py/shop.py)
+[pytest adapter](src/atf_py/pytest_adapter.py) · [Shop scenario owner](src/atf_py/shop/__init__.py)
 
 </details>
 
