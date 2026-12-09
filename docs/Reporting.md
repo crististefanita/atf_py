@@ -39,7 +39,9 @@ The two sets must share the source inventory and viewport. The check compares ge
 
 The producer commit identifies the original execution. The verifier is the checkout running the audit. The catalog records the producer separately from the retained files.
 
-The input inventory covers Python runtime and tests, project dependencies, properties and Java bridges. An input mismatch produces `REPORT-SOURCE`. Use retained-evidence mode for the historical report.
+Pytest captures committed owners before collection and rechecks them after the report closes. The version 2 receipt binds Python sources, the lockfile, selected tests, pinned publications and the built reporting bridge.
+
+`--current-source` requires this receipt and reruns the same Git and SHA-256 checks used by J8. Existing archives remain eligible for retained-evidence verification. [Owner profile](../config/execution-owners.json)
 
 <details>
 <summary><strong>Verify a publication</strong></summary>
