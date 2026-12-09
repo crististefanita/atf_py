@@ -4,6 +4,7 @@ import argparse
 import json
 import re
 import subprocess
+from math import isfinite
 from pathlib import Path
 from uuid import UUID
 from xml.etree import ElementTree
@@ -172,6 +173,31 @@ def _case_map(rows: list[dict]) -> dict[tuple[str, str], str]:
     return identities
 
 
+def _validate_release_phases(invocations: list[dict], engine: str) -> None:
+    expected = (
+        ("context-close", "browser-close", "playwright-stop")
+        if engine == "playwright"
+        else ("webdriver-quit", "profile-cleanup")
+    )
+    for row in invocations:
+        # Previously qualified lifecycle files record the aggregate release only.
+        if "releasePhases" not in row:
+            continue
+        phases = row["releasePhases"]
+        if not isinstance(phases, list) or not all(isinstance(item, dict) for item in phases):
+            raise ValueError("REPORT-LIFECYCLE: retain the original browser release phases.")
+        duration = [item.get("elapsedMillis") for item in phases]
+        statuses = [item.get("status") for item in phases]
+        released = "FAILED" not in statuses
+        if (
+            tuple(item.get("phase") for item in phases) != expected
+            or any(type(value) not in (int, float) or not isfinite(value) or value < 0 for value in duration)
+            or any(status not in ("COMPLETED", "FAILED") for status in statuses)
+            or row.get("releaseStatus") != ("RELEASED" if released else "FAILED")
+        ):
+            raise ValueError("REPORT-LIFECYCLE: reconcile browser shutdown and cleanup phases with the release result.")
+
+
 def match_run(directory: Path, native: dict) -> dict:
     audit_path = directory / "audit.json"
     audit = json.loads(audit_path.read_text(encoding="utf-8"))
@@ -198,6 +224,8 @@ def match_run(directory: Path, native: dict) -> dict:
     if "lifecycleSha256" in native or lifecycle_path.exists():
         if not lifecycle_path.is_file() or native.get("lifecycleSha256") != sha256(lifecycle_path):
             raise ValueError("REPORT-LIFECYCLE: restore the original runner measurements.")
+        lifecycle = json.loads(lifecycle_path.read_text(encoding="utf-8"))
+        _validate_release_phases(lifecycle["invocations"], engine)
     native_cases = _case_map(native["cases"])
     if native_cases != _case_map(audit["cases"]):
         raise ValueError("REPORT-NATIVE: reconcile pytest's real outcomes with the publisher inventory.")

@@ -101,6 +101,9 @@ def execute(
                 timing["releaseStatus"] = "RELEASED"
             finally:
                 timing["releaseMillis"] = (perf_counter_ns() - started) / 1e6
+                phases = getattr(browser, "release_phases", None)
+                if phases is not None:
+                    timing["releasePhases"] = list(phases)
             if timing["releaseStatus"] == "RELEASED":
                 attempt(lambda: send("released", browser=browser.description))
         terminal = attempt(lambda: send("finish", outcome=status))

@@ -13,6 +13,10 @@ Java inspectează HTML-ul original după închidere. Python reconciliază verdic
 
 Când două capturi au octeți identici, Extent inserează prima la punctul de control inițial. Auditul păstrează fiecare captură, iar inspectorul verifică ordinea imaginilor inserate.
 
+Fișierul de măsurători separă închiderea Selenium WebDriver de curățarea profilului. Pentru Playwright, măsoară închiderea contextului, închiderea browserului și oprirea runtime-ului.
+
+Fiecare fază consemnează durata și rezultatul. Rulările arhivate păstrează durata totală a eliberării.
+
 ## Închiderea transportului
 
 | Situație | Comportamentul transportului |

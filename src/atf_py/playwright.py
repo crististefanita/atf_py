@@ -8,30 +8,32 @@ from playwright.sync_api import Error, sync_playwright
 
 from .api import Exchange, Traffic
 from .core import Configuration
-from .ui import OBSERVE_ELEMENT, Observation
+from .ui import OBSERVE_ELEMENT, Observation, measure_release
 
 
 class PlaywrightBrowser:
     def __init__(self, config: Configuration) -> None:
+        self.release_phases: list[dict] = []
         with ExitStack() as stack:
-            runtime = stack.enter_context(sync_playwright())
+            runtime = sync_playwright().start()
+            stack.callback(measure_release, self.release_phases, "playwright-stop", runtime.stop)
             browser = runtime.chromium.launch(
                 channel="chromium" if config.browser_binary is None else None,
                 headless=config.headless,
                 executable_path=config.browser_binary,
             )
-            stack.callback(browser.close)
+            stack.callback(measure_release, self.release_phases, "browser-close", browser.close)
             context = browser.new_context(viewport={"width": config.width, "height": config.height})
-            stack.callback(context.close)
+            stack.callback(measure_release, self.release_phases, "context-close", context.close)
             self.page = context.new_page()
             self.page.set_default_timeout(config.timeout * 1000)
             self.cdp = context.new_cdp_session(self.page)
             self.description = f"Playwright Chromium {browser.version}"
+            self.traffic = Traffic()
+            self.events: deque[tuple[str, dict]] = deque(maxlen=4096)
+            for event in Traffic.events:
+                self.cdp.on(f"Network.{event}", partial(self._remember, event))
             self.resources = stack.pop_all()
-        self.traffic = Traffic()
-        self.events: deque[tuple[str, dict]] = deque(maxlen=4096)
-        for event in Traffic.events:
-            self.cdp.on(f"Network.{event}", partial(self._remember, event))
 
     def _remember(self, event: str, params: dict) -> None:
         self.events.append((event, params))

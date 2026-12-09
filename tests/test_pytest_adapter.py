@@ -3,8 +3,11 @@ from types import SimpleNamespace
 import pytest
 
 from atf_py.core import Configuration
+from atf_py.governance import _validate_release_phases
+from atf_py.playwright import PlaywrightBrowser
 from atf_py.pytest_adapter import _RUN, _SOURCE, execute, pytest_sessionfinish
 from atf_py.reporting import CaseIdentity
+from atf_py.selenium import SeleniumBrowser
 
 
 @pytest.mark.parametrize("stage", ["prepare", "body"])
@@ -29,11 +32,11 @@ def test_only_the_test_body_can_skip_an_owned_invocation(stage):
         event=lambda _: None,
         invocations=invocations,
     )
-    browser = SimpleNamespace(
-        description="Component",
-        screenshot=lambda: b"",
-        close=lambda: observed.append("browser-closed"),
-    )
+    browser = SeleniumBrowser.__new__(SeleniumBrowser)
+    browser.description = "Component"
+    browser.timeout = 1
+    browser.driver = SimpleNamespace(quit=lambda: observed.append("browser-closed"), get_screenshot_as_png=lambda: b"")
+    browser.profile = SimpleNamespace(cleanup=lambda: observed.append("profile-cleaned"))
     setup_skip = stage == "prepare"
     with pytest.raises(RuntimeError if setup_skip else pytest.skip.Exception) as recorded:
         execute(
@@ -47,10 +50,67 @@ def test_only_the_test_body_can_skip_an_owned_invocation(stage):
     if setup_skip:
         assert isinstance(recorded.value.__cause__, pytest.skip.Exception)
     assert ("failure" if setup_skip else "skip") in observed
-    assert observed[-4:] == ["cleanup", "browser-closed", "released", "finish"]
+    assert observed[-5:] == ["cleanup", "browser-closed", "profile-cleaned", "released", "finish"]
     assert len(invocations) == 1
     assert invocations[0]["releaseStatus"] == "RELEASED"
     assert all(invocations[0][phase] >= 0 for phase in ("acquireMillis", "prepareMillis", "releaseMillis"))
+    assert [row["phase"] for row in invocations[0]["releasePhases"]] == ["webdriver-quit", "profile-cleanup"]
+    assert all(row["status"] == "COMPLETED" for row in invocations[0]["releasePhases"])
+    _validate_release_phases(invocations, "selenium")
+
+
+def test_selenium_attempts_and_measures_profile_cleanup_after_a_driver_failure():
+    def fail_shutdown():
+        raise RuntimeError("Driver failed")
+
+    def fail_cleanup():
+        raise RuntimeError("Profile failed")
+
+    browser = SeleniumBrowser.__new__(SeleniumBrowser)
+    browser.timeout = 1
+    browser.driver = SimpleNamespace(quit=fail_shutdown)
+    browser.profile = SimpleNamespace(cleanup=fail_cleanup)
+    with pytest.raises(RuntimeError, match="Driver failed") as original:
+        browser.close()
+    assert original.value.__notes__ == ["Browser profile cleanup: Profile failed"]
+    phases = browser.release_phases
+    assert [(row["phase"], row["status"]) for row in phases] == [
+        ("webdriver-quit", "FAILED"),
+        ("profile-cleanup", "FAILED"),
+    ]
+    _validate_release_phases([{"releaseStatus": "FAILED", "releasePhases": phases}], "selenium")
+    with pytest.raises(ValueError, match="REPORT-LIFECYCLE"):
+        _validate_release_phases([{"releaseStatus": "RELEASED", "releasePhases": phases}], "selenium")
+
+
+def test_playwright_measures_every_release_after_a_context_failure(monkeypatch):
+    observed = []
+
+    def fail_context():
+        raise RuntimeError("Context failed")
+
+    context = SimpleNamespace(
+        close=fail_context,
+        new_page=lambda: SimpleNamespace(set_default_timeout=lambda _: None),
+        new_cdp_session=lambda _: SimpleNamespace(on=lambda *_: None),
+    )
+    browser = SimpleNamespace(
+        version="component", new_context=lambda **_: context, close=lambda: observed.append("browser")
+    )
+    runtime = SimpleNamespace(
+        chromium=SimpleNamespace(launch=lambda **_: browser), stop=lambda: observed.append("runtime")
+    )
+    monkeypatch.setattr("atf_py.playwright.sync_playwright", lambda: SimpleNamespace(start=lambda: runtime))
+    owned = PlaywrightBrowser(Configuration.load())
+    with pytest.raises(RuntimeError, match="Context failed"):
+        owned.close()
+    assert observed == ["browser", "runtime"]
+    assert [(row["phase"], row["status"]) for row in owned.release_phases] == [
+        ("context-close", "FAILED"),
+        ("browser-close", "COMPLETED"),
+        ("playwright-stop", "COMPLETED"),
+    ]
+    _validate_release_phases([{"releaseStatus": "FAILED", "releasePhases": owned.release_phases}], "playwright")
 
 
 @pytest.mark.parametrize("owned", [False, True])
