@@ -1,5 +1,20 @@
 # Catalogul rapoartelor
 
+<a id="shop-pliers-native-evidence"></a>
+
+## Dovezile Shop pe motoare
+
+Toate cele șase scenarii au trecut pe fiecare motor, cu Pliers din stoc și un cont sintetic nou pentru fiecare rulare.
+
+Rezultatul pytest păstrează timpi separați pentru închiderea contextului, a browserului și a runtime-ului Playwright sau pentru oprirea WebDriver și curățarea profilului Selenium.
+
+Verificarea sursei a confirmat că rezultatul provine din codul și mediul de execuție consemnate. [Manifestul rulărilor](shop-pliers-native-evidence/manifest.json)
+
+| Motor | Extent | Dovezi originale |
+| --- | --- | --- |
+| Playwright | [Extent](shop-pliers-native-evidence/playwright/playwright-17914ddc-bc65-4ddb-972e-b81326396d01/extent-report.html) | [pytest XML](shop-pliers-native-evidence/playwright/playwright-17914ddc-bc65-4ddb-972e-b81326396d01/pytest.xml) · [Timpi de eliberare](shop-pliers-native-evidence/playwright/playwright-17914ddc-bc65-4ddb-972e-b81326396d01/lifecycle.json) · [Sursă](shop-pliers-native-evidence/playwright/playwright-17914ddc-bc65-4ddb-972e-b81326396d01/native.json) |
+| Selenium | [Extent](shop-pliers-native-evidence/selenium/selenium-799459d5-3f4c-47b6-b936-2e12e9b0784d/extent-report.html) | [pytest XML](shop-pliers-native-evidence/selenium/selenium-799459d5-3f4c-47b6-b936-2e12e9b0784d/pytest.xml) · [Timpi de eliberare](shop-pliers-native-evidence/selenium/selenium-799459d5-3f4c-47b6-b936-2e12e9b0784d/lifecycle.json) · [Sursă](shop-pliers-native-evidence/selenium/selenium-799459d5-3f4c-47b6-b936-2e12e9b0784d/native.json) |
+
 <a id="shop-pliers-current-source-20261209"></a>
 
 ## Pliers cu dovada sursei de execuție
