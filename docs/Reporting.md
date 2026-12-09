@@ -43,6 +43,14 @@ Pytest captures committed owners before collection and rechecks them after the r
 
 `--current-source` requires this receipt and reruns the same Git and SHA-256 checks used by J8. Existing archives remain eligible for retained-evidence verification. [Owner profile](../config/execution-owners.json)
 
+Use `ATF_APP_BASE_URL`, `ATF_SHOP_API_URL` and `ATF_SHOP_ACCOUNT_FILE` for isolated Toolshop. Give each run its own `config/*.local.properties` account file.
+
+To verify an archived run against its source, use the producing commit from the manifest and materialize the runtime inputs declared by its receipt. Keep the archived report under the recorded run ID.
+
+Selenium gives Chrome at least the configured browser timeout to release its temporary profile. Pytest records a cleanup failure when the profile remains locked at the deadline.
+
+The Shop checkout waits for the browser to finish postcode lookups before entering the configured street, city and state. Both browsers use the same field comparisons and evidence policies.
+
 <details>
 <summary><strong>Verify a publication</strong></summary>
 

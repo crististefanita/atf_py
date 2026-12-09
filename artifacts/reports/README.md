@@ -1,10 +1,23 @@
 # Report catalog
 
+<a id="shop-pliers-current-source-20261209"></a>
+
+## Pliers with committed execution evidence
+
+The six existing Shop scenarios passed on each engine at revision `2f2af3d`. Each run used two in-stock Pliers and a fresh synthetic account.
+
+`--current-source` verified the producing source and materialized runtime. [Manifest and file digests](shop-pliers-current-source-20261209/manifest.json)
+
+| Engine | Extent | Native result and source proof |
+|---|---|---|
+| Playwright | [Extent](shop-pliers-current-source-20261209/playwright/playwright-ebc45aa2-bf73-41d9-b108-3f7e049c6bcf/extent-report.html) | [pytest XML](shop-pliers-current-source-20261209/playwright/playwright-ebc45aa2-bf73-41d9-b108-3f7e049c6bcf/pytest.xml) · [SHA-256](shop-pliers-current-source-20261209/playwright/playwright-ebc45aa2-bf73-41d9-b108-3f7e049c6bcf/native.json) |
+| Selenium | [Extent](shop-pliers-current-source-20261209/selenium/selenium-0289308d-c37b-4476-87bd-785e2a4b815a/extent-report.html) | [pytest XML](shop-pliers-current-source-20261209/selenium/selenium-0289308d-c37b-4476-87bd-785e2a4b815a/pytest.xml) · [SHA-256](shop-pliers-current-source-20261209/selenium/selenium-0289308d-c37b-4476-87bd-785e2a4b815a/native.json) |
+
 <a id="shop-pliers-20261209"></a>
 
 ## Six Shop scenarios on Playwright and Selenium
 
-The December 9, 2026 cohort passed 6/6 on each engine at revision `fc5cc38`. Runs used two in-stock Pliers and a fresh synthetic account in the isolated Toolshop Sprint 5 deployment.
+The archived Pliers qualification passed 6/6 on each engine at revision `fc5cc38`. Each run used two in-stock Pliers and a fresh synthetic account in isolated Toolshop.
 
 The [manifest](shop-pliers-20261209/manifest.json) binds the original files, revision and execution inputs.
 

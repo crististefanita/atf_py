@@ -1,0 +1,153 @@
+{
+  "schemaVersion": 2,
+  "runner": "pytest",
+  "engine": "selenium",
+  "runId": "selenium-0289308d-c37b-4476-87bd-785e2a4b815a",
+  "exitCode": 0,
+  "htmlSha256": "c846dcade41ff5f4589df50e95353f6f9a5be9b65320795381c2044def2a02f2",
+  "auditSha256": "d48b8a122e7c6213fe86f38acf956e4642e245b593ff5ecaf2a3f77613757157",
+  "lifecycleSha256": "0652a0eb03556d671595b93938477bc19142e325693b0fafc8e17c3fc8433133",
+  "inputPolicy": "selected-owner-inputs-v2",
+  "sourceCommit": "2f2af3d951991489155f1ea99dd9fc6710f9de57",
+  "selection": "shop",
+  "sourceInputs": {
+    ".gitattributes": "b6e691ee36804bc2ea3a264875510599cff2a7487cef42345d240e049d03a61d",
+    ".python-version": "02e735b3dfe1c32833eb550b7ff8ffa17f5f2bc3fa1e7bae61a8f5a3883ce398",
+    "bridges/reporting/pom.xml": "367c66496134950cc57badb28d4568ffb30029483a9bfd88617fea00f801ee61",
+    "bridges/reporting/src/main/java/com/atf/reporting/ReportEvidenceReview.java": "cad8e3afd7176f6a51d2a3061c184e90ab1c390e81fe13123cd4160d764c3113",
+    "bridges/reporting/src/main/java/com/atf/reporting/bridge/Bridge.java": "2490c069e5b7a49b114e4b5ee930d93772157cc5512edfb2f7f9f571e13d1435",
+    "bridges/reporting/src/main/java/com/atf/reporting/bridge/BrowserApiEvidence.java": "f378c3903b74715f40023a00a0f1abf3bf069dd717aa275350320ad7354ef2ef",
+    "bridges/reporting/src/main/java/com/atf/reporting/bridge/PublishedEvidenceAudit.java": "02c1992b5fde544f7d3e96231f97da367538d5f1f093de51b999ecfed8f8ee37",
+    "bridges/reporting/src/main/java/com/atf/reporting/bridge/ReportCase.java": "ad8a050eaaade73127094d58e97e8957c50afdda5c3c76c579621d17dbb5dae8",
+    "bridges/reporting/src/main/java/com/atf/reporting/bridge/ReportRun.java": "0c5613bfd6ceba8b5544d5e1bc66da1e22c40c8593f898d3a3db4f62ef146ed4",
+    "config/atf.properties": "9a0230da38c5a51c5e801cdf4eb4a563157bcef3912df66abc59517ebbab039c",
+    "config/execution-owners.json": "0980f5fbd1722ee667771f4e69b94e79f49f4a01877efa43b253a1bcef040eea",
+    "config/practice-shop.properties": "d29d88ec4eb7bc6ed9dd0e9e18eb911dd199d04873c543d147c18820d61fa7e6",
+    "lib/atf-core-1.0.0-c6.jar": "77918aeb75acf938f081933d3511ac7a907919eb22b45c083cd8003f8968c9e6",
+    "lib/atf-core-1.0.0-c6.pom": "8d6b8be24d9be7992f649a30041e3d66bc49d0e0ab869e856cb7131390f109ba",
+    "lib/atf-governance-kit-1.0.0-g19.jar": "1cfe8f7ed00d95f2b7c7774777999b4352700ebd5081dc2089a7c3dfa7ffd380",
+    "lib/atf-governance-kit-1.0.0-g19.pom": "132016d169c57809219e34af18238e2319101f752e68c92140a274dd1de0f25f",
+    "lib/atf-reporting-1.0.0-j31-sources.jar": "4c0362247dcde5842b5550817c284a38862fbe0012748af9d941e6fbd48a58cd",
+    "lib/atf-reporting-1.0.0-j31.jar": "51ae7dc147990dedc67ed7b443acd51df1ff164ab6b56266d85ba386392a567f",
+    "lib/atf-reporting-1.0.0-j31.pom": "5c9b68b7f58b582aee24206a15e29884ecd1fa8b92c51804c17c620704545582",
+    "lib/publications.json": "2da805c8e1a298b6e1001517f79a5e3a1e455e3199494796ae626af81df31772",
+    "pyproject.toml": "9f25257b7a87fe6c00b76e39d7122170a41b8d0075decad861a4d910a7828b23",
+    "src/atf_py/__init__.py": "274af6a14f772fae9781c9a042210cf2c570a6d6aa10be036ffff9927d255c05",
+    "src/atf_py/api.py": "8fb2735e31bc5ac5c8f462c0b4c6b811252e02c72209cdaee315172a2aa64907",
+    "src/atf_py/core.py": "4e48fca8dcb483aa88b77c26c3a6dfae51534532d798503cbc4aaa89acc2cfe1",
+    "src/atf_py/governance.py": "8dd6b19b3ad1436c0a0df7e8536ab372377325c13fdcabf2b8f262bf10ab153d",
+    "src/atf_py/playwright.py": "796fe7a3584fbf376236b3323f2f5ca4375e45e8bc747eac30b204416ece5c37",
+    "src/atf_py/pytest_adapter.py": "b0ff649c38028614d4fb1242d33a7f37c16d90bf5be35eb27bb57e0598f27e21",
+    "src/atf_py/rag.py": "040f560674c3b9d0f61a28f4f0858417ba211db6d725090200732e0c1ada4844",
+    "src/atf_py/rag_pilot.py": "1af9093a36baa0a187cbd0afccf196acdb6848444b5af51a0bfe7b32dd773ce5",
+    "src/atf_py/reporting.py": "afde3bb074dddc6441c05b5b97dfbf01f4ea926117d78f41ce67d27f5bf51ec1",
+    "src/atf_py/selenium.py": "daa0a8534d165a09ca188feead85d506e96defed066fccfcef43e63a738f3e96",
+    "src/atf_py/shop.py": "ced18a5949313d8293a3224580e35afa2c86c8bcd81ffab6f6bfa24a81a39b6b",
+    "src/atf_py/shop_contracts.py": "21c3b2704dd6d5b3eb65d98655fb5f075adac9ebefb36da0ff7818462dcf9c29",
+    "src/atf_py/shop_controls.py": "ff5b2a3f2f81893bcef5b1ee62b8d18a24cdcb19dc22d6d492ee3958ebaa04ed",
+    "src/atf_py/shop_settings.py": "38c3b4623f9d3ca1e578d80f8deae05580027ec0d22bc4ac519ce6f75f36c47e",
+    "src/atf_py/ui.py": "9216820653f4f5e456c470d9846f5d78db681dc5f32e6a5be199702b09d24626",
+    "tests/conftest.py": "fb9168291f42ee16e83de8d3246edb3c686b7abb7ded70150491e7f7f5fcb754",
+    "tests/shop/test_shop.py": "d013f39b06f0af7f463398cf925d9a1cfb051dee4169f14fe90eb44c66a942de",
+    "tests/shop_acceptance.json": "4b19a047802bbf1dd9d27c877e649638685ad6acd10d6e157c046207b0410f7e",
+    "uv.lock": "c9770a4ddf49c53f4c08a2f098549bab8e285c88fd1b8fe538ed30ce3e303917"
+  },
+  "runtimeInputs": {
+    "bridges/reporting/target/classes/com/atf/reporting/ReportEvidenceReview.class": "a14230f8ec6b5e28523bf03302944a97f7df45bfdc8e6a11efc5ca55ea4faff8",
+    "bridges/reporting/target/classes/com/atf/reporting/bridge/Bridge$BrowserExchange.class": "00e126899950ef1f604b32c29d88bc4685010b5bd03dadbd9d2090929276f7e7",
+    "bridges/reporting/target/classes/com/atf/reporting/bridge/Bridge$Closeables.class": "4b54d33a96978f8717367ffb858fe4e8fb720dff54d952f18d2b552750aa9b1b",
+    "bridges/reporting/target/classes/com/atf/reporting/bridge/Bridge$Comparison.class": "f41194d6f92dfaee32e498453a60f35ba8d6a4732fa1a92aa7323f92187388cc",
+    "bridges/reporting/target/classes/com/atf/reporting/bridge/Bridge$Engine.class": "8cb8406eddd9ceee144c25f7982c5902ab2c55282c95d7d85108aa12135b5383",
+    "bridges/reporting/target/classes/com/atf/reporting/bridge/Bridge$Outcome.class": "325698cb28a475fdbda47ff5bd6169c390cb2fbc8e8b88fb32803c6cc72401b2",
+    "bridges/reporting/target/classes/com/atf/reporting/bridge/Bridge$RunConfiguration.class": "1bfe2c71e7c4843fb2364f5ffd5efefdc7b30cd7a5768a79796af08958a0dce1",
+    "bridges/reporting/target/classes/com/atf/reporting/bridge/Bridge$UiAuditEvent$Kind.class": "5459ba2a29260b831c1f66142efa60174404898f1c277a55f98d6dd2ca822b11",
+    "bridges/reporting/target/classes/com/atf/reporting/bridge/Bridge$UiAuditEvent.class": "7ee58ba5be9481271a6e117d71e73ad6929302d39d9faa1901841730bc92178a",
+    "bridges/reporting/target/classes/com/atf/reporting/bridge/Bridge$UiAuditSink.class": "91bcdfd7d44d97bf815718f08c376ca08b901571a84a7de3a50bd462e346d941",
+    "bridges/reporting/target/classes/com/atf/reporting/bridge/Bridge.class": "50e25593370d5dda238fdb866303edf9ba5e161e50e56c754f72f499269f3e54",
+    "bridges/reporting/target/classes/com/atf/reporting/bridge/BrowserApiEvidence.class": "35b201d43bff1aed2a92074a5ecc77ae13d27c2a193f8990fdfff711aeccae79",
+    "bridges/reporting/target/classes/com/atf/reporting/bridge/PublishedEvidenceAudit.class": "c5ec44d3271425e60e5634b71a84bfb40e2dc10c4f5fbe91622686df7adee113",
+    "bridges/reporting/target/classes/com/atf/reporting/bridge/ReportCase.class": "ac501c50d1dcc38420a6def6ad45c44885fd53651a3333c5c609434692108620",
+    "bridges/reporting/target/classes/com/atf/reporting/bridge/ReportRun.class": "f9674406f11c1742cd19ad756cc8430417215b0491b5c053ca7f60ec39579b26",
+    "bridges/reporting/target/lib/atf-reporting-1.0.0-j31.jar": "51ae7dc147990dedc67ed7b443acd51df1ff164ab6b56266d85ba386392a567f",
+    "bridges/reporting/target/lib/extentreports-5.1.2.jar": "256bc4e2a0f0f393b23b977fe88c3e6e630acaf0a1479f84870b7090414be0c5",
+    "bridges/reporting/target/lib/freemarker-2.3.32.jar": "04d65ec1bde6cea20e3495d5e78ef96ab774d9936434861d3254bd88e7e94f92",
+    "bridges/reporting/target/lib/gson-2.10.1.jar": "4241c14a7727c34feea6507ec801318a3d4a90f070e4525681079fb94ee4c593",
+    "bridges/reporting/target/lib/jackson-annotations-2.17.2.jar": "873a606e23507969f9bbbea939d5e19274a88775ea5a169ba7e2d795aa5156e1",
+    "bridges/reporting/target/lib/jackson-core-2.17.2.jar": "721a189241dab0525d9e858e5cb604d3ecc0ede081e2de77d6f34fa5779a5b46",
+    "bridges/reporting/target/lib/jackson-databind-2.17.2.jar": "c04993f33c0f845342653784f14f38373d005280e6359db5f808701cfae73c0c",
+    "bridges/reporting/target/lib/jackson-dataformat-yaml-2.17.2.jar": "941bcd8b1381bb3b0d726fab41624fa8ece0ee7b6cf2860ad95e8157ce673376",
+    "bridges/reporting/target/lib/jsoup-1.23.2.jar": "e9d8c856856680427f096d156f02a414289985c930998fcb519ce5be39b42003",
+    "bridges/reporting/target/lib/lombok-1.18.26.jar": "1ea5ad6c6afcff902d75072b2aaa6695585aebee9f12127e15c0036ba95d2918",
+    "bridges/reporting/target/lib/reactive-streams-1.0.4.jar": "f75ca597789b3dac58f61857b9ac2e1034a68fa672db35055a8fb4509e325f28",
+    "bridges/reporting/target/lib/rxjava-3.1.6.jar": "34682bd3ec6f043c5defb589a2d18113ba3e2d2372dd401744f8e4815c1db638",
+    "bridges/reporting/target/lib/snakeyaml-2.2.jar": "1467931448a0817696ae2805b7b8b20bfb082652bf9c4efaed528930dc49389b"
+  },
+  "cases": [
+    {
+      "nodeid": "tests/shop/test_shop.py::test_shop_scenario[CatalogUiIT]",
+      "testClass": "CatalogUiIT",
+      "method": "selectedProductKeepsItsIdentityOnTheDetailPage",
+      "outcome": "PASS",
+      "phases": {
+        "setup": "passed",
+        "call": "passed",
+        "teardown": "passed"
+      }
+    },
+    {
+      "nodeid": "tests/shop/test_shop.py::test_shop_scenario[ShopPurchaseUiIT]",
+      "testClass": "ShopPurchaseUiIT",
+      "method": "configuredGuestCanCompletePurchase",
+      "outcome": "PASS",
+      "phases": {
+        "setup": "passed",
+        "call": "passed",
+        "teardown": "passed"
+      }
+    },
+    {
+      "nodeid": "tests/shop/test_shop.py::test_shop_scenario[ShopUiOnlyPurchaseUiIT]",
+      "testClass": "ShopUiOnlyPurchaseUiIT",
+      "method": "configuredGuestCanCompletePurchaseWithUiEvidenceOnly",
+      "outcome": "PASS",
+      "phases": {
+        "setup": "passed",
+        "call": "passed",
+        "teardown": "passed"
+      }
+    },
+    {
+      "nodeid": "tests/shop/test_shop.py::test_shop_scenario[ShopSingleFlowUiIT]",
+      "testClass": "ShopSingleFlowUiIT",
+      "method": "configuredGuestCompletesOneUiOnlyFlow",
+      "outcome": "PASS",
+      "phases": {
+        "setup": "passed",
+        "call": "passed",
+        "teardown": "passed"
+      }
+    },
+    {
+      "nodeid": "tests/shop/test_shop.py::test_shop_scenario[ShopNewAccountUiIT]",
+      "testClass": "ShopNewAccountUiIT",
+      "method": "newAccountCanCompletePurchase",
+      "outcome": "PASS",
+      "phases": {
+        "setup": "passed",
+        "call": "passed",
+        "teardown": "passed"
+      }
+    },
+    {
+      "nodeid": "tests/shop/test_shop.py::test_shop_scenario[ShopAuthenticatedUiIT]",
+      "testClass": "ShopAuthenticatedUiIT",
+      "method": "existingAccountCanCompletePurchase",
+      "outcome": "PASS",
+      "phases": {
+        "setup": "passed",
+        "call": "passed",
+        "teardown": "passed"
+      }
+    }
+  ]
+}
