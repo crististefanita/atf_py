@@ -43,6 +43,14 @@ Pytest captează sursele din commit înainte de colectare și le reverifică dup
 
 `--current-source` cere dovada nouă și aplică verificările Git și SHA-256 folosite de J8. Arhivele existente rămân verificabile în modul pentru dovezi păstrate. [Profilul de sursă](../config/execution-owners.json)
 
+Pentru Toolshop izolat, setează `ATF_APP_BASE_URL`, `ATF_SHOP_API_URL` și `ATF_SHOP_ACCOUNT_FILE`. Folosește câte un fișier `config/*.local.properties` pentru contul fiecărei rulări.
+
+Pentru a verifica sursa unei rulări arhivate, folosește commitul producător din manifest și reconstruiește artefactele de execuție declarate. Păstrează raportul sub identificatorul de rulare consemnat.
+
+Selenium acordă Chrome cel puțin timpul de așteptare configurat pentru a elibera profilul temporar. Pytest consemnează o eroare de curățare dacă profilul rămâne blocat la expirarea termenului.
+
+Aplicația termină căutările după codul poștal înainte ca scenariul să completeze strada, orașul și regiunea configurate. Ambele motoare aplică aceleași comparații ale câmpurilor și aceleași reguli de evidență.
+
 <details>
 <summary><strong>Verificarea unei publicări</strong></summary>
 

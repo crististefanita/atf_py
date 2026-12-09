@@ -1,10 +1,23 @@
 # Catalogul rapoartelor
 
+<a id="shop-pliers-current-source-20261209"></a>
+
+## Pliers cu dovada sursei de execuție
+
+Cele șase scenarii Shop existente au trecut pe fiecare motor pentru revizia `2f2af3d`. Calificarea a folosit două produse Pliers din stoc și un cont sintetic nou per rulare.
+
+Verificarea `--current-source` a confirmat sursa și artefactele de execuție. [Manifestul și amprentele fișierelor](shop-pliers-current-source-20261209/manifest.json)
+
+| Motor | Extent | Rezultat nativ și dovada sursei |
+|---|---|---|
+| Playwright | [Extent](shop-pliers-current-source-20261209/playwright/playwright-ebc45aa2-bf73-41d9-b108-3f7e049c6bcf/extent-report.html) | [pytest XML](shop-pliers-current-source-20261209/playwright/playwright-ebc45aa2-bf73-41d9-b108-3f7e049c6bcf/pytest.xml) · [SHA-256](shop-pliers-current-source-20261209/playwright/playwright-ebc45aa2-bf73-41d9-b108-3f7e049c6bcf/native.json) |
+| Selenium | [Extent](shop-pliers-current-source-20261209/selenium/selenium-0289308d-c37b-4476-87bd-785e2a4b815a/extent-report.html) | [pytest XML](shop-pliers-current-source-20261209/selenium/selenium-0289308d-c37b-4476-87bd-785e2a4b815a/pytest.xml) · [SHA-256](shop-pliers-current-source-20261209/selenium/selenium-0289308d-c37b-4476-87bd-785e2a4b815a/native.json) |
+
 <a id="shop-pliers-20261209"></a>
 
 ## Șase scenarii Shop pe Playwright și Selenium
 
-Rularea din 9 decembrie 2026 a trecut 6/6 pe fiecare motor pe revizia `fc5cc38`. Fiecare rulare a folosit două produse Pliers din stoc și un cont sintetic proaspăt în instanța izolată Toolshop Sprint 5.
+Calificarea Pliers arhivată a trecut 6/6 pe fiecare motor la revizia `fc5cc38`. Fiecare rulare a folosit două produse Pliers din stoc și un cont sintetic nou în instanța izolată Toolshop.
 
 [Manifestul](shop-pliers-20261209/manifest.json) leagă fișierele originale, revizia și datele de intrare.
 
