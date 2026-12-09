@@ -3,8 +3,21 @@
 import re
 from collections.abc import Mapping
 from dataclasses import dataclass
+from os import environ
 from pathlib import Path
 from urllib.parse import urlsplit
+
+_ENVIRONMENT_SETTINGS = {
+    "ATF_UI_ENGINE": "ui.engine",
+    "ATF_UI_HEADLESS": "ui.headless",
+    "ATF_UI_TIMEOUT_SECONDS": "ui.timeout.seconds",
+    "ATF_UI_VIEWPORT_WIDTH": "ui.viewport.width",
+    "ATF_UI_VIEWPORT_HEIGHT": "ui.viewport.height",
+    "ATF_UI_BROWSER_BINARY": "ui.browser.binary",
+    "ATF_UI_DRIVER_BINARY": "ui.driver.binary",
+    "ATF_APP_BASE_URL": "app.base.url",
+    "ATF_REPORTS_DIRECTORY": "reports.directory",
+}
 
 
 def project_root(start: Path | None = None) -> Path:
@@ -70,7 +83,8 @@ class Configuration:
     @classmethod
     def load(cls, root: Path | None = None, overrides: Mapping[str, str] | None = None) -> "Configuration":
         root = project_root(root)
-        values = properties(root / "config/atf.properties") | dict(overrides or {})
+        environment = {key: environ[name] for name, key in _ENVIRONMENT_SETTINGS.items() if name in environ}
+        values = properties(root / "config/atf.properties") | environment | dict(overrides or {})
         required = {
             "ui.engine",
             "ui.headless",
