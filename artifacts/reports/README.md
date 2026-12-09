@@ -1,5 +1,16 @@
 # Catalogul rapoartelor
 
+<a id="shop-pliers-20261209"></a>
+
+## Șase scenarii Shop pe Playwright și Selenium
+
+Rularea din 9 decembrie 2026 a trecut 6/6 pe fiecare motor pe revizia `fc5cc38`. Instanța izolată Toolshop Sprint 5 a folosit Pliers din stoc, cantitatea 2 și câte un cont sintetic proaspăt. [Manifestul](shop-pliers-20261209/manifest.json) leagă fișierele originale, revizia și intrările rulării.
+
+| Motor | Raport Extent | Comparații | Rezultat nativ |
+| --- | --- | --- | --- |
+| Playwright | [Extent](shop-pliers-20261209/playwright/extent-report.html) | [Audit](shop-pliers-20261209/playwright/audit.json) | [6/6](shop-pliers-20261209/playwright/native.json) |
+| Selenium | [Extent](shop-pliers-20261209/selenium/extent-report.html) | [Audit](shop-pliers-20261209/selenium/audit.json) | [6/6](shop-pliers-20261209/selenium/native.json) |
+
 Catalogul păstrează HTML-ul Extent original, auditul Java și rezultatul nativ pytest pentru fiecare rulare.
 
 | Selecție | Motor | Commit producător | Dovezi originale |

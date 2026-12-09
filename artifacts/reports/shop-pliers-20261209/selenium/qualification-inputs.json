@@ -1,0 +1,17 @@
+{
+  "repo": "atf_py",
+  "engine": "selenium",
+  "sourceRevision": "fc5cc38ef4e29bbabb76bf80dc0366d5cf449a9a",
+  "appBase": "http://localhost:4200",
+  "apiOrigin": "https://localhost:8445",
+  "product": "Pliers",
+  "expectedQuantity": 2,
+  "productId": "01M9DFEMFZQ3JA8A4S6QE3ZKS9",
+  "price": 12.01,
+  "chrome": "159.0.8154.59",
+  "viewportWidth": 1440,
+  "viewportHeight": 900,
+  "uiMode": "angular-development-build",
+  "uiIndexSha256": "ba9aec0a4d3d03e382df94e9bfbeb4320fdeafbab6cd1172cefe3a8075f006e1",
+  "fixtureSha256": "ddd1aacb971942b548291989ed06f893bb5cb6ee8e92c10953d697f0512200ea"
+}
