@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import re
 import subprocess
 from pathlib import Path
 from uuid import UUID
@@ -80,6 +81,48 @@ def runner_inputs(root: Path) -> dict[str, str]:
     return {path.relative_to(root).as_posix(): sha256(path) for path in sorted(paths)}
 
 
+def execution_source(root: Path, selection: str, expected: dict | None = None) -> dict:
+    try:
+        snapshot = _java(
+            root,
+            "governance",
+            "com.atf.governance.bridge.SourceInputAudit",
+            payload={"root": str(root), "selection": selection, "expected": expected},
+        )
+    except subprocess.CalledProcessError as error:
+        raise ValueError(error.stderr.strip() or "REPORT-SOURCE: the owner audit failed.") from error
+    except subprocess.TimeoutExpired as error:
+        raise ValueError("REPORT-SOURCE: the owner audit exceeded its time budget.") from error
+    if not valid_execution_source(snapshot, selection):
+        raise ValueError("REPORT-SOURCE: the governance bridge returned an invalid source snapshot.")
+    return snapshot
+
+
+def valid_execution_source(snapshot: object, selection: str) -> bool:
+    if (
+        not isinstance(snapshot, dict)
+        or selection not in {"shop", "browser"}
+        or snapshot.get("selection") != selection
+        or snapshot.get("inputPolicy") != "selected-owner-inputs-v2"
+        or not re.fullmatch(r"[a-f0-9]{40,64}", str(snapshot.get("sourceCommit")))
+    ):
+        return False
+    for kind in ("sourceInputs", "runtimeInputs"):
+        inventory = snapshot.get(kind)
+        if not isinstance(inventory, dict) or not inventory:
+            return False
+        for path, digest in inventory.items():
+            if (
+                any(part in {"", ".", ".."} for part in path.split("/"))
+                or "\\" in path
+                or ":" in path
+                or not isinstance(digest, str)
+                or not re.fullmatch(r"[a-f0-9]{64}", digest)
+            ):
+                return False
+    return True
+
+
 def native_outcome(phases: dict[str, str]) -> str:
     if "failed" in phases.values():
         return "FAIL"
@@ -131,8 +174,11 @@ def _case_map(rows: list[dict]) -> dict[tuple[str, str], str]:
 def match_run(directory: Path, native: dict) -> dict:
     audit_path = directory / "audit.json"
     audit = json.loads(audit_path.read_text(encoding="utf-8"))
-    if native["schemaVersion"] != 1 or native["runner"] != "pytest" or audit["schemaVersion"] != 2:
+    version = native["schemaVersion"]
+    if version not in {1, 2} or native["runner"] != "pytest" or audit["schemaVersion"] != 2:
         raise ValueError("REPORT-NATIVE: provide the original supported pytest and Extent receipts.")
+    if version == 2 and not valid_execution_source(native, native.get("selection", "")):
+        raise ValueError("REPORT-SOURCE: restore the original committed source and runtime inventory.")
     engine, run = native["engine"], native["runId"]
     if engine not in {"playwright", "selenium"} or not run.startswith(engine + "-"):
         raise ValueError("REPORT-NATIVE: the run identity must contain its actual browser engine.")
@@ -173,16 +219,21 @@ def verify_run(
 ) -> dict:
     native = json.loads((directory / "native.json").read_text(encoding="utf-8"))
     audit = match_run(directory, native)
-    if current_source and native.get("sourceInputs") != runner_inputs(root):
-        raise ValueError(
-            "REPORT-SOURCE: regenerate evidence for the current runner, bridges and Test inputs."
-        )
+    if current_source:
+        if native["schemaVersion"] != 2:
+            raise ValueError("REPORT-SOURCE: qualify a new run with a committed execution snapshot.")
+        expected = {
+            key: native[key]
+            for key in ("inputPolicy", "sourceCommit", "selection", "sourceInputs", "runtimeInputs")
+        }
+        execution_source(root, native["selection"], expected)
     if shop:
         from .shop import SCENARIOS
 
         expected = {(case.identity.test_class, case.identity.method): "PASS" for case in SCENARIOS}
         if (
             native["exitCode"] != 0
+            or native.get("selection", "shop") != "shop"
             or _case_map(native["cases"]) != expected
             or any(row["releaseStatus"] != "RELEASED" for row in audit["cases"])
         ):

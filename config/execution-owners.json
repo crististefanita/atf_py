@@ -1,0 +1,45 @@
+{
+  "files": [
+    ".gitattributes",
+    ".python-version",
+    "pyproject.toml",
+    "uv.lock",
+    "config/atf.properties",
+    "config/practice-shop.properties",
+    "tests/conftest.py",
+    "bridges/reporting/pom.xml"
+  ],
+  "trees": {
+    "src/atf_py": [
+      ".py",
+      ".json"
+    ],
+    "bridges/reporting/src": [
+      ".java",
+      ".xml"
+    ],
+    "lib": [
+      ".jar",
+      ".pom",
+      ".json"
+    ]
+  },
+  "selections": {
+    "shop": [
+      "tests/shop/test_shop.py",
+      "tests/shop_acceptance.json"
+    ],
+    "browser": [
+      "tests/browser/test_provider.py"
+    ]
+  },
+  "runtimeFiles": [],
+  "runtimeTrees": {
+    "bridges/reporting/target/classes": [
+      ".class"
+    ],
+    "bridges/reporting/target/lib": [
+      ".jar"
+    ]
+  }
+}
