@@ -62,3 +62,4 @@ jobs:
         run: >-
           uv run --locked python -m atf_py.governance reports --shop
           artifacts/reports/shop/playwright artifacts/reports/shop/selenium
+          artifacts/reports/shop-pliers-20261209/playwright artifacts/reports/shop-pliers-20261209/selenium

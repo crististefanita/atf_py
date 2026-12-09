@@ -5,10 +5,11 @@
 | `extent-report.html` | Extent j31 publisher | Steps, comparisons, screenshots and result. |
 | `audit.json` | Java bridge | Case inventory and HTML digest. |
 | `native.json` | pytest | Identities, phases and native exit code. |
+| `lifecycle.json` | pytest adapter | Monotonic browser acquisition, preparation and release per invocation, plus report open and close durations. |
 
 A new run reserves a `<engine>-<UUID>` directory. The catalog can retain a validated copy under the stable engine name.
 
-Java inspects the original HTML after closure. Python reconciles the verdict with pytest phases, identities, and file digests.
+Java inspects the original HTML after closure. Python reconciles the verdict with pytest phases, identities and file digests. The native receipt includes the SHA-256 of the lifecycle file on new runs.
 
 When two captures contain identical bytes, Extent embeds the first at its authored checkpoint. The audit still records each capture and the inspector checks the authored order of the embedded images.
 
@@ -33,7 +34,7 @@ The two sets must share the source inventory and viewport. The check compares ge
 | Mode | Question | Criteria |
 |---|---|---|
 | Retained evidence | Is the published evidence intact? | Reconcile native pytest phases, case identities, the audit and the original HTML. |
-| Shop selection | Does the run contain the complete Shop selection? | Add `--shop` to require all six identities with passing outcomes in each supplied run. |
+| Shop selection | Does the run contain the complete Shop selection? | Add `--shop` to require passing outcomes and completed browser release for all six identities in each supplied run. |
 | Current source | Does the evidence qualify this checkout? | Add `--current-source` to require the exact input paths and SHA-256 digests in the receipt. |
 
 The producer commit identifies the original execution. The verifier is the checkout running the audit. The catalog records the producer separately from the retained files.

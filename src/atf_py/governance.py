@@ -20,7 +20,10 @@ def _java(
     java_executable: Path | None = None,
 ):
     result = subprocess.run(
-        [*java_command(root, bridge, entry, java_executable=java_executable), *map(str, args)],
+        [
+            *java_command(root, bridge, entry, java_executable=java_executable),
+            *map(str, args),
+        ],
         cwd=root,
         check=True,
         timeout=180,
@@ -144,6 +147,10 @@ def match_run(directory: Path, native: dict) -> dict:
         audit_path
     ):
         raise ValueError("REPORT-NATIVE: restore the original HTML and audit bytes.")
+    lifecycle_path = directory / "lifecycle.json"
+    if "lifecycleSha256" in native or lifecycle_path.exists():
+        if not lifecycle_path.is_file() or native.get("lifecycleSha256") != sha256(lifecycle_path):
+            raise ValueError("REPORT-LIFECYCLE: restore the original runner measurements.")
     native_cases = _case_map(native["cases"])
     if native_cases != _case_map(audit["cases"]):
         raise ValueError("REPORT-NATIVE: reconcile pytest's real outcomes with the publisher inventory.")
@@ -174,10 +181,12 @@ def verify_run(
         from .shop import SCENARIOS
 
         expected = {(case.identity.test_class, case.identity.method): "PASS" for case in SCENARIOS}
-        if native["exitCode"] != 0 or _case_map(native["cases"]) != expected:
-            raise ValueError(
-                "REPORT-SHOP: qualification requires all six unchanged scenario identities to pass."
-            )
+        if (
+            native["exitCode"] != 0
+            or _case_map(native["cases"]) != expected
+            or any(row["releaseStatus"] != "RELEASED" for row in audit["cases"])
+        ):
+            raise ValueError("REPORT-SHOP: all six unchanged cases must pass and release their browsers.")
     findings = _java(
         root,
         "reporting",
@@ -187,7 +196,11 @@ def verify_run(
     )
     if findings:
         raise ValueError("REPORT-EXTENT: " + "\n".join(findings))
-    return {"engine": audit["engine"], "cases": len(audit["cases"]), "htmlSha256": audit["htmlSha256"]}
+    return {
+        "engine": audit["engine"],
+        "cases": len(audit["cases"]),
+        "htmlSha256": audit["htmlSha256"],
+    }
 
 
 def main() -> None:
@@ -227,7 +240,10 @@ def main() -> None:
             json.dumps(
                 [
                     verify_run(
-                        root, directory.resolve(), shop=args.shop, current_source=args.current_source
+                        root,
+                        directory.resolve(),
+                        shop=args.shop,
+                        current_source=args.current_source,
                     )
                     for directory in args.directories
                 ],
