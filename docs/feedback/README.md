@@ -20,34 +20,3 @@
 | PY-005 | Reconciliază PNG-urile identice la primul punct de control care le-a capturat, unde Extent le inserează. | [Reconcilierea artefactelor](../Reporting.md) |
 | PY-006 | Păstrează observațiile URL în timpul redirecționării Playwright după înregistrare. | [Regresie pentru navigare](../../tests/test_contracts.py) |
 | PY-002 | Califică cele două componente native și toate cele șase scenarii Shop pe fiecare motor, după corecțiile de pornire și raportare pe Windows. | [Rapoarte Extent originale și recipise pytest](../../artifacts/reports/README.md) |
-
-<details>
-<summary><strong>Calitatea verificărilor CI în Python</strong></summary>
-
-```yaml
-testChanges:
-  - id: PYTHON-CI-QUALITY-EN
-    status: ACTIVE
-    allowDelete: false
-    base: 94c7895ecdceba44c7e81722cecc82adedd458d7
-    expires: 2027-01-03
-    reason: Keep the existing test expectations while correcting lint and formatting in the qualified selection.
-    proof: 'python -m pytest -o junit_family=xunit1 tests/governance/change_proof.py::test_accepts_reviewed_test_changes'
-    paths:
-      - tests/governance/test_shop_report_parity.py
-      - tests/test_contracts.py
-      - tests/test_pytest_adapter.py
-  - id: PYTHON-CI-QUALITY-RO
-    status: ACTIVE
-    allowDelete: false
-    base: e876a189f2dc1537ec2c73a82dc643351a98673f
-    expires: 2027-01-03
-    reason: Keep the existing test expectations while correcting lint and formatting in the qualified selection.
-    proof: 'python -m pytest -o junit_family=xunit1 tests/governance/change_proof.py::test_accepts_reviewed_test_changes'
-    paths:
-      - tests/governance/test_shop_report_parity.py
-      - tests/test_contracts.py
-      - tests/test_pytest_adapter.py
-```
-
-</details>
