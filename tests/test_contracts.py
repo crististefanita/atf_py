@@ -118,7 +118,10 @@ def test_postcode_lookup_remains_pending_until_the_last_response_finishes():
     traffic = Traffic()
     traffic.capture("https://api.example.test")
     path = "/postcode-lookup"
-    cdp = lambda _method, _params: {}
+
+    def cdp(_method, _params):
+        return {}
+
     request = {"method": "GET", "url": "https://api.example.test" + path}
     for identifier in ("postcode", "house-number"):
         traffic.observe("requestWillBeSent", {"requestId": identifier, "request": request}, cdp)
