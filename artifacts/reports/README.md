@@ -2,6 +2,19 @@
 
 <a id="shop-pliers-native-evidence"></a>
 
+<a id="shop-pliers-verified-source"></a>
+
+## Shop on verified source
+
+The existing Shop selection uses in-stock Pliers and a fresh account per engine. The run receipt identifies the producing source and binds the native result to Extent.
+
+[Run manifest](shop-pliers-verified-source/manifest.json)
+
+| Engine | Passed | Original evidence |
+| --- | ---: | --- |
+| Playwright | 6/6 | [Extent](shop-pliers-verified-source/playwright/playwright-89bd7ed9-4e8d-43b9-817b-fe0a1a8588dd/extent-report.html) · [Native](shop-pliers-verified-source/playwright/playwright-89bd7ed9-4e8d-43b9-817b-fe0a1a8588dd/pytest.xml) |
+| Selenium | 6/6 | [Extent](shop-pliers-verified-source/selenium/selenium-e725aa2c-d6a2-41dc-a309-1b67c28cc7cd/extent-report.html) · [Native](shop-pliers-verified-source/selenium/selenium-e725aa2c-d6a2-41dc-a309-1b67c28cc7cd/pytest.xml) |
+
 ## Shop evidence by browser
 
 All six scenarios passed on each engine, with in-stock Pliers and a fresh synthetic account for each run.
