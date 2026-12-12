@@ -1,6 +1,49 @@
-# Verified test changes
+# Test-change register
 
-Each review names its immutable Git base and protected paths. The original pytest XML files and their prepared scope are identified by the receipt digest.
+<a id="verified-test-changes"></a>
+
+## At a glance
+
+Local tests and controls belong to Python. J0 maintains the shared rules and libraries.
+
+<a id="test-change-review"></a>
+
+## Reviewing a change
+
+The receipt binds the prepared scope to the original pytest XML for acceptance and refusal.
+
+```mermaid
+%%{init: {"theme":"neutral","themeVariables":{"fontSize":"15px"},"flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":20,"padding":8}}}%%
+flowchart LR
+    accTitle: Reviewing a test change
+    accDescr: The base and path select the control. The native result supports the register entry.
+    Scope["Reviewed diff"] -->|selects| Control["Local control"]
+    Control -->|names| Proof["pytest proof"]
+    Proof -->|supports| Record["Register"]
+```
+
+<details>
+<summary><strong>Legend — scope, proof and register</strong></summary>
+
+- The reviewed base and exact path identify the scope. The `ACTIVE` entry belongs in feedback.
+- Run the proof with and without the control against the same prepared scope. Retain the original results.
+- Record the receipt returned by the tool and move the verified control into the register.
+
+</details>
+
+<details>
+<summary><strong>References — scope and verification</strong></summary>
+
+- [Protected path scope](../../config/test-change-paths.txt)
+- [Native check](../../tests/governance/change_proof.py)
+- [Owner feedback](../feedback/README.md)
+- [J0 library register](https://github.com/crististefanita/atf_j0/blob/main/docs/governance/ATF_Test_Changes_Baseline.md)
+
+</details>
+
+[Protected change review commands](README.md#protected-test-changes)
+
+## Verified controls
 
 <details>
 <summary><strong>Original passing and rejected receipts for both editions</strong></summary>
