@@ -271,3 +271,36 @@ testChanges:
 ```
 
 </details>
+
+<details>
+<summary><strong>Python CI quality</strong></summary>
+
+```yaml
+testChanges:
+  - id: PYTHON-CI-QUALITY-EN
+    status: VERIFIED
+    evidenceSha256: 42b531bdc45b7f26a7e81d76dd94358ca45285e96976d825439f39a9651681c6
+    allowDelete: false
+    base: 94c7895ecdceba44c7e81722cecc82adedd458d7
+    expires: 2027-01-03
+    reason: Keep the existing test expectations while correcting lint and formatting in the qualified selection.
+    proof: 'python -m pytest -o junit_family=xunit1 tests/governance/change_proof.py::test_accepts_reviewed_test_changes'
+    paths:
+      - tests/governance/test_shop_report_parity.py
+      - tests/test_contracts.py
+      - tests/test_pytest_adapter.py
+  - id: PYTHON-CI-QUALITY-RO
+    status: VERIFIED
+    evidenceSha256: 44ded785d6e0d37e8a42e15d32eb2d441809fcbbaeb1a7bcdd0978d4bb6b71df
+    allowDelete: false
+    base: e876a189f2dc1537ec2c73a82dc643351a98673f
+    expires: 2027-01-03
+    reason: Keep the existing test expectations while correcting lint and formatting in the qualified selection.
+    proof: 'python -m pytest -o junit_family=xunit1 tests/governance/change_proof.py::test_accepts_reviewed_test_changes'
+    paths:
+      - tests/governance/test_shop_report_parity.py
+      - tests/test_contracts.py
+      - tests/test_pytest_adapter.py
+```
+
+</details>
