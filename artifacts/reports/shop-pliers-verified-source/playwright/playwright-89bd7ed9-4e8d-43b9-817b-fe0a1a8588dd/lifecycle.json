@@ -1,0 +1,153 @@
+{
+  "schemaVersion": 2,
+  "engine": "playwright",
+  "clock": "perf_counter_ns",
+  "reportOpenMillis": 19661.148,
+  "reportCloseMillis": 31483.3217,
+  "invocations": [
+    {
+      "identity": "atf.shop.CatalogUiIT#selectedProductKeepsItsIdentityOnTheDetailPage",
+      "acquireMillis": 19557.1629,
+      "prepareMillis": 978.6858,
+      "releaseMillis": 43571.7565,
+      "releaseStatus": "RELEASED",
+      "releasePhases": [
+        {
+          "phase": "context-close",
+          "elapsedMillis": 31.1745,
+          "status": "COMPLETED"
+        },
+        {
+          "phase": "browser-close",
+          "elapsedMillis": 43469.4844,
+          "status": "COMPLETED"
+        },
+        {
+          "phase": "playwright-stop",
+          "elapsedMillis": 71.0467,
+          "status": "COMPLETED"
+        }
+      ]
+    },
+    {
+      "identity": "atf.shop.ShopPurchaseUiIT#configuredGuestCanCompletePurchase",
+      "acquireMillis": 3950.2003,
+      "prepareMillis": 19.1477,
+      "releaseMillis": 51970.4174,
+      "releaseStatus": "RELEASED",
+      "releasePhases": [
+        {
+          "phase": "context-close",
+          "elapsedMillis": 312.4982,
+          "status": "COMPLETED"
+        },
+        {
+          "phase": "browser-close",
+          "elapsedMillis": 51420.459,
+          "status": "COMPLETED"
+        },
+        {
+          "phase": "playwright-stop",
+          "elapsedMillis": 237.241,
+          "status": "COMPLETED"
+        }
+      ]
+    },
+    {
+      "identity": "atf.shop.ShopUiOnlyPurchaseUiIT#configuredGuestCanCompletePurchaseWithUiEvidenceOnly",
+      "acquireMillis": 8087.4915,
+      "prepareMillis": 32.0351,
+      "releaseMillis": 71555.1137,
+      "releaseStatus": "RELEASED",
+      "releasePhases": [
+        {
+          "phase": "context-close",
+          "elapsedMillis": 39.0779,
+          "status": "COMPLETED"
+        },
+        {
+          "phase": "browser-close",
+          "elapsedMillis": 71410.9985,
+          "status": "COMPLETED"
+        },
+        {
+          "phase": "playwright-stop",
+          "elapsedMillis": 104.2376,
+          "status": "COMPLETED"
+        }
+      ]
+    },
+    {
+      "identity": "atf.shop.ShopSingleFlowUiIT#configuredGuestCompletesOneUiOnlyFlow",
+      "acquireMillis": 6524.504,
+      "prepareMillis": 29.3241,
+      "releaseMillis": 98636.4489,
+      "releaseStatus": "RELEASED",
+      "releasePhases": [
+        {
+          "phase": "context-close",
+          "elapsedMillis": 34.1393,
+          "status": "COMPLETED"
+        },
+        {
+          "phase": "browser-close",
+          "elapsedMillis": 97979.8647,
+          "status": "COMPLETED"
+        },
+        {
+          "phase": "playwright-stop",
+          "elapsedMillis": 622.3516,
+          "status": "COMPLETED"
+        }
+      ]
+    },
+    {
+      "identity": "atf.shop.ShopNewAccountUiIT#newAccountCanCompletePurchase",
+      "acquireMillis": 16089.6645,
+      "prepareMillis": 8694.8008,
+      "releaseMillis": 55718.6391,
+      "releaseStatus": "RELEASED",
+      "releasePhases": [
+        {
+          "phase": "context-close",
+          "elapsedMillis": 39.5663,
+          "status": "COMPLETED"
+        },
+        {
+          "phase": "browser-close",
+          "elapsedMillis": 55603.5692,
+          "status": "COMPLETED"
+        },
+        {
+          "phase": "playwright-stop",
+          "elapsedMillis": 75.4595,
+          "status": "COMPLETED"
+        }
+      ]
+    },
+    {
+      "identity": "atf.shop.ShopAuthenticatedUiIT#existingAccountCanCompletePurchase",
+      "acquireMillis": 2248.9523,
+      "prepareMillis": 1461.8911,
+      "releaseMillis": 62531.304,
+      "releaseStatus": "RELEASED",
+      "releasePhases": [
+        {
+          "phase": "context-close",
+          "elapsedMillis": 62.1429,
+          "status": "COMPLETED"
+        },
+        {
+          "phase": "browser-close",
+          "elapsedMillis": 62418.0103,
+          "status": "COMPLETED"
+        },
+        {
+          "phase": "playwright-stop",
+          "elapsedMillis": 51.1044,
+          "status": "COMPLETED"
+        }
+      ]
+    }
+  ]
+}

@@ -2,6 +2,19 @@
 
 <a id="shop-pliers-native-evidence"></a>
 
+<a id="shop-pliers-verified-source"></a>
+
+## Shop pe sursa verificată
+
+Selecția Shop folosește Pliers din stoc și un cont proaspăt pentru fiecare motor. Recipisa identifică sursa care a produs rularea și leagă rezultatul nativ de Extent.
+
+[Manifestul rulărilor](shop-pliers-verified-source/manifest.json)
+
+| Motor | Trecute | Dovezi originale |
+| --- | ---: | --- |
+| Playwright | 6/6 | [Extent](shop-pliers-verified-source/playwright/playwright-89bd7ed9-4e8d-43b9-817b-fe0a1a8588dd/extent-report.html) · [Rezultat nativ](shop-pliers-verified-source/playwright/playwright-89bd7ed9-4e8d-43b9-817b-fe0a1a8588dd/pytest.xml) |
+| Selenium | 6/6 | [Extent](shop-pliers-verified-source/selenium/selenium-e725aa2c-d6a2-41dc-a309-1b67c28cc7cd/extent-report.html) · [Rezultat nativ](shop-pliers-verified-source/selenium/selenium-e725aa2c-d6a2-41dc-a309-1b67c28cc7cd/pytest.xml) |
+
 ## Dovezile Shop pe motoare
 
 Toate cele șase scenarii au trecut pe fiecare motor, cu Pliers din stoc și un cont sintetic nou pentru fiecare rulare.

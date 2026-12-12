@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 2,
+  "sourceRevision": "7799bb544dc1c0c2d293e54467bb951a1f06c028",
+  "toolshopRevision": "d397d9c627691b186497e218436934c196288059",
+  "javaReferenceRevision": "a882c8b259c78d0e6d89efcdff9ac72455c714e7",
+  "governanceReferenceRevision": "edff91b9d9f643280ebdcf37a819def1eb5607fe",
+  "mariaDBVersion": "10.6.11",
+  "qualification": "current-source",
+  "environment": "isolated",
+  "localPasswordHashCost": "10",
+  "product": "Pliers",
+  "expectedQuantity": 2,
+  "javaParityChecks": [
+    "case identities",
+    "ordered API methods, routes and statuses",
+    "purchase expectations"
+  ],
+  "engines": [
+    {
+      "engine": "playwright",
+      "runId": "playwright-89bd7ed9-4e8d-43b9-817b-fe0a1a8588dd",
+      "passed": 6,
+      "caseMethods": [
+        "selectedProductKeepsItsIdentityOnTheDetailPage",
+        "configuredGuestCanCompletePurchase",
+        "configuredGuestCanCompletePurchaseWithUiEvidenceOnly",
+        "configuredGuestCompletesOneUiOnlyFlow",
+        "newAccountCanCompletePurchase",
+        "existingAccountCanCompletePurchase"
+      ],
+      "accountIdentitySha256": "903747ea8b1399e871fe0fc92dac85934087622b4b33dccf4656e383bf7b2129",
+      "currentSource": "PASSED",
+      "sourceInputs": 46,
+      "runtimeInputs": 28,
+      "files": {
+        "playwright/playwright-89bd7ed9-4e8d-43b9-817b-fe0a1a8588dd/audit.json": "177a4084c40344521b12b4538e641e0af687006e7eed1412d68ae45875c4e6da",
+        "playwright/playwright-89bd7ed9-4e8d-43b9-817b-fe0a1a8588dd/extent-report.html": "8e4e5a5b1c18e13eb911a177a35e0c0e3e04fced14e7440433f37d6df6982fe7",
+        "playwright/playwright-89bd7ed9-4e8d-43b9-817b-fe0a1a8588dd/lifecycle.json": "e5e913347198aacefcb18c6515c61d87c84155de174dfd01ede981f953a647e6",
+        "playwright/playwright-89bd7ed9-4e8d-43b9-817b-fe0a1a8588dd/native.json": "44911c309368e62a4d731205b449fbd7df9f2ba272139d511c3455b2ba68b5a1",
+        "playwright/playwright-89bd7ed9-4e8d-43b9-817b-fe0a1a8588dd/pytest.xml": "f9861b562c853c5f0d54aa8b4cec69193c9ea450771028224b9ff880e603c7d2",
+        "playwright/qualification-inputs.json": "87b606f188188deb2e7072d4f71d104ddc58f681ff1674a4852afcd45a574c9f"
+      }
+    },
+    {
+      "engine": "selenium",
+      "runId": "selenium-e725aa2c-d6a2-41dc-a309-1b67c28cc7cd",
+      "passed": 6,
+      "caseMethods": [
+        "selectedProductKeepsItsIdentityOnTheDetailPage",
+        "configuredGuestCanCompletePurchase",
+        "configuredGuestCanCompletePurchaseWithUiEvidenceOnly",
+        "configuredGuestCompletesOneUiOnlyFlow",
+        "newAccountCanCompletePurchase",
+        "existingAccountCanCompletePurchase"
+      ],
+      "accountIdentitySha256": "20abbd3c0605c6943df371b3f88ac592cf33ba09808540f187fdb00c34d59011",
+      "currentSource": "PASSED",
+      "sourceInputs": 46,
+      "runtimeInputs": 28,
+      "files": {
+        "selenium/selenium-e725aa2c-d6a2-41dc-a309-1b67c28cc7cd/audit.json": "2a9d66faa6d374ed80c7e0a0fc9282f5faecf89d19b3af390ab936f640f321cf",
+        "selenium/selenium-e725aa2c-d6a2-41dc-a309-1b67c28cc7cd/extent-report.html": "bdb4c6bdf9d7a26ea5ddf8c5295c86918b77953319a58bf392966bc8799b6144",
+        "selenium/selenium-e725aa2c-d6a2-41dc-a309-1b67c28cc7cd/lifecycle.json": "278bfc585125a5b6b8c8f7ac7782c5cc96d352ed8a0bf3fa3c3d3da267ab33c5",
+        "selenium/selenium-e725aa2c-d6a2-41dc-a309-1b67c28cc7cd/native.json": "0447ff32ba8ad82ccce49dfb55c4e7fe3c320c57a5c8844a10e00185ee395df7",
+        "selenium/selenium-e725aa2c-d6a2-41dc-a309-1b67c28cc7cd/pytest.xml": "1f5abc8f5752ee4ef55e4d726e61f41861e875cb5c6aa9881f04c04927851970",
+        "selenium/qualification-inputs.json": "d71079f229a9dcf0933843477f3af2ed190b4e0fd6ac5e888dce2a0f17e8a7d1"
+      }
+    }
+  ]
+}
