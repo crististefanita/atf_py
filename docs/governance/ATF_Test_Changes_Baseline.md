@@ -1,6 +1,49 @@
-# Modificări verificate ale testelor
+# Registrul schimbărilor de teste
 
-Fiecare revizie declară baza Git imuabilă și căile protejate. Amprenta recipisei identifică fișierele XML pytest originale și domeniul pregătit pentru ele.
+<a id="modificări-verificate-ale-testelor"></a>
+
+## Pe scurt
+
+Testele și controalele locale aparțin proiectului Python. J0 întreține regulile și bibliotecile comune.
+
+<a id="test-change-review"></a>
+
+## Revizuirea unei schimbări
+
+Recipisa leagă domeniul pregătit de XML-urile pytest originale pentru acceptare și refuz.
+
+```mermaid
+%%{init: {"theme":"neutral","themeVariables":{"fontSize":"15px"},"flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":20,"padding":8}}}%%
+flowchart LR
+    accTitle: Revizuirea unei schimbări de test
+    accDescr: Baza și calea aleg controlul. Proba nativă susține intrarea din registru.
+    Scope["Diferență revizuită"] -->|alege| Control["Control local"]
+    Control -->|indică| Proof["Probă pytest"]
+    Proof -->|susține| Record["Registru"]
+```
+
+<details>
+<summary><strong>Legendă — domeniu, probă și registru</strong></summary>
+
+- Baza revizuită și calea exactă identifică domeniul. Intrarea `ACTIVE` aparține feedbackului.
+- Rulează proba cu și fără control pe același domeniu pregătit. Păstrează rezultatele originale.
+- Înregistrează recipisa produsă de instrument și mută controlul verificat în registru.
+
+</details>
+
+<details>
+<summary><strong>Referințe — domeniu și verificare</strong></summary>
+
+- [Domeniul căilor protejate](../../config/test-change-paths.txt)
+- [Proba nativă](../../tests/governance/change_proof.py)
+- [Feedbackul responsabilului](../feedback/README.md)
+- [Registrul bibliotecii J0](https://github.com/crististefanita/atf_j0/blob/main_RO/docs/governance/ATF_Test_Changes_Baseline.md)
+
+</details>
+
+[Comenzile pentru verificarea schimbărilor](README.md#modificări-protejate-ale-testelor)
+
+## Controale verificate
 
 <details>
 <summary><strong>Recipise originale de acceptare și respingere pentru ambele ediții</strong></summary>
