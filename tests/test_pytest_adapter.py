@@ -35,7 +35,9 @@ def test_only_the_test_body_can_skip_an_owned_invocation(stage):
     browser = SeleniumBrowser.__new__(SeleniumBrowser)
     browser.description = "Component"
     browser.timeout = 1
-    browser.driver = SimpleNamespace(quit=lambda: observed.append("browser-closed"), get_screenshot_as_png=lambda: b"")
+    browser.driver = SimpleNamespace(
+        quit=lambda: observed.append("browser-closed"), get_screenshot_as_png=lambda: b""
+    )
     browser.profile = SimpleNamespace(cleanup=lambda: observed.append("profile-cleaned"))
     setup_skip = stage == "prepare"
     with pytest.raises(RuntimeError if setup_skip else pytest.skip.Exception) as recorded:
@@ -54,7 +56,10 @@ def test_only_the_test_body_can_skip_an_owned_invocation(stage):
     assert len(invocations) == 1
     assert invocations[0]["releaseStatus"] == "RELEASED"
     assert all(invocations[0][phase] >= 0 for phase in ("acquireMillis", "prepareMillis", "releaseMillis"))
-    assert [row["phase"] for row in invocations[0]["releasePhases"]] == ["webdriver-quit", "profile-cleanup"]
+    assert [row["phase"] for row in invocations[0]["releasePhases"]] == [
+        "webdriver-quit",
+        "profile-cleanup",
+    ]
     assert all(row["status"] == "COMPLETED" for row in invocations[0]["releasePhases"])
     _validate_release_phases(invocations, "selenium")
 
@@ -110,7 +115,9 @@ def test_playwright_measures_every_release_after_a_context_failure(monkeypatch):
         ("browser-close", "COMPLETED"),
         ("playwright-stop", "COMPLETED"),
     ]
-    _validate_release_phases([{"releaseStatus": "FAILED", "releasePhases": owned.release_phases}], "playwright")
+    _validate_release_phases(
+        [{"releaseStatus": "FAILED", "releasePhases": owned.release_phases}], "playwright"
+    )
 
 
 @pytest.mark.parametrize("owned", [False, True])
@@ -129,7 +136,9 @@ def test_a_successful_session_cannot_omit_a_selected_native_item(owned):
         config=SimpleNamespace(
             stash=stash,
             pluginmanager=SimpleNamespace(
-                get_plugin=lambda _: SimpleNamespace(write_line=lambda message, **_: diagnostics.append(message)),
+                get_plugin=lambda _: SimpleNamespace(
+                    write_line=lambda message, **_: diagnostics.append(message)
+                ),
             ),
         ),
     )

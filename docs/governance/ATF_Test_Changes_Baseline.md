@@ -37,11 +37,11 @@ flowchart LR
 - [Domeniul căilor protejate](../../config/test-change-paths.txt)
 - [Proba nativă](../../tests/governance/change_proof.py)
 - [Feedbackul responsabilului](../feedback/README.md)
-- [Registrul bibliotecii J0](https://github.com/crististefanita/atf_j0/blob/main_RO/docs/governance/ATF_Test_Changes_Baseline.md)
+- [Registrul bibliotecii J0](https://github.com/crististefanita/atf_j0/blob/main/docs/governance/ATF_Test_Changes_Baseline.md)
 
 </details>
 
-[Comenzile pentru verificarea schimbărilor](README.md#modificări-protejate-ale-testelor)
+[Comenzile pentru verificarea schimbărilor](README.md#protected-test-changes)
 
 ## Controale verificate
 

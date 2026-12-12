@@ -26,6 +26,8 @@ Comanda de documentație aplică pragul J0 de opt fișiere Python pe director. F
 
 [Profilul de documentație](../../bridges/governance/src/main/java/com/atf/governance/bridge/DocumentationProfile.java) · [Exemplul de arhitectură](../architecture/Architecture.md)
 
+<a id="protected-test-changes"></a>
+
 ## Modificări protejate ale testelor
 
 [Căile protejate](../../config/test-change-paths.txt) acoperă configurația pytest și testele. Controlul comun le verifică față de o bază Git imuabilă.

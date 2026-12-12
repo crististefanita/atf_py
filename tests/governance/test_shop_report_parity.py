@@ -157,7 +157,8 @@ def test_retained_shop_reports_match_across_engines(cohort):
             inputs = json.loads((folder / "qualification-inputs.json").read_text(encoding="utf-8"))
             assert inputs["engine"] == run["name"] and inputs["sourceRevision"] == revision
     folders = (
-        verify_shop_cohort(directory) if cohort == "shop-pliers-current-source-20261209"
+        verify_shop_cohort(directory)
+        if cohort == "shop-pliers-current-source-20261209"
         else (directory / "playwright", directory / "selenium")
     )
     playwright, playwright_inputs, playwright_viewport = _retained_run(folders[0], "playwright", expected)

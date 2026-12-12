@@ -174,7 +174,7 @@ class SeleniumBrowser:
         except BaseException as error:
             try:
                 measure_release(self.release_phases, "profile-cleanup", self._remove_profile)
-            except BaseException as cleanup:  # noqa: BLE001 - Preserve the original shutdown failure.
+            except BaseException as cleanup:
                 error.add_note(f"Browser profile cleanup: {cleanup}")
             raise
         measure_release(self.release_phases, "profile-cleanup", self._remove_profile)
