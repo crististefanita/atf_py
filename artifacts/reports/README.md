@@ -4,12 +4,25 @@
 
 ## How to read a Shop report
 
-Choose a browser in the [Shop results](#shop-pliers-verified-source) and open a scenario by its title.
+Download the Extent report from the [Shop results](#shop-pliers-flow-parity) and open it in your browser. Find the scenario by title.
 
 - **Actions.** Follow the browser steps from setup to the test body. Locate the first failed event when a run is interrupted.
 - **Validations.** Compare expected and observed values for each assertion. The single UI-only flow groups its comparisons in one validation.
 - **API evidence.** In scenarios with API checks, read the browser request, response and the comparisons made on them.
 - **Verdict.** Match the scenario class in Audit JSON to the bracketed identifier in pytest XML. Audit JSON also preserves the steps and comparisons in order.
+
+<a id="shop-pliers-flow-parity"></a>
+
+## Shop flow qualification
+
+The six scenarios passed on each engine. Purchases used two in-stock Pliers and the account scenarios used fresh synthetic accounts. The source of each run was verified.
+
+[Run manifest](shop-pliers-flow-parity/manifest.json)
+
+| Engine | Extent | Native result | Audit and timing |
+| --- | --- | --- | --- |
+| Playwright | [Extent](shop-pliers-flow-parity/playwright/playwright-77bef2fe-b480-4ad5-9cea-38b4a48d64bf/extent-report.html) | [pytest XML](shop-pliers-flow-parity/playwright/playwright-77bef2fe-b480-4ad5-9cea-38b4a48d64bf/pytest.xml) | [Audit JSON](shop-pliers-flow-parity/playwright/playwright-77bef2fe-b480-4ad5-9cea-38b4a48d64bf/audit.json) · [Lifecycle](shop-pliers-flow-parity/playwright/playwright-77bef2fe-b480-4ad5-9cea-38b4a48d64bf/lifecycle.json) |
+| Selenium | [Extent](shop-pliers-flow-parity/selenium/selenium-f8317541-ec59-4bdc-91f6-19f3107de43f/extent-report.html) | [pytest XML](shop-pliers-flow-parity/selenium/selenium-f8317541-ec59-4bdc-91f6-19f3107de43f/pytest.xml) | [Audit JSON](shop-pliers-flow-parity/selenium/selenium-f8317541-ec59-4bdc-91f6-19f3107de43f/audit.json) · [Lifecycle](shop-pliers-flow-parity/selenium/selenium-f8317541-ec59-4bdc-91f6-19f3107de43f/lifecycle.json) |
 
 <a id="shop-pliers-native-evidence"></a>
 
