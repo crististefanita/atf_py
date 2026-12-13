@@ -51,11 +51,19 @@ class ShopSettings:
         if not 1 <= quantity <= 99:
             raise ValueError("shop.quantity must be between 1 and 99.")
         account = local_path(
-            root, os.environ.get("ATF_SHOP_ACCOUNT_FILE", needed("account.file")), "shop.account.file"
+            root,
+            os.environ.get("ATF_SHOP_ACCOUNT_FILE", needed("account.file")),
+            "shop.account.file",
         )
-        if account.parent != root / "config" or not account.name.endswith(".local.properties"):
-            raise ValueError("Put the existing-account fixture under config/*.local.properties.")
-        guest = {key: needed(f"guest.{key}") for key in ("email", "firstName", "lastName")}
+        if account.parent != root / "config" or not account.name.endswith(
+            ".local.properties"
+        ):
+            raise ValueError(
+                "Put the existing-account fixture under config/*.local.properties."
+            )
+        guest = {
+            key: needed(f"guest.{key}") for key in ("email", "firstName", "lastName")
+        }
         billing = {
             key: needed(f"billing.{key}")
             for key in (
@@ -67,7 +75,9 @@ class ShopSettings:
                 "state",
             )
         }
-        api = http_url(os.environ.get("ATF_SHOP_API_URL", needed("api.url")), "shop.api.url")
+        api = http_url(
+            os.environ.get("ATF_SHOP_API_URL", needed("api.url")), "shop.api.url"
+        )
         url = urlsplit(api)
         if url.scheme != "https" or url.path not in {"", "/"} or url.query:
             raise ValueError("shop.api.url must be a credential-free HTTPS origin.")
@@ -84,16 +94,26 @@ class ShopSettings:
 
 def synthetic_account() -> Account:
     token = uuid4().hex
-    return Account(f"atf-python-{token}@example.test", f"P7a!{uuid4().hex}", "ATF", "PracticeShop")
+    return Account(
+        f"atf-python-{token}@example.test", f"P7a!{uuid4().hex}", "ATF", "PracticeShop"
+    )
 
 
 def existing_account(path: Path) -> Account:
     if not path.is_file():
-        raise ValueError("Provision the existing-account fixture with python -m atf_py.shop_settings.")
+        raise ValueError(
+            "Provision the existing-account fixture with python -m atf_py.shop_settings."
+        )
     fields = properties(path)
-    if not all(fields.get(key) for key in ("email", "password", "firstName", "lastName")):
-        raise ValueError("The local Shop account requires email, password, firstName and lastName.")
-    return Account(fields["email"], fields["password"], fields["firstName"], fields["lastName"])
+    if not all(
+        fields.get(key) for key in ("email", "password", "firstName", "lastName")
+    ):
+        raise ValueError(
+            "The local Shop account requires email, password, firstName and lastName."
+        )
+    return Account(
+        fields["email"], fields["password"], fields["firstName"], fields["lastName"]
+    )
 
 
 async def provision(settings: ShopSettings) -> str:
@@ -124,15 +144,33 @@ async def provision(settings: ShopSettings) -> str:
             },
         )
         if not 200 <= status < 300:
-            raise ValueError(f"The demo rejected fixture registration with HTTP {status}.")
-        descriptor = os.open(settings.account, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+            raise ValueError(
+                f"The demo rejected fixture registration with HTTP {status}."
+            )
+        descriptor = os.open(
+            settings.account, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600
+        )
         with os.fdopen(descriptor, "w", encoding="utf-8") as file:
-            file.writelines(f"{key}={value}\n" for key, value in account.fields().items())
-    status, payload = await post("/users/login", {"email": account.email, "password": account.password})
-    if status != 200 or not isinstance(payload, dict) or not payload.get("access_token"):
-        raise ValueError(f"The demo did not verify the local Shop account (HTTP {status}).")
+            file.writelines(
+                f"{key}={value}\n" for key, value in account.fields().items()
+            )
+    status, payload = await post(
+        "/users/login", {"email": account.email, "password": account.password}
+    )
+    if (
+        status != 200
+        or not isinstance(payload, dict)
+        or not payload.get("access_token")
+    ):
+        raise ValueError(
+            f"The demo did not verify the local Shop account (HTTP {status})."
+        )
     return "verified" if present else "created and verified"
 
 
 def main() -> None:
-    print("The local Shop account was " + asyncio.run(provision(ShopSettings.load(project_root()))) + ".")
+    print(
+        "The local Shop account was "
+        + asyncio.run(provision(ShopSettings.load(project_root())))
+        + "."
+    )

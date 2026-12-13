@@ -1,5 +1,16 @@
 # Catalogul rapoartelor
 
+<a id="read-shop-report"></a>
+
+## Cum citești un raport Shop
+
+Alege un browser din [rezultatele Shop](#shop-pliers-verified-source) și deschide scenariul după titlu.
+
+- **Acțiuni.** Urmărește pașii din browser, de la pregătire la corpul testului. Un clic consemnează o acțiune.
+- **Validări.** Compară valoarea așteptată cu cea observată la fiecare aserțiune. Fluxul exclusiv UI grupează comparațiile într-o singură validare.
+- **Dovadă API.** În scenariile cu verificări API, găsești cererea din browser, răspunsul și comparațiile făcute pe baza lor.
+- **Verdict.** Regăsește scenariul în rezultatul pytest XML. Audit JSON păstrează pașii și comparațiile în ordine, pentru o verificare independentă.
+
 <a id="shop-pliers-native-evidence"></a>
 
 <a id="shop-pliers-verified-source"></a>
@@ -12,8 +23,8 @@ Selecția Shop folosește Pliers din stoc și un cont proaspăt pentru fiecare m
 
 | Motor | Trecute | Dovezi originale |
 | --- | ---: | --- |
-| Playwright | 6/6 | [Extent](shop-pliers-verified-source/playwright/playwright-89bd7ed9-4e8d-43b9-817b-fe0a1a8588dd/extent-report.html) · [Rezultat nativ](shop-pliers-verified-source/playwright/playwright-89bd7ed9-4e8d-43b9-817b-fe0a1a8588dd/pytest.xml) |
-| Selenium | 6/6 | [Extent](shop-pliers-verified-source/selenium/selenium-e725aa2c-d6a2-41dc-a309-1b67c28cc7cd/extent-report.html) · [Rezultat nativ](shop-pliers-verified-source/selenium/selenium-e725aa2c-d6a2-41dc-a309-1b67c28cc7cd/pytest.xml) |
+| Playwright | 6/6 | [Extent](shop-pliers-verified-source/playwright/playwright-89bd7ed9-4e8d-43b9-817b-fe0a1a8588dd/extent-report.html) · [Rezultat nativ](shop-pliers-verified-source/playwright/playwright-89bd7ed9-4e8d-43b9-817b-fe0a1a8588dd/pytest.xml) · [Audit JSON](shop-pliers-verified-source/playwright/playwright-89bd7ed9-4e8d-43b9-817b-fe0a1a8588dd/audit.json) · [Timpi](shop-pliers-verified-source/playwright/playwright-89bd7ed9-4e8d-43b9-817b-fe0a1a8588dd/lifecycle.json) |
+| Selenium | 6/6 | [Extent](shop-pliers-verified-source/selenium/selenium-e725aa2c-d6a2-41dc-a309-1b67c28cc7cd/extent-report.html) · [Rezultat nativ](shop-pliers-verified-source/selenium/selenium-e725aa2c-d6a2-41dc-a309-1b67c28cc7cd/pytest.xml) · [Audit JSON](shop-pliers-verified-source/selenium/selenium-e725aa2c-d6a2-41dc-a309-1b67c28cc7cd/audit.json) · [Timpi](shop-pliers-verified-source/selenium/selenium-e725aa2c-d6a2-41dc-a309-1b67c28cc7cd/lifecycle.json) |
 
 ## Dovezile Shop pe motoare
 
