@@ -304,3 +304,19 @@ testChanges:
 ```
 
 </details>
+
+## SELENIUM-RELEASE-OUTCOME-EN
+
+```yaml
+testChanges:
+  - id: SELENIUM-RELEASE-OUTCOME-EN
+    status: VERIFIED
+    evidenceSha256: c8c893c02413e0e694b88a0b10b75d3897f7bf484f942d028bb9a05d807caa0b
+    base: 27955bc41aa29fe4d76780f252015c630ad5922b
+    expires: 2027-01-03
+    reason: Preserve the W3C quit failure while releasing the owned driver and retrying profile sharing errors.
+    proof: 'python -m pytest -o junit_family=xunit1 tests/governance/change_proof.py::test_accepts_reviewed_test_changes'
+    paths:
+      - tests/test_contracts.py
+      - tests/test_pytest_adapter.py
+```

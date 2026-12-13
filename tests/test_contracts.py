@@ -60,7 +60,9 @@ def test_selenium_profile_cleanup_honors_the_browser_wait_budget(monkeypatch, un
 
     def cleanup():
         if unlock_after is None or elapsed < unlock_after:
-            raise PermissionError("Chrome still owns the profile")
+            failure = PermissionError("Chrome still owns the profile")
+            failure.winerror = 32
+            raise failure
 
     monkeypatch.setattr(selenium, "monotonic", lambda: elapsed)
     monkeypatch.setattr(selenium, "sleep", sleep)
@@ -75,6 +77,22 @@ def test_selenium_profile_cleanup_honors_the_browser_wait_budget(monkeypatch, un
     else:
         browser._remove_profile()
         assert elapsed == unlock_after
+
+
+def test_selenium_profile_cleanup_does_not_retry_permanent_permissions(monkeypatch):
+    def cleanup():
+        raise PermissionError("Profile is not writable")
+
+    def unexpected_retry(_seconds):
+        pytest.fail("A permanent permission error must be reported immediately")
+
+    monkeypatch.setattr(selenium, "sleep", unexpected_retry)
+    browser = selenium.SeleniumBrowser.__new__(selenium.SeleniumBrowser)
+    browser.timeout = 20
+    browser.profile = SimpleNamespace(cleanup=cleanup)
+
+    with pytest.raises(PermissionError, match="Profile is not writable"):
+        browser._remove_profile()
 
 
 def test_passive_traffic_filters_origins_and_redacts_every_retained_payload():

@@ -1,13 +1,14 @@
 from types import SimpleNamespace
 
 import pytest
+from selenium.webdriver.remote.webdriver import WebDriver as RemoteWebDriver
 
 from atf_py.core import Configuration
 from atf_py.governance import _validate_release_phases
 from atf_py.playwright import PlaywrightBrowser
 from atf_py.pytest_adapter import _RUN, _SOURCE, execute, pytest_sessionfinish
 from atf_py.reporting import CaseIdentity
-from atf_py.selenium import SeleniumBrowser
+from atf_py.selenium import SeleniumBrowser, _OwnedChromeDriver
 
 
 @pytest.mark.parametrize("stage", ["prepare", "body"])
@@ -86,6 +87,39 @@ def test_selenium_attempts_and_measures_profile_cleanup_after_a_driver_failure()
     _validate_release_phases([{"releaseStatus": "FAILED", "releasePhases": phases}], "selenium")
     with pytest.raises(ValueError, match="REPORT-LIFECYCLE"):
         _validate_release_phases([{"releaseStatus": "RELEASED", "releasePhases": phases}], "selenium")
+
+
+def test_selenium_records_a_failed_w3c_quit_and_releases_owned_resources(monkeypatch):
+    observed = []
+    failure = RuntimeError("W3C quit failed")
+
+    def fail_quit(_driver):
+        observed.append("quit")
+        raise failure
+
+    def fail_service_stop():
+        observed.append("stop driver")
+        raise RuntimeError("Service stop failed")
+
+    monkeypatch.setattr(RemoteWebDriver, "quit", fail_quit)
+    driver = _OwnedChromeDriver.__new__(_OwnedChromeDriver)
+    driver.session_id = "owned-session"
+    driver.service = SimpleNamespace(stop=fail_service_stop)
+    browser = SeleniumBrowser.__new__(SeleniumBrowser)
+    browser.timeout = 1
+    browser.driver = driver
+    browser.profile = SimpleNamespace(cleanup=lambda: observed.append("clean profile"))
+
+    with pytest.raises(RuntimeError, match="W3C quit failed") as result:
+        browser.close()
+
+    assert result.value is failure
+    assert failure.__notes__ == ["ChromeDriver service cleanup: Service stop failed"]
+    assert observed == ["quit", "stop driver", "clean profile"]
+    assert [(row["phase"], row["status"]) for row in browser.release_phases] == [
+        ("webdriver-quit", "FAILED"),
+        ("profile-cleanup", "COMPLETED"),
+    ]
 
 
 def test_playwright_measures_every_release_after_a_context_failure(monkeypatch):
