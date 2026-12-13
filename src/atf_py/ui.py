@@ -33,9 +33,7 @@ class Observation:
     selected_text: str = ""
 
 
-def measure_release(
-    phases: list[dict], phase: str, operation: Callable[[], None]
-) -> None:
+def measure_release(phases: list[dict], phase: str, operation: Callable[[], None]) -> None:
     started = perf_counter_ns()
     status = "FAILED"
     try:
@@ -43,11 +41,7 @@ def measure_release(
         status = "COMPLETED"
     finally:
         phases.append(
-            {
-                "phase": phase,
-                "elapsedMillis": (perf_counter_ns() - started) / 1e6,
-                "status": status,
-            }
+            {"phase": phase, "elapsedMillis": (perf_counter_ns() - started) / 1e6, "status": status}
         )
 
 
@@ -86,9 +80,7 @@ class AuditEvent:
 
 
 class Ui:
-    def __init__(
-        self, browser: Browser, audit: Callable[[AuditEvent], None], timeout: float
-    ) -> None:
+    def __init__(self, browser: Browser, audit: Callable[[AuditEvent], None], timeout: float) -> None:
         self.browser = browser
         self.audit = audit
         self.timeout = timeout
@@ -114,9 +106,7 @@ class Ui:
     def observe(self, selector: str) -> Observation:
         return self.browser.observe(selector)
 
-    def wait[T](
-        self, title: str, sample: Callable[[], T], accepts: Callable[[T], bool]
-    ) -> T:
+    def wait[T](self, title: str, sample: Callable[[], T], accepts: Callable[[T], bool]) -> T:
         deadline = monotonic() + self.timeout
         while True:
             result = sample()
