@@ -33,7 +33,9 @@ class Observation:
     selected_text: str = ""
 
 
-def measure_release(phases: list[dict], phase: str, operation: Callable[[], None]) -> None:
+def measure_release(
+    phases: list[dict], phase: str, operation: Callable[[], None]
+) -> None:
     started = perf_counter_ns()
     status = "FAILED"
     try:
@@ -41,7 +43,11 @@ def measure_release(phases: list[dict], phase: str, operation: Callable[[], None
         status = "COMPLETED"
     finally:
         phases.append(
-            {"phase": phase, "elapsedMillis": (perf_counter_ns() - started) / 1e6, "status": status}
+            {
+                "phase": phase,
+                "elapsedMillis": (perf_counter_ns() - started) / 1e6,
+                "status": status,
+            }
         )
 
 
@@ -80,7 +86,9 @@ class AuditEvent:
 
 
 class Ui:
-    def __init__(self, browser: Browser, audit: Callable[[AuditEvent], None], timeout: float) -> None:
+    def __init__(
+        self, browser: Browser, audit: Callable[[AuditEvent], None], timeout: float
+    ) -> None:
         self.browser = browser
         self.audit = audit
         self.timeout = timeout
@@ -106,7 +114,9 @@ class Ui:
     def observe(self, selector: str) -> Observation:
         return self.browser.observe(selector)
 
-    def wait[T](self, title: str, sample: Callable[[], T], accepts: Callable[[T], bool]) -> T:
+    def wait[T](
+        self, title: str, sample: Callable[[], T], accepts: Callable[[T], bool]
+    ) -> T:
         deadline = monotonic() + self.timeout
         while True:
             result = sample()
@@ -118,13 +128,28 @@ class Ui:
             sleep(min(0.05, remaining))
 
     def validate(
-        self, title: str, comparisons: Sequence[Comparison], network: Sequence[NetworkValidation] = ()
+        self,
+        title: str,
+        comparisons: Sequence[Comparison],
+        network: Sequence[NetworkValidation] = (),
     ) -> None:
         if not comparisons or any(not item.comparisons for item in network):
-            raise ValueError("Every checkpoint and API validation needs an explicit comparison.")
+            raise ValueError(
+                "Every checkpoint and API validation needs an explicit comparison."
+            )
         started = monotonic_ns()
         failed = [row.name for row in comparisons if not row.passed]
-        failed.extend(row.name for item in network for row in item.comparisons if not row.passed)
+        failed.extend(
+            row.name for item in network for row in item.comparisons if not row.passed
+        )
+        rejection = AssertionError(f"{title}: {', '.join(failed)}") if failed else None
+        try:
+            image = self.browser.screenshot()
+        except Exception as diagnostic:
+            if rejection is None:
+                raise
+            rejection.add_note(f"{type(diagnostic).__name__}: {diagnostic}")
+            image = b""
         try:
             self.audit(
                 AuditEvent(
@@ -133,13 +158,13 @@ class Ui:
                     title,
                     monotonic_ns() - started,
                     tuple(comparisons),
-                    self.browser.screenshot(),
+                    image,
                     tuple(network),
                 )
             )
         except Exception as diagnostic:
-            if failed:
-                raise AssertionError(f"{title}: {', '.join(failed)}") from diagnostic
+            if rejection is not None:
+                raise rejection from diagnostic
             raise
-        if failed:
-            raise AssertionError(f"{title}: {', '.join(failed)}")
+        if rejection is not None:
+            raise rejection

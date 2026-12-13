@@ -11,7 +11,9 @@ from ..ui import NetworkValidation
 
 
 def match(name: str, expected: object, observed: object, accepted: bool) -> Comparison:
-    return Comparison(name, str(expected), "" if observed is None else str(observed), accepted)
+    return Comparison(
+        name, str(expected), "" if observed is None else str(observed), accepted
+    )
 
 
 def cents(value: str) -> int | None:
@@ -38,8 +40,15 @@ class OrderExpectation:
     @classmethod
     def from_price(cls, displayed: str, quantity: int) -> "OrderExpectation":
         unit = cents(displayed)
-        if not unit or type(quantity) is not int or quantity <= 0 or unit * quantity > 2**53 - 1:
-            raise ValueError("The unit price and quantity must result in a positive exact order total.")
+        if (
+            not unit
+            or type(quantity) is not int
+            or quantity <= 0
+            or unit * quantity > 2**53 - 1
+        ):
+            raise ValueError(
+                "The unit price and quantity must result in a positive exact order total."
+            )
         return cls(unit, quantity)
 
 
@@ -54,7 +63,10 @@ def invoice(confirmation: str) -> str:
 def money(name: str, expected: int, observed: str) -> Comparison:
     value = observed.strip()
     return match(
-        name, "$" + amount(expected), observed, value.startswith("$") and cents(value[1:]) == expected
+        name,
+        "$" + amount(expected),
+        observed,
+        value.startswith("$") and cents(value[1:]) == expected,
     )
 
 
@@ -65,10 +77,14 @@ def _object(raw: str) -> dict:
 
 def _rows(container: dict, key: str) -> list[dict]:
     data = container.get(key)
-    return [row for row in data if isinstance(row, dict)] if isinstance(data, list) else []
+    return (
+        [row for row in data if isinstance(row, dict)] if isinstance(data, list) else []
+    )
 
 
-def _validation(row: Exchange, *comparisons: Comparison, status: int | None = 200) -> NetworkValidation:
+def _validation(
+    row: Exchange, *comparisons: Comparison, status: int | None = 200
+) -> NetworkValidation:
     correct = row.status == status if status is not None else 200 <= row.status < 300
     return NetworkValidation(
         row,
@@ -94,7 +110,10 @@ def is_product_detail(row: Exchange, product_id: str) -> bool:
 
 
 def search(row: Exchange, name: str, identity: str) -> NetworkValidation:
-    query = _object(row.request_json).get("q") or parse_qs(urlsplit(row.url).query).get("q", [""])[0]
+    query = (
+        _object(row.request_json).get("q")
+        or parse_qs(urlsplit(row.url).query).get("q", [""])[0]
+    )
     found = any(
         item.get("id") == identity and item.get("name") == name
         for item in _rows(_object(row.response_json), "data")
@@ -123,14 +142,21 @@ def product(row: Exchange, name: str, identity: str) -> NetworkValidation:
 def registration(row: Exchange) -> NetworkValidation:
     return _validation(
         row,
-        compare("Registration request route", "POST /users/register", f"{row.method} {row.path}"),
+        compare(
+            "Registration request route",
+            "POST /users/register",
+            f"{row.method} {row.path}",
+        ),
         status=None,
     )
 
 
 def login(row: Exchange) -> NetworkValidation:
     result = _object(row.response_json)
-    present = any(result.get(key) == "[redacted]" for key in ("access_token", "accessToken", "token"))
+    present = any(
+        result.get(key) == "[redacted]"
+        for key in ("access_token", "accessToken", "token")
+    )
     return _validation(
         row,
         match(
@@ -149,7 +175,10 @@ def cart_addition(row: Exchange, identity: str, quantity: int) -> NetworkValidat
         row,
         compare("API cart request product", identity, body.get("product_id")),
         match(
-            "API cart request quantity", quantity, observed, type(observed) is int and observed == quantity
+            "API cart request quantity",
+            quantity,
+            observed,
+            type(observed) is int and observed == quantity,
         ),
     )
 
@@ -182,12 +211,16 @@ def payment(row: Exchange, configured: str) -> NetworkValidation:
             _object(row.request_json).get("payment_method"),
         ),
         compare(
-            "API payment confirmation", "Payment was successful", _object(row.response_json).get("message")
+            "API payment confirmation",
+            "Payment was successful",
+            _object(row.response_json).get("message"),
         ),
     )
 
 
-def order(row: Exchange, confirmation: str, expected: OrderExpectation, cart: str) -> NetworkValidation:
+def order(
+    row: Exchange, confirmation: str, expected: OrderExpectation, cart: str
+) -> NetworkValidation:
     body = _object(row.response_json)
     invoice_number = body.get("invoice_number", "")
     order_id, total = body.get("id"), body.get("total")
@@ -207,6 +240,8 @@ def order(row: Exchange, confirmation: str, expected: OrderExpectation, cart: st
             total,
             type(total) in (int, float) and cents(str(total)) == expected.total,
         ),
-        compare("API order uses active cart", cart, _object(row.request_json).get("cart_id")),
+        compare(
+            "API order uses active cart", cart, _object(row.request_json).get("cart_id")
+        ),
         status=None,
     )

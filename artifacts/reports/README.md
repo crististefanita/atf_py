@@ -1,5 +1,16 @@
 # Report catalog
 
+<a id="read-shop-report"></a>
+
+## How to read a Shop report
+
+Choose a browser in the [Shop results](#shop-pliers-verified-source) and open a scenario by its title.
+
+- **Actions.** Follow the browser steps from setup to the test body. Locate the first failed event when a run is interrupted.
+- **Validations.** Compare expected and observed values for each assertion. The single UI-only flow groups its comparisons in one validation.
+- **API evidence.** In scenarios with API checks, read the browser request, response and the comparisons made on them.
+- **Verdict.** Match the scenario to its entry in pytest XML. Audit JSON preserves the ordered steps and comparisons for independent inspection.
+
 <a id="shop-pliers-native-evidence"></a>
 
 <a id="shop-pliers-verified-source"></a>
@@ -12,8 +23,8 @@ The existing Shop selection uses in-stock Pliers and a fresh account per engine.
 
 | Engine | Passed | Original evidence |
 | --- | ---: | --- |
-| Playwright | 6/6 | [Extent](shop-pliers-verified-source/playwright/playwright-89bd7ed9-4e8d-43b9-817b-fe0a1a8588dd/extent-report.html) · [Native](shop-pliers-verified-source/playwright/playwright-89bd7ed9-4e8d-43b9-817b-fe0a1a8588dd/pytest.xml) |
-| Selenium | 6/6 | [Extent](shop-pliers-verified-source/selenium/selenium-e725aa2c-d6a2-41dc-a309-1b67c28cc7cd/extent-report.html) · [Native](shop-pliers-verified-source/selenium/selenium-e725aa2c-d6a2-41dc-a309-1b67c28cc7cd/pytest.xml) |
+| Playwright | 6/6 | [Extent](shop-pliers-verified-source/playwright/playwright-89bd7ed9-4e8d-43b9-817b-fe0a1a8588dd/extent-report.html) · [Native](shop-pliers-verified-source/playwright/playwright-89bd7ed9-4e8d-43b9-817b-fe0a1a8588dd/pytest.xml) · [Audit JSON](shop-pliers-verified-source/playwright/playwright-89bd7ed9-4e8d-43b9-817b-fe0a1a8588dd/audit.json) · [Lifecycle](shop-pliers-verified-source/playwright/playwright-89bd7ed9-4e8d-43b9-817b-fe0a1a8588dd/lifecycle.json) |
+| Selenium | 6/6 | [Extent](shop-pliers-verified-source/selenium/selenium-e725aa2c-d6a2-41dc-a309-1b67c28cc7cd/extent-report.html) · [Native](shop-pliers-verified-source/selenium/selenium-e725aa2c-d6a2-41dc-a309-1b67c28cc7cd/pytest.xml) · [Audit JSON](shop-pliers-verified-source/selenium/selenium-e725aa2c-d6a2-41dc-a309-1b67c28cc7cd/audit.json) · [Lifecycle](shop-pliers-verified-source/selenium/selenium-e725aa2c-d6a2-41dc-a309-1b67c28cc7cd/lifecycle.json) |
 
 ## Shop evidence by browser
 
