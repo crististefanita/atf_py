@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "repo": "atf_py",
   "sourceRevision": "34b78a160106af3acf0fca6ef8345799ad789e97",
   "javaReferenceRevision": "7fd9e29d42c39222f0504e4f6f1dea2f7f138267",
@@ -25,7 +25,7 @@
         "playwright/playwright-77bef2fe-b480-4ad5-9cea-38b4a48d64bf/lifecycle.json": "050f1cd7cfbc6c8490c19072fd6e08991c7e1bd22488e1002bc35ee355b2bdd5",
         "playwright/playwright-77bef2fe-b480-4ad5-9cea-38b4a48d64bf/native.json": "bb0512676a79d06572aa2dcb7b7e1b7f5b657a33d25b9666eb14dcaf495961cc",
         "playwright/playwright-77bef2fe-b480-4ad5-9cea-38b4a48d64bf/pytest.xml": "85e05bb14718a6f8c33bd186570beacbee4a2606fe78cc8c813cc18d12f409dc",
-        "playwright/playwright-77bef2fe-b480-4ad5-9cea-38b4a48d64bf/qualification-inputs.json": "b62a7a52cd7d302408f7f693b8b3f16dbac8ecbd59b103c575594565cd0094f4"
+        "playwright/qualification-inputs.json": "b62a7a52cd7d302408f7f693b8b3f16dbac8ecbd59b103c575594565cd0094f4"
       }
     },
     {
@@ -49,7 +49,7 @@
         "selenium/selenium-f8317541-ec59-4bdc-91f6-19f3107de43f/lifecycle.json": "5cd00304cad41eb4d80111ca39aeb1d7d7bc20b65d214021efd072ccdd549948",
         "selenium/selenium-f8317541-ec59-4bdc-91f6-19f3107de43f/native.json": "ad88e7697eee792184483aa9b35397f42c922a86beed0d4a75b2153d4c7f31b9",
         "selenium/selenium-f8317541-ec59-4bdc-91f6-19f3107de43f/pytest.xml": "f29a73673721053cf3cbc97a5dc90ba3299b0ec02602334316a22fd7b3758d56",
-        "selenium/selenium-f8317541-ec59-4bdc-91f6-19f3107de43f/qualification-inputs.json": "26e424ad1baa02f7b262410cfcd8cf87d60aca0c39c72a3e6673c098f2bac81c"
+        "selenium/qualification-inputs.json": "26e424ad1baa02f7b262410cfcd8cf87d60aca0c39c72a3e6673c098f2bac81c"
       }
     }
   ]
