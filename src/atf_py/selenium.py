@@ -10,6 +10,7 @@ from selenium import webdriver
 from selenium.common.exceptions import StaleElementReferenceException
 from selenium.webdriver.chrome.service import Service
 from selenium.webdriver.common.by import By
+from selenium.webdriver.remote.webdriver import WebDriver as RemoteWebDriver
 from selenium.webdriver.support.ui import Select, WebDriverWait
 
 from .api import Exchange, Traffic
@@ -25,6 +26,23 @@ class _OwnedChromeService(Service):
         super().stop()
         if self.process is not None and self.process.poll() is None:
             self.process.wait(timeout=5)
+
+
+class _OwnedChromeDriver(webdriver.Chrome):
+    def quit(self) -> None:
+        if not getattr(self, "session_id", None):
+            # Selenium can call quit while the constructor is unwinding.
+            super().quit()
+            return
+        try:
+            RemoteWebDriver.quit(self)
+        except BaseException as error:
+            try:
+                self.service.stop()
+            except BaseException as cleanup:  # noqa: BLE001 - Retain the W3C quit failure.
+                error.add_note(f"ChromeDriver service cleanup: {cleanup}")
+            raise
+        self.service.stop()
 
 
 def _locator(selector: str) -> tuple[str, str]:
@@ -55,7 +73,7 @@ class SeleniumBrowser:
         options.add_argument(f"--user-data-dir={self.profile.name}")
         driver = None
         try:
-            driver = webdriver.Chrome(options=options, service=service)
+            driver = _OwnedChromeDriver(options=options, service=service)
             driver.set_page_load_timeout(config.timeout)
             driver.set_script_timeout(config.timeout)
             aw, ah = driver.execute_script("return [window.innerWidth, window.innerHeight]")
@@ -71,11 +89,11 @@ class SeleniumBrowser:
                     driver.quit()
                 else:
                     service.stop()
-            except Exception as cleanup:
+            except Exception as cleanup:  # noqa: BLE001 - Retain the acquisition failure.
                 error.add_note(f"Browser cleanup: {cleanup}")
             try:
                 self._remove_profile()
-            except Exception as cleanup:
+            except Exception as cleanup:  # noqa: BLE001 - Retain the acquisition failure.
                 error.add_note(f"Browser profile cleanup: {cleanup}")
             raise
         self.driver = driver
@@ -174,7 +192,7 @@ class SeleniumBrowser:
         except BaseException as error:
             try:
                 measure_release(self.release_phases, "profile-cleanup", self._remove_profile)
-            except BaseException as cleanup:
+            except BaseException as cleanup:  # noqa: BLE001 - Retain the driver failure.
                 error.add_note(f"Browser profile cleanup: {cleanup}")
             raise
         measure_release(self.release_phases, "profile-cleanup", self._remove_profile)
@@ -186,7 +204,9 @@ class SeleniumBrowser:
             try:
                 self.profile.cleanup()
                 return
-            except PermissionError:
+            except PermissionError as failure:
+                if getattr(failure, "winerror", None) not in (32, 33):
+                    raise
                 remaining = deadline - monotonic()
                 if remaining <= 0:
                     raise

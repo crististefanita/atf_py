@@ -15,7 +15,7 @@ Când două capturi au octeți identici, Extent inserează prima la punctul de c
 
 Fișierul de măsurători separă închiderea Selenium WebDriver de curățarea profilului. Pentru Playwright, măsoară închiderea contextului, închiderea browserului și oprirea runtime-ului.
 
-Selenium închide sesiunea prin comanda W3C, oprește procesul local ChromeDriver și curăță profilul. Verificarea confirmă că procesul local s-a oprit.
+Selenium închide sesiunea prin comanda W3C, confirmă oprirea driverului local și apoi curăță profilul temporar. Pytest păstrează eroarea de închidere și consemnează orice eroare suplimentară de curățare.
 
 Fiecare fază consemnează durata și rezultatul. Rulările arhivate păstrează durata totală a eliberării.
 
@@ -57,7 +57,7 @@ Pentru a verifica sursa unei rulări arhivate, folosește commitul producător d
 
 Suita de guvernanță compară dovezile funcționale dintre motoare. O sesiune auditată poate reuși dacă fiecare test selectat a intrat în runner.
 
-Selenium acordă Chrome cel puțin timpul de așteptare configurat pentru a elibera profilul temporar. Pytest consemnează o eroare de curățare dacă profilul rămâne blocat la expirarea termenului.
+Pe Windows, Selenium reîncearcă în limita de curățare când profilul este blocat temporar. Celelalte erori de permisiune sunt raportate imediat.
 
 Aplicația termină căutările după codul poștal înainte ca scenariul să completeze strada, orașul și regiunea configurate. Ambele motoare aplică aceleași comparații ale câmpurilor și aceleași reguli de evidență.
 

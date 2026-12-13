@@ -304,3 +304,19 @@ testChanges:
 ```
 
 </details>
+
+## SELENIUM-RELEASE-OUTCOME-RO
+
+```yaml
+testChanges:
+  - id: SELENIUM-RELEASE-OUTCOME-RO
+    status: VERIFIED
+    evidenceSha256: 43035cb7d5f75f3c593b9f80c59ea157446fa89a510c60bb1a57eaf305bf525b
+    base: a4e80b382c5083a0c5793ecb6a803e21c763d7d7
+    expires: 2027-01-03
+    reason: Pastreaza eroarea comenzii W3C si verifica eliberarea driverului si blocarea temporara a profilului.
+    proof: 'python -m pytest -o junit_family=xunit1 tests/governance/change_proof.py::test_accepts_reviewed_test_changes'
+    paths:
+      - tests/test_contracts.py
+      - tests/test_pytest_adapter.py
+```
