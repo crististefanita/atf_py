@@ -9,7 +9,7 @@ Alege un browser din [rezultatele Shop](#shop-pliers-verified-source) și deschi
 - **Acțiuni.** Urmărește pașii din browser, de la pregătire la corpul testului. Un clic consemnează o acțiune.
 - **Validări.** Compară valoarea așteptată cu cea observată la fiecare aserțiune. Fluxul exclusiv UI grupează comparațiile într-o singură validare.
 - **Dovadă API.** În scenariile cu verificări API, găsești cererea din browser, răspunsul și comparațiile făcute pe baza lor.
-- **Verdict.** Regăsește scenariul în rezultatul pytest XML. Audit JSON păstrează pașii și comparațiile în ordine, pentru o verificare independentă.
+- **Verdict.** Caută clasa scenariului din Audit JSON între parantezele drepte din XML-ul pytest. Audit JSON păstrează și ordinea pașilor și comparațiilor.
 
 <a id="shop-pliers-native-evidence"></a>
 
