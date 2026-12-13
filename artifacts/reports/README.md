@@ -9,7 +9,7 @@ Choose a browser in the [Shop results](#shop-pliers-verified-source) and open a 
 - **Actions.** Follow the browser steps from setup to the test body. Locate the first failed event when a run is interrupted.
 - **Validations.** Compare expected and observed values for each assertion. The single UI-only flow groups its comparisons in one validation.
 - **API evidence.** In scenarios with API checks, read the browser request, response and the comparisons made on them.
-- **Verdict.** Match the scenario to its entry in pytest XML. Audit JSON preserves the ordered steps and comparisons for independent inspection.
+- **Verdict.** Match the scenario class in Audit JSON to the bracketed identifier in pytest XML. Audit JSON also preserves the steps and comparisons in order.
 
 <a id="shop-pliers-native-evidence"></a>
 
