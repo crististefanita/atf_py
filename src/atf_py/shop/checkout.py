@@ -27,15 +27,11 @@ def complete_checkout(
     _order(evidence, product, cart, api)
 
 
-def _cart(
-    evidence: ShopEvidence, name: str, product: PreparedProduct, api: bool
-) -> str:
+def _cart(evidence: ShopEvidence, name: str, product: PreparedProduct, api: bool) -> str:
     added = evidence.network(
         product.marker,
         "add configured cart item",
-        lambda row: (
-            row.method == "POST" and re.fullmatch(r"/carts/[^/]+", row.path) is not None
-        ),
+        lambda row: row.method == "POST" and re.fullmatch(r"/carts/[^/]+", row.path) is not None,
         unique=True,
     )
     cart = added.path.removeprefix("/carts/")
@@ -53,12 +49,8 @@ def _cart(
             str(expected.quantity),
             evidence.observe("CART_QUANTITY").value,
         ),
-        rules.money(
-            "Cart unit price", expected.unit, evidence.observe("CART_PRICE").text
-        ),
-        rules.money(
-            "Cart line total", expected.total, evidence.observe("LINE_TOTAL").text
-        ),
+        rules.money("Cart unit price", expected.unit, evidence.observe("CART_PRICE").text),
+        rules.money("Cart line total", expected.total, evidence.observe("LINE_TOTAL").text),
         rules.money("Cart total", expected.total, evidence.observe("CART_TOTAL").text),
     ]
     network = ()
@@ -72,22 +64,16 @@ def _cart(
             rules.cart_addition(added, product.identity, expected.quantity),
             rules.cart_state(state, product.identity, expected.quantity),
         )
-    evidence.checkpoint(
-        "Cart contains the configured product and quantity", rows, network
-    )
+    evidence.checkpoint("Cart contains the configured product and quantity", rows, network)
     evidence.click("CART_PROCEED", "Proceed from cart")
     return cart
 
 
-def _identity(
-    evidence: ShopEvidence, settings: ShopSettings, authenticated: bool
-) -> None:
+def _identity(evidence: ShopEvidence, settings: ShopSettings, authenticated: bool) -> None:
     if authenticated:
         evidence.ready("AUTHENTICATED_PROCEED")
         controls = ("AUTHENTICATED_PROCEED",)
-        evidence.checkpoint(
-            "Authenticated checkout is ready", evidence.controls(controls, controls)
-        )
+        evidence.checkpoint("Authenticated checkout is ready", evidence.controls(controls, controls))
         evidence.click("AUTHENTICATED_PROCEED", "Proceed as the authenticated customer")
         return
     evidence.ready("GUEST_TAB")
@@ -107,9 +93,7 @@ def _identity(
             rules.match(
                 control_name(control),
                 "configured synthetic input (redacted)",
-                "matching input (redacted)"
-                if matches
-                else "different input (redacted)",
+                "matching input (redacted)" if matches else "different input (redacted)",
                 matches,
             )
         )
@@ -119,9 +103,7 @@ def _identity(
     evidence.click("GUEST_PROCEED", "Proceed as the configured guest")
 
 
-def _billing(
-    evidence: ShopEvidence, settings: ShopSettings, authenticated: bool
-) -> None:
+def _billing(evidence: ShopEvidence, settings: ShopSettings, authenticated: bool) -> None:
     a = settings.billing
     evidence.ready("COUNTRY")
     if authenticated:
@@ -158,11 +140,7 @@ def _billing(
     fields.update({"POSTAL_CODE": "postalCode", "HOUSE_NUMBER": "houseNumber"})
     controls = ("COUNTRY", *fields, "BILLING_PROCEED")
     rows = evidence.controls(controls, controls)
-    rows.append(
-        compare(
-            "Billing country", a["country"], evidence.observe("COUNTRY").selected_text
-        )
-    )
+    rows.append(compare("Billing country", a["country"], evidence.observe("COUNTRY").selected_text))
     rows.extend(
         compare(f"Billing {control_name(key)}", a[name], evidence.observe(key).value)
         for key, name in fields.items()
@@ -176,11 +154,7 @@ def _payment(evidence: ShopEvidence, payment: str, api: bool) -> None:
     evidence.ui.select("Choose configured demo payment", BY["PAYMENT_METHOD"], payment)
     controls = ("PAYMENT_METHOD", "PAYMENT_CHECK")
     rows = evidence.controls(controls, controls)
-    rows.append(
-        compare(
-            "Payment method", payment, evidence.observe("PAYMENT_METHOD").selected_text
-        )
-    )
+    rows.append(compare("Payment method", payment, evidence.observe("PAYMENT_METHOD").selected_text))
     evidence.checkpoint("Configured payment method is selected", rows)
     marker = evidence.marker()
     evidence.click("PAYMENT_CHECK", "Check configured demo payment once")
@@ -202,9 +176,7 @@ def _payment(evidence: ShopEvidence, payment: str, api: bool) -> None:
     )
 
 
-def _order(
-    evidence: ShopEvidence, product: PreparedProduct, cart: str, api: bool
-) -> None:
+def _order(evidence: ShopEvidence, product: PreparedProduct, cart: str, api: bool) -> None:
     marker = evidence.marker()
     evidence.click("CONFIRM", "Confirm the demo order once")
     observed = Observation()
@@ -221,9 +193,7 @@ def _order(
                 for row in evidence.ui.browser.traffic_since(marker)
                 if row.method == "POST" and row.path in {"/invoices", "/invoices/guest"}
             ]
-            if len(exchanges) > 1 or any(
-                not 200 <= row.status < 300 for row in exchanges
-            ):
+            if len(exchanges) > 1 or any(not 200 <= row.status < 300 for row in exchanges):
                 raise AssertionError("Expected exactly one accepted order mutation.")
         return (
             observed.visible
@@ -240,16 +210,9 @@ def _order(
                 "Order attempt did not settle",
                 [
                     rules.match("Order confirmation", expected, observed.text, False),
-                    *(
-                        [compare("Observed order mutations", 1, len(exchanges))]
-                        if api
-                        else []
-                    ),
+                    *([compare("Observed order mutations", 1, len(exchanges))] if api else []),
                 ],
-                tuple(
-                    rules.order(row, observed.text, product.expected, cart)
-                    for row in exchanges[:2]
-                ),
+                tuple(rules.order(row, observed.text, product.expected, cart) for row in exchanges[:2]),
             )
         except Exception as diagnostic:
             original.add_note(str(diagnostic))
@@ -260,7 +223,5 @@ def _order(
     evidence.checkpoint(
         "Order confirmation and invoice",
         rows,
-        tuple(
-            rules.order(row, observed.text, product.expected, cart) for row in exchanges
-        ),
+        tuple(rules.order(row, observed.text, product.expected, cart) for row in exchanges),
     )

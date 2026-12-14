@@ -28,9 +28,7 @@ def inspect_first_product(evidence: ShopEvidence, base: str) -> None:
     evidence.checkpoint(
         "Product detail preserves catalog identity",
         [
-            rules.match(
-                "Catalog product identity", "non-empty", name, bool(name.strip())
-            ),
+            rules.match("Catalog product identity", "non-empty", name, bool(name.strip())),
             compare("Product name on detail page", name, detail.text),
             rules.match(
                 "Selected product route",
@@ -57,12 +55,8 @@ def prepare_product(
         "Catalog home structure",
         [
             *evidence.controls(("NAVIGATION", "BRAND", "BANNER")),
-            compare(
-                "Navigation display", "flex", evidence.observe("NAVIGATION").display
-            ),
-            compare(
-                "Banner visibility", "visible", evidence.observe("BANNER").visibility
-            ),
+            compare("Navigation display", "flex", evidence.observe("NAVIGATION").display),
+            compare("Banner visibility", "visible", evidence.observe("BANNER").visibility),
         ],
     )
     filters = (
@@ -84,9 +78,7 @@ def prepare_product(
             *evidence.controls(filters),
             rules.match("Price range controls", "at least two", ranges, ranges >= 2),
             compare("Sort display", "block", evidence.observe("SORT").display),
-            compare(
-                "Search visibility", "visible", evidence.observe("SEARCH").visibility
-            ),
+            compare("Search visibility", "visible", evidence.observe("SEARCH").visibility),
         ],
     )
     count = evidence.observe("CARDS").count
@@ -96,9 +88,7 @@ def prepare_product(
         [
             *evidence.controls(grid),
             compare("Product card names", count, evidence.observe("CARD_NAMES").count),
-            compare(
-                "Product card images", count, evidence.observe("CARD_IMAGES").count
-            ),
+            compare("Product card images", count, evidence.observe("CARD_IMAGES").count),
             compare("Product card display", "flex", evidence.observe("CARDS").display),
             compare("Footer display", "block", evidence.observe("FOOTER").display),
         ],
@@ -130,9 +120,7 @@ def prepare_product(
         lambda item: item.visible and item.text == product,
     )
     actual_path = urlsplit(evidence.ui.browser.current_url()).path
-    route_matches = (
-        path.startswith("/product/") and bool(product_id) and path == actual_path
-    )
+    route_matches = path.startswith("/product/") and bool(product_id) and path == actual_path
     rows = evidence.controls(
         ("PRODUCT_NAME", "PRICE", "DESCRIPTION", "QUANTITY", "ADD_TO_CART"),
         ("QUANTITY", "ADD_TO_CART"),
@@ -166,9 +154,7 @@ def prepare_product(
         else ()
     )
     evidence.checkpoint("Configured product is ready to buy", rows, network)
-    expected = rules.OrderExpectation.from_price(
-        evidence.observe("PRICE").text, settings.quantity
-    )
+    expected = rules.OrderExpectation.from_price(evidence.observe("PRICE").text, settings.quantity)
     evidence.fill("QUANTITY", str(expected.quantity))
     marker = evidence.marker()
     evidence.click("ADD_TO_CART", "Add configured product to cart")

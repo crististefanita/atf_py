@@ -9,18 +9,14 @@ from .evidence import ShopEvidence
 from .settings import Account, ShopSettings
 
 
-def register_account(
-    evidence: ShopEvidence, base: str, settings: ShopSettings, account: Account
-) -> None:
+def register_account(evidence: ShopEvidence, base: str, settings: ShopSettings, account: Account) -> None:
     evidence.ui.open(urljoin(base, "/auth/register"))
     evidence.ready("REGISTER_FIRST")
     evidence.fill("REGISTER_FIRST", account.first_name)
     evidence.fill("REGISTER_LAST", account.last_name)
     evidence.fill("REGISTER_DOB", "1990-01-15")
     a = settings.billing
-    evidence.ui.select(
-        "Select registration country", BY["REGISTER_COUNTRY"], a["country"]
-    )
+    evidence.ui.select("Select registration country", BY["REGISTER_COUNTRY"], a["country"])
     evidence.fill("REGISTER_POSTAL", a["postalCode"])
     evidence.fill("REGISTER_HOUSE", a["houseNumber"])
     evidence.settle_address(("REGISTER_STREET", "REGISTER_CITY", "REGISTER_STATE"))
@@ -69,9 +65,7 @@ def sign_in(evidence: ShopEvidence, base: str, account: Account) -> None:
     evidence.ui.open(urljoin(base, "/auth/login"))
     evidence.ready("LOGIN_EMAIL")
     controls = ("LOGIN_EMAIL", "LOGIN_PASSWORD", "LOGIN_SUBMIT")
-    evidence.checkpoint(
-        "Customer sign-in controls are ready", evidence.controls(controls, controls)
-    )
+    evidence.checkpoint("Customer sign-in controls are ready", evidence.controls(controls, controls))
     evidence.fill("LOGIN_EMAIL", account.email)
     evidence.fill("LOGIN_PASSWORD", account.password)
     marker = evidence.marker()

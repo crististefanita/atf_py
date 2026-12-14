@@ -124,14 +124,10 @@ class Ui:
         network: Sequence[NetworkValidation] = (),
     ) -> None:
         if not comparisons or any(not item.comparisons for item in network):
-            raise ValueError(
-                "Every checkpoint and API validation needs an explicit comparison."
-            )
+            raise ValueError("Every checkpoint and API validation needs an explicit comparison.")
         started = monotonic_ns()
         failed = [row.name for row in comparisons if not row.passed]
-        failed.extend(
-            row.name for item in network for row in item.comparisons if not row.passed
-        )
+        failed.extend(row.name for item in network for row in item.comparisons if not row.passed)
         rejection = AssertionError(f"{title}: {', '.join(failed)}") if failed else None
         try:
             image = self.browser.screenshot()
