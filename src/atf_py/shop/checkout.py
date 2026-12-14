@@ -251,7 +251,7 @@ def _order(
                     for row in exchanges[:2]
                 ),
             )
-        except Exception as diagnostic:  # noqa: BLE001
+        except Exception as diagnostic:
             original.add_note(str(diagnostic))
         raise
     rows = [rules.match("Order confirmation", expected, observed.text, True)]
