@@ -101,9 +101,7 @@ class Journey:
             return
         try:
             product = prepare_product(self.evidence, self.base, self.settings, self.api)
-            complete_checkout(
-                self.evidence, self.settings, product, self.authenticated, self.api
-            )
+            complete_checkout(self.evidence, self.settings, product, self.authenticated, self.api)
             self.evidence.finish()
         except Exception as failure:
             self.evidence.interrupted(failure)

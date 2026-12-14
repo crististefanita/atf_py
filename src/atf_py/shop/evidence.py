@@ -31,9 +31,7 @@ class ShopEvidence:
             lambda state: state.visible,
         )
 
-    def controls(
-        self, names: Sequence[str], interactive: Sequence[str] = ()
-    ) -> list[Comparison]:
+    def controls(self, names: Sequence[str], interactive: Sequence[str] = ()) -> list[Comparison]:
         rendered: list[Comparison] = []
         usable: list[Comparison] = []
         for control in names:
@@ -68,9 +66,7 @@ class ShopEvidence:
             self.ui.validate(title, rows, network)
             return
         if network:
-            raise ValueError(
-                "A consolidated UI-only case cannot publish API validation."
-            )
+            raise ValueError("A consolidated UI-only case cannot publish API validation.")
         self._pending.extend(replace(row, name=f"{title} · {row.name}") for row in rows)
         if any(not row.passed for row in rows):
             self._publish("Purchase flow interrupted")
@@ -124,15 +120,11 @@ class ShopEvidence:
     ) -> Exchange:
         rows = self.ui.wait(
             name,
-            lambda: [
-                row for row in self.ui.browser.traffic_since(marker) if predicate(row)
-            ],
+            lambda: [row for row in self.ui.browser.traffic_since(marker) if predicate(row)],
             bool,
         )
         if unique and len(rows) != 1:
-            raise AssertionError(
-                f"Expected exactly one original browser mutation for {name}."
-            )
+            raise AssertionError(f"Expected exactly one original browser mutation for {name}.")
         return rows[0]
 
     def settle_address(self, fields: Sequence[str]) -> None:
