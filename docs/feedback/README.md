@@ -1,5 +1,12 @@
 # Feedback and decisions
 
+## Open Shop feedback
+
+| ID | Priority | Owner | Observation and closure criterion |
+| --- | --- | --- | --- |
+| <a id="shop-terminal-rendering"></a>PY-016 | P2 | [Shop](../testing/README.md) | Payment and confirmation retain their text verdict. The port’s evidence omits the two rendered comparisons that Java measures using element count and area. The component check retains both comparisons in the existing checkpoints and rejects a zero-area observation. The consolidated UI flow keeps them in its one checkpoint. [Implementation](../../src/atf_py/shop/checkout.py#L158) · [Java reference](https://github.com/crististefanita/atf_j8/blob/main/atf-shop/src/main/java/com/atf/shop/flow/CheckoutStage.java#L119) |
+| <a id="shop-order-id-type"></a>PY-017 | P2 | [Shop contracts](../testing/README.md) | Order ID type. The numeric branch admits Python booleans. Adopt the shared J8 criterion in the pytest contract selection. The same order passes with a valid text ID and fails the ID comparison for a boolean. [Rule](../../src/atf_py/shop/contracts.py#L190) · [Java rule](https://github.com/crististefanita/atf_j8/blob/main/atf-shop-contracts/src/main/java/com/atf/shop/contracts/ShopApiRules.java#L89) · [Shared fixture](https://github.com/crististefanita/atf_j8/blob/main/atf-governance/contracts/shop/shop-acceptance.json) |
+
 ## Delivered
 
 | ID | Change | Evidence |
