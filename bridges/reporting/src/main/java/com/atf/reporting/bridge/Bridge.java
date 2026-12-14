@@ -80,7 +80,7 @@ public final class Bridge {
         case "hello": {
             fields(data);
             Path origin = Path.of(atf.reporting.ui.UiExtentReportSession.class.getProtectionDomain().getCodeSource().getLocation().toURI());
-            return Map.of("protocol", 1, "coordinate", "atf.api:atf-reporting:1.0.0-j31", "jarSha256", HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(origin))));
+            return Map.of("protocol", 1, "coordinate", "atf.api:atf-reporting:1.0.0-j34", "jarSha256", HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(origin))));
         }
         case "open": {
             if (run != null) throw new IllegalStateException("A report is already open");
