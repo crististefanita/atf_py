@@ -1,0 +1,16 @@
+name: Test report artifacts
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  report-artifacts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: crististefanita/atf_j0/.github/actions/report-artifacts@ffa420a92ad5d044d44020dee563414e7e66bc1c
