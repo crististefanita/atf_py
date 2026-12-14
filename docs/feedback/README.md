@@ -1,5 +1,12 @@
 # Feedback și decizii
 
+## Feedback Shop deschis
+
+| ID | Prioritate | Responsabil | Observație și criteriu de închidere |
+| --- | --- | --- | --- |
+| <a id="shop-terminal-rendering"></a>PY-016 | P2 | [Shop](../testing/README.md) | Plata și confirmarea păstrează verdictul textual. Dovezile din port omit comparațiile de randare pentru cele două elemente pe care Java le verifică prin număr și arie. Verificarea de componentă păstrează ambele comparații în checkpointurile existente și respinge o observație cu arie zero. Fluxul UI consolidat le grupează în același checkpoint. [Implementare](../../src/atf_py/shop/checkout.py#L158) · [Reperul Java](https://github.com/crististefanita/atf_j8/blob/main_RO/atf-shop/src/main/java/com/atf/shop/flow/CheckoutStage.java#L119) |
+| <a id="shop-order-id-type"></a>PY-017 | P2 | [Contracte Shop](../testing/README.md) | Tipul ID-ului comenzii. Ramura numerică a regulii admite și un boolean Python. Adoptă criteriul comun J8 în selecția pytest de contract. Aceeași comandă trece cu un ID textual valid și eșuează la comparația pentru ID când valoarea este booleană. [Regulă](../../src/atf_py/shop/contracts.py#L190) · [Regula Java](https://github.com/crististefanita/atf_j8/blob/main_RO/atf-shop-contracts/src/main/java/com/atf/shop/contracts/ShopApiRules.java#L89) · [Fixture comun](https://github.com/crististefanita/atf_j8/blob/main_RO/atf-governance/contracts/shop/shop-acceptance.json) |
+
 ## Livrat
 
 | ID | Schimbare | Dovadă |
