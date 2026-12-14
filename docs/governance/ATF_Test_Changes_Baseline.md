@@ -320,3 +320,18 @@ testChanges:
       - tests/test_contracts.py
       - tests/test_pytest_adapter.py
 ```
+
+## REPORT-ARTIFACT-PATH-EN
+
+```yaml
+testChanges:
+  - id: REPORT-ARTIFACT-PATH-EN
+    status: VERIFIED
+    evidenceSha256: 5f76ca7403422e25bcd21086ee55e19bd843c11a133072eb7581f275bc7e96d7
+    base: 8eee5363608adec74acde469ca395ad310a1802e
+    expires: 2027-01-03
+    reason: Move the actual report output below the project artifacts root and verify the configured path.
+    proof: 'python -m pytest -o junit_family=xunit1 tests/governance/change_proof.py::test_accepts_reviewed_test_changes'
+    paths:
+      - tests/test_contracts.py
+```

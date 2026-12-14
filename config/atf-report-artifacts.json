@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "outputs": [
+    {
+      "source": "config/atf.properties",
+      "key": "reports.directory"
+    }
+  ],
+  "nativeSources": []
+}
