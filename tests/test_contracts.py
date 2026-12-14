@@ -47,7 +47,7 @@ def test_configuration_resolves_output_from_an_alternate_checkout(tmp_path, monk
     for name in ("pyproject.toml", "config/atf.properties"):
         (tmp_path / name).write_bytes((root / name).read_bytes())
     monkeypatch.chdir(tmp_path / "config")
-    assert Configuration.load().reports == tmp_path.resolve() / "target/atf-reports"
+    assert Configuration.load().reports == tmp_path.resolve() / "artifacts/runs"
 
 
 @pytest.mark.parametrize("unlock_after", [25, None])

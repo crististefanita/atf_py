@@ -320,3 +320,18 @@ testChanges:
       - tests/test_contracts.py
       - tests/test_pytest_adapter.py
 ```
+
+## REPORT-ARTIFACT-PATH-RO
+
+```yaml
+testChanges:
+  - id: REPORT-ARTIFACT-PATH-RO
+    status: VERIFIED
+    evidenceSha256: 812275e47bc6d2e6d0a2e13dbe75fac4b87718ea2b7f493457138cd21fc581e6
+    base: 0752ffbbc8e2809c60f4d126862d3424caeeefd4
+    expires: 2027-01-03
+    reason: Fixeaza iesirea rapoartelor sub directorul artifacts si verifica destinatia configurata.
+    proof: 'python -m pytest -o junit_family=xunit1 tests/governance/change_proof.py::test_accepts_reviewed_test_changes'
+    paths:
+      - tests/test_contracts.py
+```
