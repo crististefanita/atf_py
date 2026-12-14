@@ -93,7 +93,7 @@ class ShopEvidence:
         try:
             self._publish("Purchase flow interrupted")
         # A failed audit must preserve the original error.
-        except Exception as diagnostic:  # noqa: BLE001
+        except Exception as diagnostic:
             if diagnostic is not primary:
                 primary.add_note(f"{type(diagnostic).__name__}: {diagnostic}")
                 for note in getattr(diagnostic, "__notes__", ()):

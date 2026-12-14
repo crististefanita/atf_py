@@ -39,7 +39,7 @@ class _OwnedChromeDriver(webdriver.Chrome):
         except BaseException as error:
             try:
                 self.service.stop()
-            except BaseException as cleanup:  # noqa: BLE001 - Retain the W3C quit failure.
+            except BaseException as cleanup:  # Retain the W3C quit failure.
                 error.add_note(f"ChromeDriver service cleanup: {cleanup}")
             raise
         self.service.stop()
@@ -89,11 +89,11 @@ class SeleniumBrowser:
                     driver.quit()
                 else:
                     service.stop()
-            except Exception as cleanup:  # noqa: BLE001 - Retain the acquisition failure.
+            except Exception as cleanup:  # Retain the acquisition failure.
                 error.add_note(f"Browser cleanup: {cleanup}")
             try:
                 self._remove_profile()
-            except Exception as cleanup:  # noqa: BLE001 - Retain the acquisition failure.
+            except Exception as cleanup:  # Retain the acquisition failure.
                 error.add_note(f"Browser profile cleanup: {cleanup}")
             raise
         self.driver = driver
@@ -192,7 +192,7 @@ class SeleniumBrowser:
         except BaseException as error:
             try:
                 measure_release(self.release_phases, "profile-cleanup", self._remove_profile)
-            except BaseException as cleanup:  # noqa: BLE001 - Retain the driver failure.
+            except BaseException as cleanup:  # Retain the driver failure.
                 error.add_note(f"Browser profile cleanup: {cleanup}")
             raise
         measure_release(self.release_phases, "profile-cleanup", self._remove_profile)
