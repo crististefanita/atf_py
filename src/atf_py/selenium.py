@@ -162,16 +162,28 @@ class SeleniumBrowser:
         return self.driver.get_screenshot_as_png()
 
     def capture_traffic(self, origin: str) -> None:
+        if self.traffic.origin is not None:
+            raise RuntimeError("Traffic capture is already active.")
+        traffic = Traffic()
+        traffic.capture(origin)
         self.driver.execute_cdp_cmd("Network.enable", Traffic.options)
-        self.driver.get_log("performance")
-        self.traffic.capture(origin)
+        try:
+            self.driver.get_log("performance")
+        except BaseException as failure:
+            try:
+                self.driver.execute_cdp_cmd("Network.disable", {})
+            except BaseException as cleanup:
+                failure.add_note(f"Network capture rollback: {cleanup}")
+            raise
+        self.traffic = traffic
 
     def _drain(self) -> None:
         for entry in self.driver.get_log("performance"):
             message = json.loads(entry["message"])["message"]
             event = message["method"].removeprefix("Network.")
             if event in Traffic.events:
-                self.traffic.observe(event, message["params"], self.driver.execute_cdp_cmd)
+                self.traffic.accept(event, message["params"])
+        self.traffic.flush(self.driver.execute_cdp_cmd)
 
     def traffic_marker(self) -> int:
         self._drain()
@@ -186,6 +198,9 @@ class SeleniumBrowser:
         return self.traffic.has_pending(marker, method, path)
 
     def close(self) -> None:
+        if getattr(self, "_closed", False):
+            return
+        self._closed = True
         self.release_phases: list[dict] = []
         try:
             measure_release(self.release_phases, "webdriver-quit", self.driver.quit)
