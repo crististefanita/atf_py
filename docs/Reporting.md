@@ -2,7 +2,7 @@
 
 | Fișier | Proprietar | Ce păstrează |
 |---|---|---|
-| `extent-report.html` | Publicatorul Extent j31 | Pași, comparații, capturi și rezultat. |
+| `extent-report.html` | Publicatorul Extent selectat | Pași, comparații, capturi și rezultat. |
 | `audit.json` | Puntea Java | Inventarul cazurilor și amprenta HTML. |
 | `native.json` | pytest | Identități, faze și codul de ieșire nativ. |
 | `lifecycle.json` | Adaptorul pytest | Durate monotone pentru achiziție, pregătire și eliberare per invocare și pentru deschiderea și închiderea raportului. |

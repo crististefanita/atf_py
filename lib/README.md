@@ -2,7 +2,7 @@
 
 | Pachet | Rol |
 |---|---|
-| Extent adapter j31 | Publicator Java pentru pași, capturi și comparații. |
+| [Reporting](../docs/Reporting.md) | Publicator Java pentru pași, capturi și comparații. |
 | Governance Kit g19 | Reguli comune pentru documentație și ediții. |
 | Core c6 | Biblioteca lexicală folosită de Governance Kit. |
 
