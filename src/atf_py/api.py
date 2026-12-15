@@ -6,6 +6,7 @@ import re
 from base64 import b64decode
 from collections import deque
 from dataclasses import dataclass
+from enum import StrEnum
 from time import monotonic_ns
 from typing import Any, ClassVar, Protocol
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
@@ -15,6 +16,8 @@ import httpx
 from .core import http_url
 
 _LIMIT = 65_536
+_PENDING_LIMIT = 256
+_OBSERVATIONS = 2
 _PRIVATE = re.compile(
     r"password|token|secret|authorization|cookie|email|phone|card|cvv|first.?name|last.?name", re.I
 )
@@ -86,13 +89,24 @@ class _Pending:
     started: int
     status: int = 0
     media: str = ""
+    ended: int | None = None
+    reads: int = 0
+    metadata_observations: int = 0
+
+
+class NetworkEvent(StrEnum):
+    REQUEST = "requestWillBeSent"
+    RESPONSE = "responseReceived"
+    FINISHED = "loadingFinished"
+    FAILED = "loadingFailed"
 
 
 class Traffic:
-    events = ("requestWillBeSent", "responseReceived", "loadingFinished", "loadingFailed")
+    events = tuple(NetworkEvent)
     options: ClassVar[dict] = {
         "maxTotalBufferSize": 8 * 1024 * 1024,
-        "maxResourceBufferSize": _LIMIT,
+        "maxResourceBufferSize": 256 * 1024,
+        "maxPostDataSize": 256 * 1024,
         "enableDurableMessages": True,
     }
 
@@ -110,68 +124,104 @@ class Traffic:
         self.issues.clear()
 
     def observe(self, event: str, params: dict, cdp: Cdp) -> None:
+        self.accept(event, params)
+        if event == NetworkEvent.FINISHED:
+            identity = params.get("requestId")
+            if isinstance(identity, str) and (request := self.pending.get(identity)) is not None:
+                self._settle(identity, request, cdp)
+
+    def accept(self, event: str, params: dict) -> None:
         identity = params.get("requestId")
-        if self.origin is None or not isinstance(identity, str):
+        if self.origin is None or not isinstance(identity, str) or not identity:
             return
-        if event == "requestWillBeSent":
-            self.pending.pop(identity, None)
-            request = params.get("request", {})
-            url = request.get("url", "")
-            if _origin(url) != self.origin:
-                return
-            parts = urlsplit(url)
-            if parts.username is not None or parts.password is not None:
-                return
-            query = urlencode(
-                [
-                    (key, "[redacted]" if _PRIVATE.search(key) else value)
-                    for key, value in parse_qsl(parts.query, keep_blank_values=True)
-                ]
-            )
-            self.sequence += 1
-            self.pending[identity] = _Pending(
-                self.sequence,
-                request.get("method", "GET"),
-                urlunsplit(parts._replace(query=query, fragment="")),
-                safe_json(request.get("postData", "")),
-                monotonic_ns(),
-            )
-            if len(self.pending) > 512:
-                self.pending.pop(next(iter(self.pending)))
+        if event == NetworkEvent.REQUEST:
+            self._track(identity, params.get("request", {}))
             return
         request = self.pending.get(identity)
         if request is None:
             return
-        if event == "responseReceived":
-            request.status = int(params["response"]["status"])
-            request.media = params["response"].get("mimeType", "")
-            return
-        self.pending.pop(identity)
-        if event == "loadingFailed":
+        if event == NetworkEvent.RESPONSE:
+            response = params["response"]
+            status = response["status"]
+            request.status = int(status) if status == int(status) and 100 <= status <= 599 else 0
+            request.media = response.get("mimeType", "")
+        elif event == NetworkEvent.FINISHED:
+            request.ended = monotonic_ns()
+        elif event == NetworkEvent.FAILED:
+            self.pending.pop(identity)
             self.issues.append((request.sequence, "Browser request did not complete."))
+            if request.status:
+                request.ended = monotonic_ns()
+                self._complete(request, '{"capture":"unavailable"}')
+
+    def _track(self, identity: str, request: dict) -> None:
+        previous = self.pending.pop(identity, None)
+        if previous is not None:
+            self.issues.append((previous.sequence, "Browser reused the request ID before completion."))
+        url = request.get("url", "")
+        if _origin(url) != self.origin:
             return
-        if request.status < 100:
+        parts = urlsplit(url)
+        if parts.username is not None or parts.password is not None:
+            return
+        if len(self.pending) >= _PENDING_LIMIT:
+            raise RuntimeError("Pending traffic capture exceeded its budget.")
+        query = urlencode(
+            [
+                (key, "[redacted]" if _PRIVATE.search(key) else value)
+                for key, value in parse_qsl(parts.query, keep_blank_values=True)
+            ]
+        )
+        self.sequence += 1
+        self.pending[identity] = _Pending(
+            self.sequence,
+            request.get("method", "GET").upper(),
+            urlunsplit(parts._replace(query=query, fragment="")),
+            safe_json(request.get("postData", "")) if "postData" in request or not request.get("hasPostData")
+            else '{"capture":"unavailable"}',
+            monotonic_ns(),
+        )
+
+    def flush(self, cdp: Cdp) -> None:
+        for identity, request in tuple(self.pending.items()):
+            self._settle(identity, request, cdp)
+
+    def _settle(self, identity: str, request: _Pending, cdp: Cdp) -> None:
+        if request.ended is None or self.pending.get(identity) is not request:
+            return
+        if not request.status:
+            request.metadata_observations += 1
+            if request.metadata_observations >= _OBSERVATIONS:
+                self.pending.pop(identity)
+                self.issues.append((request.sequence, "Browser response metadata was unavailable."))
             return
         body = ""
         if "json" in request.media.lower():
+            request.reads += 1
             try:
                 result = cdp("Network.getResponseBody", {"requestId": identity})
                 original = result["body"]
-                if result["base64Encoded"] and len(original) <= 87_384:
+                if not isinstance(original, str):
+                    raise ValueError("Original response body is absent.")
+                if result.get("base64Encoded"):
+                    if len(original) > ((_LIMIT + 2) // 3) * 4:
+                        raise ValueError("Original response exceeds the evidence budget.")
                     original = b64decode(original, validate=True).decode("utf-8")
                 body = safe_json(original)
             except Exception:
+                if self.pending.get(identity) is not request or request.reads < _OBSERVATIONS:
+                    return
                 self.issues.append((request.sequence, "Browser JSON was unavailable after completion."))
+                body = '{"capture":"unavailable"}'
+        if self.pending.get(identity) is request:
+            self.pending.pop(identity)
+            self._complete(request, body)
+
+    def _complete(self, request: _Pending, body: str) -> None:
         self.completed.append(
             Exchange(
-                request.sequence,
-                request.method,
-                request.url,
-                request.status,
-                request.body,
-                body,
-                request.media,
-                monotonic_ns() - request.started,
+                request.sequence, request.method, request.url, request.status, request.body, body,
+                request.media, max(0, (request.ended or request.started) - request.started),
             )
         )
 

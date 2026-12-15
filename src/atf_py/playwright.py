@@ -1,10 +1,9 @@
 """Playwright Chromium provider with one context per invocation."""
 
-from collections import deque
 from contextlib import ExitStack
 from functools import partial
 
-from playwright.sync_api import Error, sync_playwright
+from playwright.sync_api import CDPSession, Error, sync_playwright
 
 from .api import Exchange, Traffic
 from .core import Configuration
@@ -27,16 +26,23 @@ class PlaywrightBrowser:
             stack.callback(measure_release, self.release_phases, "context-close", context.close)
             self.page = context.new_page()
             self.page.set_default_timeout(config.timeout * 1000)
-            self.cdp = context.new_cdp_session(self.page)
+            self._browser = browser
+            self._context = context
             self.description = f"Playwright Chromium {browser.version}"
             self.traffic = Traffic()
-            self.events: deque[tuple[str, dict]] = deque(maxlen=4096)
-            for event in Traffic.events:
-                self.cdp.on(f"Network.{event}", partial(self._remember, event))
+            self._page_cdp: CDPSession | None = None
+            self._browser_cdp: CDPSession | None = None
+            self._event_failure: Exception | None = None
+            self._closed = False
             self.resources = stack.pop_all()
 
-    def _remember(self, event: str, params: dict) -> None:
-        self.events.append((event, params))
+    def _accept(self, traffic: Traffic, event: str, params: dict) -> None:
+        if self._event_failure is not None:
+            return
+        try:
+            traffic.accept(event, params)
+        except Exception as failure:
+            self._event_failure = failure
 
     def navigate(self, url: str) -> None:
         self.page.goto(url, wait_until="domcontentloaded")
@@ -62,26 +68,46 @@ class PlaywrightBrowser:
         return Observation(**values) if values is not None else Observation()
 
     def current_url(self) -> str:
-        try:
-            return self.page.evaluate("location.href")
-        except Error as error:
-            if "Execution context was destroyed" not in str(error):
-                raise
-            return self.page.url
+        pump = getattr(self, "_browser_cdp", None)
+        if pump is not None:
+            pump.send("Browser.getVersion")
+        return self.page.url
 
     def screenshot(self) -> bytes:
         return self.page.screenshot(animations="disabled")
 
     def capture_traffic(self, origin: str) -> None:
-        self.cdp.send("Network.enable", Traffic.options)
-        self.events.clear()
-        self.traffic.capture(origin)
+        if self._closed or self._page_cdp is not None:
+            raise RuntimeError("Browser is closed or traffic capture is already active.")
+        traffic = Traffic()
+        traffic.capture(origin)
+        page_cdp = self._context.new_cdp_session(self.page)
+        browser_cdp = None
+        try:
+            for event in Traffic.events:
+                page_cdp.on(f"Network.{event}", partial(self._accept, traffic, event))
+            page_cdp.send("Network.enable", Traffic.options)
+            browser_cdp = self._browser.new_browser_cdp_session()
+            browser_cdp.send("Browser.getVersion")
+            if self._event_failure is not None:
+                raise self._event_failure
+        except BaseException as failure:
+            self._close_sessions((page_cdp, browser_cdp), failure)
+            self._event_failure = None
+            raise
+        self._page_cdp = page_cdp
+        self._browser_cdp = browser_cdp
+        self.traffic = traffic
 
     def _drain(self) -> None:
-        self.cdp.send("Page.getFrameTree")
-        for _ in range(len(self.events)):
-            event, params = self.events.popleft()
-            self.traffic.observe(event, params, self.cdp.send)
+        if self._page_cdp is None or self._browser_cdp is None:
+            return
+        self._browser_cdp.send("Browser.getVersion")
+        if self._event_failure is not None:
+            raise self._event_failure
+        self.traffic.flush(self._page_cdp.send)
+        if self._event_failure is not None:
+            raise self._event_failure
 
     def traffic_marker(self) -> int:
         self._drain()
@@ -95,5 +121,32 @@ class PlaywrightBrowser:
         self._drain()
         return self.traffic.has_pending(marker, method, path)
 
+    @staticmethod
+    def _close_sessions(
+        sessions: tuple[CDPSession | None, ...], primary: BaseException | None = None
+    ) -> BaseException | None:
+        for session in sessions:
+            if session is None:
+                continue
+            try:
+                session.detach()
+            except BaseException as failure:
+                if primary is None:
+                    primary = failure
+                else:
+                    primary.add_note(f"CDP session cleanup: {failure}")
+        return primary
+
     def close(self) -> None:
-        self.resources.close()
+        if self._closed:
+            return
+        self._closed = True
+        failure = self._close_sessions((self._page_cdp, self._browser_cdp))
+        try:
+            self.resources.close()
+        except BaseException as cleanup:
+            if failure is None:
+                raise
+            failure.add_note(f"Browser cleanup: {cleanup}")
+        if failure is not None:
+            raise failure
