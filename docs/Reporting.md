@@ -2,7 +2,7 @@
 
 | File | Owner | What it retains |
 |---|---|---|
-| `extent-report.html` | Extent j31 publisher | Steps, comparisons, screenshots and result. |
+| `extent-report.html` | Selected Extent publisher | Steps, comparisons, screenshots and result. |
 | `audit.json` | Java bridge | Case inventory and HTML digest. |
 | `native.json` | pytest | Identities, phases and native exit code. |
 | `lifecycle.json` | pytest adapter | Monotonic browser acquisition, preparation and release per invocation, plus report open and close durations. |

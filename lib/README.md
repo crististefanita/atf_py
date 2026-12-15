@@ -2,7 +2,7 @@
 
 | Package | Role |
 |---|---|
-| Extent adapter j31 | Java publisher for actions, screenshots and comparisons. |
+| [Reporting](../docs/Reporting.md) | Java publisher for actions, screenshots and comparisons. |
 | Governance Kit g19 | Shared documentation and edition rules. |
 | Core c6 | Lexical library consumed by the Governance Kit. |
 
