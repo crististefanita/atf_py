@@ -1,0 +1,31 @@
+name: Library layout
+
+on:
+  push:
+    branches: [main, main_RO]
+    paths:
+      - 'lib/**'
+      - 'config/atf-governance-tools/**'
+      - '.github/workflows/library-layout.yml'
+  pull_request:
+    branches: [main, main_RO]
+    paths:
+      - 'lib/**'
+      - 'config/atf-governance-tools/**'
+      - '.github/workflows/library-layout.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: crististefanita/atf_j0/.github/actions/library-layout@f0286e27311a93678d895aabfaa1eef92ee91176
