@@ -41,7 +41,7 @@ class PlaywrightBrowser:
             return
         try:
             traffic.accept(event, params)
-        except Exception as failure:
+        except Exception as failure:  # noqa: BLE001 - Surface callback failures at the next observation.
             self._event_failure = failure
 
     def navigate(self, url: str) -> None:
@@ -130,7 +130,7 @@ class PlaywrightBrowser:
                 continue
             try:
                 session.detach()
-            except BaseException as failure:
+            except BaseException as failure:  # noqa: BLE001 - Release the remaining session after any failure.
                 if primary is None:
                     primary = failure
                 else:

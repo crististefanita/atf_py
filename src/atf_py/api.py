@@ -19,7 +19,8 @@ _LIMIT = 65_536
 _PENDING_LIMIT = 256
 _OBSERVATIONS = 2
 _PRIVATE = re.compile(
-    r"password|token|secret|authorization|cookie|email|phone|card|cvv|first.?name|last.?name", re.I
+    r"password|token|secret|authorization|cookie|email|phone|card|cvv|first.?name|last.?name",
+    re.IGNORECASE,
 )
 
 
@@ -27,15 +28,18 @@ async def exchange(method: str, url: str, timeout: float, payload: object = None
     http_url(url, "request URL")
     if not 0 < timeout <= 300:
         raise ValueError("HTTP timeout must be greater than zero and at most 300 seconds.")
-    async with asyncio.timeout(timeout), httpx.AsyncClient(follow_redirects=False) as client:
-        async with client.stream(method, url, json=payload) as response:
-            data = bytearray()
-            async for chunk in response.aiter_bytes(chunk_size=8192):
-                data.extend(chunk)
-                if len(data) > _LIMIT:
-                    raise ValueError("HTTP response exceeds the evidence limit.")
-            kind = response.headers.get("content-type", "").lower()
-            return response.status_code, json.loads(data) if data and "json" in kind else None
+    async with (
+        asyncio.timeout(timeout),
+        httpx.AsyncClient(follow_redirects=False) as client,
+        client.stream(method, url, json=payload) as response,
+    ):
+        data = bytearray()
+        async for chunk in response.aiter_bytes(chunk_size=8192):
+            data.extend(chunk)
+            if len(data) > _LIMIT:
+                raise ValueError("HTTP response exceeds the evidence limit.")
+        kind = response.headers.get("content-type", "").lower()
+        return response.status_code, json.loads(data) if data and "json" in kind else None
 
 
 def _redact(value: Any) -> Any:
@@ -202,13 +206,13 @@ class Traffic:
                 result = cdp("Network.getResponseBody", {"requestId": identity})
                 original = result["body"]
                 if not isinstance(original, str):
-                    raise ValueError("Original response body is absent.")
+                    raise TypeError("Original response body is absent.")
                 if result.get("base64Encoded"):
                     if len(original) > ((_LIMIT + 2) // 3) * 4:
                         raise ValueError("Original response exceeds the evidence budget.")
                     original = b64decode(original, validate=True).decode("utf-8")
                 body = safe_json(original)
-            except Exception:
+            except Exception:  # noqa: BLE001 - The CDP port reports SDK-specific body failures.
                 if self.pending.get(identity) is not request or request.reads < _OBSERVATIONS:
                     return
                 self.issues.append((request.sequence, "Browser JSON was unavailable after completion."))
