@@ -1,13 +1,15 @@
 {
   "reporting": {
-    "coordinate": "atf.api:atf-reporting:1.0.0-j34",
-    "jar": "lib/atf-reporting-1.0.0-j34.jar",
-    "pom": "lib/atf-reporting-1.0.0-j34.pom",
-    "jarSha256": "a1c0a3f507f5d71a64aded55e05aac79cd7519c47e04019edc9ff18a5cf145c4",
-    "pomSha256": "da477cc83354d7dbf0e6c7a5f6ce106354e51cafa73081ab58822a22c115f6f0",
-    "sourceArchive": "lib/atf-reporting-1.0.0-j34-sources.jar",
-    "sourceArchiveSha256": "281ee1c8410a78dd87b2539edce1dd71aaa2472a8301e0a555ec036649804242",
-    "producerSource": "https://github.com/crististefanita/atf_j0/tree/19dfb53d01322fa23344f0fa97c561fe3f717125/atf-reporting"
+    "coordinate": "atf.api:atf-reporting:1.0.0-j35",
+    "jar": "lib/atf-reporting-1.0.0-j35.jar",
+    "pom": "lib/atf-reporting-1.0.0-j35.pom",
+    "jarSha256": "2cb0488f8bbe0e89e5c60a8441b3d99c985cd850e48400ed71849950b8c8188d",
+    "pomSha256": "7b93ec0f1cbf3b4422a798a520437dc21863d50f94d723258a0ce68f74488849",
+    "sourceArchive": "lib/atf-reporting-1.0.0-j35-sources.jar",
+    "sourceArchiveSha256": "929d840ac66227a89fa59e66915e2559dfea7f042bf18828f3301202f2e4db2b",
+    "producerSource": "https://github.com/crististefanita/atf_j0/tree/1a755c8537723311c49f379cf8f6fa44a4b72b0b/atf-reporting",
+    "producerArchiveSha256": "e226316cb96e7caf65f631c0d8850c3e02669c04c3a8c4ea37fb7a0828ce6dbf",
+    "producerReceiptSha256": "846f5792893557368002b445729b329ac2a35c4294f9ab44e78691c1e56be51c"
   },
   "governance": {
     "coordinate": "atf.api:atf-governance-kit:1.0.0-g19",
