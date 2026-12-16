@@ -4,3 +4,4 @@ lib/*.pom binary
 artifacts/reports/**/*.html binary
 artifacts/reports/**/*.json binary
 artifacts/reports/**/*.xml binary
+artifacts/reporting-j35/bridge-hello.json -text whitespace=cr-at-eol

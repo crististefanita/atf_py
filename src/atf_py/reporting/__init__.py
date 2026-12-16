@@ -19,7 +19,7 @@ from ..ui import AuditEvent
 _FRAME_LIMIT = 16 * 1024 * 1024
 _SHUTDOWN_TIMEOUT = 5.0
 _ENTRY = "com.atf.reporting.bridge.Bridge"
-_REPORTING = "atf.api:atf-reporting:1.0.0-j34"
+_REPORTING = "atf.api:atf-reporting:1.0.0-j35"
 _PUBLICATION_BUDGETS = {
     "hello": 120,
     "open": 120,
@@ -227,7 +227,7 @@ class Report:
         self.transport = Transport(config.root, max(config.timeout, 45))
         try:
             info = self.transport.send("hello")
-            published = config.root / "lib/atf-reporting-1.0.0-j34.jar"
+            published = config.root / "lib/atf-reporting-1.0.0-j35.jar"
             manifest = json.loads((config.root / "lib/publications.json").read_text(encoding="utf-8"))
             if (
                 info.get("protocol") != 1
