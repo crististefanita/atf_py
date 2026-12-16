@@ -212,7 +212,7 @@ class Traffic:
                         raise ValueError("Original response exceeds the evidence budget.")
                     original = b64decode(original, validate=True).decode("utf-8")
                 body = safe_json(original)
-            except Exception:  # noqa: BLE001 - The CDP port reports SDK-specific body failures.
+            except Exception:  # The CDP port reports SDK-specific body failures.
                 if self.pending.get(identity) is not request or request.reads < _OBSERVATIONS:
                     return
                 self.issues.append((request.sequence, "Browser JSON was unavailable after completion."))
