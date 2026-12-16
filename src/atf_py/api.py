@@ -181,7 +181,8 @@ class Traffic:
             self.sequence,
             request.get("method", "GET").upper(),
             urlunsplit(parts._replace(query=query, fragment="")),
-            safe_json(request.get("postData", "")) if "postData" in request or not request.get("hasPostData")
+            safe_json(request.get("postData", ""))
+            if "postData" in request or not request.get("hasPostData")
             else '{"capture":"unavailable"}',
             monotonic_ns(),
         )
@@ -224,8 +225,14 @@ class Traffic:
     def _complete(self, request: _Pending, body: str) -> None:
         self.completed.append(
             Exchange(
-                request.sequence, request.method, request.url, request.status, request.body, body,
-                request.media, max(0, (request.ended or request.started) - request.started),
+                request.sequence,
+                request.method,
+                request.url,
+                request.status,
+                request.body,
+                body,
+                request.media,
+                max(0, (request.ended or request.started) - request.started),
             )
         )
 
