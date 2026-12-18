@@ -117,3 +117,9 @@ One ToolShop instance, one product and a fresh account per engine. The manifest 
 ## Playwright release component
 
 The Python and Java driver traces separate the process-exit event from directory cleanup. [Comparison](playwright-close-component/measurement.json) · [Python lifecycle](playwright-close-component/lifecycle.json) · [pytest XML](playwright-close-component/pytest.xml)
+
+<a id="shop-pliers-driver-trace"></a>
+
+## Pliers and browser shutdown
+
+[Run manifest](shop-pliers-driver-trace/manifest.json) · [Playwright driver traces](shop-pliers-driver-trace-playwright-close/measurement.json)
