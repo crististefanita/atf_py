@@ -15,4 +15,6 @@ Traseele cu dovezi exclusiv UI pot folosi trafic pentru sincronizare. Contul exi
 
 Căutarea păstrează un termen JSON explicit gol. Suma urmează imediat după semnul dolarului. Comanda cere un ID textual nevid. [Probele de contract pytest](../tests/test_contracts.py)
 
+Setează `ATF_SHOP_PRODUCT_NAME` la numele exact al unui produs în stoc înainte de calificare. Păstrează produsul și cantitatea pe ambele motoare și consemnează identitatea în dovada rulării.
+
 [Cazuri și pași](../src/atf_py/shop/__init__.py) · [Comparații de aplicație](../src/atf_py/shop/contracts.py)
