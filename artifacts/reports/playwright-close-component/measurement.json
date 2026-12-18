@@ -1,6 +1,7 @@
 {
   "scope": "Windows headless Chromium component tests on local pages",
   "browserVersion": "159.0.8154.112",
+  "browserSha256": "4b1329067f1aff5e187ddee67383f26281951f6435569cd5129659b7b429d521",
   "clock": "Driver trace milliseconds since the close request. Native lifecycle uses a monotonic clock.",
   "historicalShopObservation": {
     "runId": "playwright-9374d2e2-c297-4839-8d86-7c092e5a0984",
