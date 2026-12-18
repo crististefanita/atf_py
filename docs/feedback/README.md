@@ -29,17 +29,3 @@
 | PY-005 | Reconcile identical PNGs at their first authored checkpoint, where Extent embeds them. | [Artifact reconciliation](../Reporting.md) |
 | PY-006 | Preserve URL observations during Playwright registration redirects. | [Navigation regression](../../tests/test_contracts.py) |
 | PY-002 | Qualify both native browser components and all six Shop scenarios on each engine after Windows startup and reporting repairs. | [Original Extent reports and pytest receipts](../../artifacts/reports/README.md) |
-
-## PY-PLAYWRIGHT-RELEASE-FINAL-EN
-
-```yaml
-testChanges:
-  - id: PY-PLAYWRIGHT-RELEASE-FINAL-EN
-    status: ACTIVE
-    base: 85b2c69c5367270c3e4d62cc36e9e3b1fbbbd78d
-    expires: 2027-01-08
-    reason: Verify Playwright release order and first-failure preservation at component level.
-    proof: 'python -m pytest -o junit_family=xunit1 tests/governance/change_proof.py::test_accepts_reviewed_test_changes'
-    paths:
-      - tests/test_pytest_adapter.py
-```
