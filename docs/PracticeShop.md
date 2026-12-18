@@ -17,4 +17,6 @@ Search preserves an explicit empty JSON query. The amount follows the dollar sig
 
 Set `ATF_SHOP_PRODUCT_NAME` to the exact name of an in-stock purchase product before qualification. Keep that product and quantity for both engines and record the selected identity with the original results.
 
+The product heading and ECO badge are read separately. The name comparison remains exact and the selected route and API identity are still checked.
+
 [Cases and steps](../src/atf_py/shop/__init__.py) · [Application comparisons](../src/atf_py/shop/contracts.py)

@@ -23,9 +23,13 @@ When two captures contain identical bytes, Extent embeds the first at its author
 
 ## Offline Shop parity
 
-The offline pytest check opens both retained Shop sets. It compares all six case identities, ordered steps, API paths and statuses, business comparisons and screenshot presence.
+With two Shop report directories, `reports --shop` admits each run and compares the case inventory, ordered checkpoints and API evidence. Generated identities are checked in the run that produced them.
 
-The two sets must share the source inventory and viewport. The check compares generated IDs and invoice relationships within each run.
+```powershell
+uv run --locked python -m atf_py.governance reports --shop --current-source path/to/playwright path/to/selenium
+```
+
+For a version 3 run record, catalog admission requires the XML property `atf.report.runId`. It rejects XML from a different run even when the selection and verdicts match.
 
 [Transport component tests](../tests/test_extent_transport.py) · [Shop parity test](../tests/governance/test_shop_report_parity.py)
 
@@ -39,7 +43,7 @@ The two sets must share the source inventory and viewport. The check compares ge
 
 The producer commit identifies the original execution. The verifier is the checkout running the audit. The catalog records the producer separately from the retained files.
 
-Pytest captures committed owners before collection and rechecks them after the report closes. The version 2 receipt binds Python sources, the lockfile, selected tests, pinned publications and the built reporting bridge.
+Pytest captures committed owners before collection and rechecks them after the report closes. The run record binds Python sources, the lockfile, selected tests, pinned publications and the built reporting bridge.
 
 `--current-source` requires this receipt and reruns the same Git and SHA-256 checks used by J8. Existing archives remain eligible for retained-evidence verification. [Owner profile](../config/execution-owners.json)
 

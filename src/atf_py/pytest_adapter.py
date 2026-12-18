@@ -9,7 +9,7 @@ from time import perf_counter_ns
 import pytest
 
 from .core import Configuration, project_root
-from .governance import execution_source, match_run, native_outcome
+from .governance import PYTEST_RUN_ID, execution_source, match_run, native_outcome
 from .playwright import PlaywrightBrowser
 from .reporting import CaseIdentity, Report, sha256
 from .selenium import SeleniumBrowser
@@ -190,7 +190,7 @@ def configuration(pytestconfig) -> Configuration:
 
 
 @pytest.fixture
-def audited_case(request, configuration):
+def audited_case(request, configuration, record_testsuite_property):
     config = request.config
     owner = config.stash.get(_RUN, None)
     if owner is None:
@@ -198,6 +198,7 @@ def audited_case(request, configuration):
         source_inputs = config.stash[_SOURCE]
         owner = _Run(configuration, Report(configuration, name), source_inputs)
         config.stash[_RUN] = owner
+        record_testsuite_property(PYTEST_RUN_ID, owner.report.path.parent.name)
 
     def invoke(
         identity: CaseIdentity,
@@ -243,7 +244,7 @@ def pytest_sessionfinish(session, exitstatus):
         execution_source(owner.configuration.root, owner.source_inputs["selection"], owner.source_inputs)
         path = report.path
         receipt = {
-            "schemaVersion": 2,
+            "schemaVersion": 3,
             "runner": "pytest",
             "engine": owner.configuration.engine,
             "runId": path.parent.name,

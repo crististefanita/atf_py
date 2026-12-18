@@ -12,6 +12,8 @@ from xml.etree import ElementTree
 from ..core import project_root
 from ..reporting import java_command, sha256
 
+PYTEST_RUN_ID = "atf.report.runId"
+
 
 def _java(
     root: Path,
@@ -217,9 +219,9 @@ def match_run(directory: Path, native: dict) -> dict:
     audit_path = directory / "audit.json"
     audit = json.loads(audit_path.read_text(encoding="utf-8"))
     version = native["schemaVersion"]
-    if version not in {1, 2} or native["runner"] != "pytest" or audit["schemaVersion"] != 2:
+    if version not in {1, 2, 3} or native["runner"] != "pytest" or audit["schemaVersion"] != 2:
         raise ValueError("REPORT-NATIVE: provide the original supported pytest and Extent receipts.")
-    if version == 2 and not valid_execution_source(native, native.get("selection", "")):
+    if version >= 2 and not valid_execution_source(native, native.get("selection", "")):
         raise ValueError("REPORT-SOURCE: restore the original committed source and runtime inventory.")
     engine, run = native["engine"], native["runId"]
     if engine not in {"playwright", "selenium"} or not run.startswith(engine + "-"):
@@ -263,8 +265,12 @@ def verify_run(
 ) -> dict:
     native = json.loads((directory / "native.json").read_text(encoding="utf-8"))
     audit = match_run(directory, native)
+    xml_path = directory / "pytest.xml"
+    if xml_path.exists():
+        xml = ElementTree.parse(xml_path).getroot()
+        verify_pytest_run_id(xml.findall("./testsuite"), native)
     if current_source:
-        if native["schemaVersion"] != 2:
+        if native["schemaVersion"] not in {2, 3}:
             raise ValueError("REPORT-SOURCE: qualify a new run with a committed execution snapshot.")
         expected = {
             key: native[key]
@@ -296,6 +302,17 @@ def verify_run(
         "cases": len(audit["cases"]),
         "htmlSha256": audit["htmlSha256"],
     }
+
+
+def verify_pytest_run_id(suites: list[ElementTree.Element], native: dict) -> None:
+    markers = [
+        row.get("value")
+        for suite in suites
+        for row in suite.findall("./properties/property")
+        if row.get("name") == PYTEST_RUN_ID
+    ]
+    if (native["schemaVersion"] >= 3 or markers) and markers != [native["runId"]]:
+        raise ValueError("REPORT-PYTEST-XML: restore the XML carrying this report's run identity.")
 
 
 def verify_shop_cohort(directory: Path, manifest: dict | None = None) -> tuple[Path, Path]:
@@ -361,10 +378,11 @@ def verify_shop_cohort(directory: Path, manifest: dict | None = None) -> tuple[P
         xml = ElementTree.parse(report / "pytest.xml").getroot()
         suites = xml.findall("./testsuite")
         results = xml.findall(".//testcase")
+        verify_pytest_run_id(suites, native)
         if (
             inputs["engine"] != engine
             or inputs["sourceRevision"] != revision
-            or native["schemaVersion"] != 2
+            or native["schemaVersion"] not in {2, 3}
             or native["engine"] != engine
             or native["runId"] != run_id
             or native["sourceCommit"] != revision
@@ -430,17 +448,13 @@ def main() -> None:
         reports = verify_shop_cohort(args.directory.absolute())
         print(json.dumps([verify_run(root, directory, shop=True) for directory in reports], indent=2))
     else:
-        print(
-            json.dumps(
-                [
-                    verify_run(
-                        root,
-                        directory.resolve(),
-                        shop=args.shop,
-                        current_source=args.current_source,
-                    )
-                    for directory in args.directories
-                ],
-                indent=2,
-            )
-        )
+        directories = [directory.resolve() for directory in args.directories]
+        results = [
+            verify_run(root, directory, shop=args.shop, current_source=args.current_source)
+            for directory in directories
+        ]
+        if args.shop and len(directories) == 2:
+            from .shop_parity import compare_shop_runs
+
+            compare_shop_runs(*directories)
+        print(json.dumps(results, indent=2))

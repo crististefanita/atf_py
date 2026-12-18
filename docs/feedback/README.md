@@ -5,14 +5,14 @@
 | ID | Priority | Owner | Observation and closure criterion |
 | --- | --- | --- | --- |
 | <a id="shop-terminal-rendering"></a>PY-016 | P2 | [Shop](../testing/README.md) | Payment and confirmation retain their text verdict. The port’s evidence omits the two rendered comparisons that Java measures using element count and area. The component check retains both comparisons in the existing checkpoints and rejects a zero-area observation. The consolidated UI flow keeps them in its one checkpoint. [Implementation](../../src/atf_py/shop/checkout.py#L158) · [Java reference](https://github.com/crististefanita/atf_j8/blob/main/atf-shop/src/main/java/com/atf/shop/flow/CheckoutStage.java#L119) |
-| PY-018 | P2 | [Governance](../governance/Governance.md) | Compare Playwright and Selenium expectations and checkpoints after admitting each run. Preserve order and verdict and normalize generated run identifiers. A component probe rejects a changed expectation between two valid audits. [Report admission](../../src/atf_py/governance/__init__.py) |
-| PY-019 | P2 | [Governance](../governance/Governance.md) | Record the report identity in the original pytest XML. The manifest binds the files after capture. A component probe rejects XML from a different run with the same selection and verdicts. [Cohort admission](../../src/atf_py/governance/__init__.py) |
 
 ## Delivered
 
 | ID | Change | Evidence |
 |---|---|---|
 | <a id="shop-order-id-type"></a>PY-017 | Accept a nonblank text ID and reject numeric and Boolean values. | [Contract fixture](../../tests/shop_acceptance.json) |
+| PY-018 | Compare the ordered checkpoints across engines after admitting each run. | [Parity probe](../../tests/governance/test_shop_report_parity.py) |
+| PY-019 | Bind the pytest XML to the report through its run identity. | [Runner probes](../../tests/test_pytest_adapter.py) · [XML admission](../../tests/governance/test_shop_report_parity.py) |
 | PY-014 | Pin the Java verifier by resolved path and SHA-256. Refuse a changed launcher before running native verification. | [RAG pilot](../RAG.md) · [Component proof](../../tests/governance/rag_pilot_proof.py) |
 | PY-013 | Add the optional LangGraph pilot with a durable checkpoint and native evidence review. | [RAG pilot](../RAG.md) · [Component proof](../../tests/governance/rag_pilot_proof.py) |
 | PY-012 | Align live documentation with the UI, Extent and RAG contracts. Record the optional LangGraph integration boundary. | [UI catalog](../architecture/UI.md) · [RAG review](../RAG.md) |
@@ -29,3 +29,19 @@
 | PY-005 | Reconcile identical PNGs at their first authored checkpoint, where Extent embeds them. | [Artifact reconciliation](../Reporting.md) |
 | PY-006 | Preserve URL observations during Playwright registration redirects. | [Navigation regression](../../tests/test_contracts.py) |
 | PY-002 | Qualify both native browser components and all six Shop scenarios on each engine after Windows startup and reporting repairs. | [Original Extent reports and pytest receipts](../../artifacts/reports/README.md) |
+
+## PY-SHOP-COMPONENTS-EN
+
+```yaml
+testChanges:
+  - id: PY-SHOP-COMPONENTS-EN
+    status: ACTIVE
+    base: 169ae1f64afe6b2e0d5218306d4cb727ac0fbcf1
+    expires: 2027-01-08
+    reason: Apply the requested Shop change and verify its exact protected paths with the native selection.
+    proof: 'python -m pytest -o junit_family=xunit1 tests/governance/change_proof.py::test_accepts_reviewed_test_changes'
+    paths:
+      - tests/governance/test_shop_report_parity.py
+      - tests/test_product_name.py
+      - tests/test_pytest_adapter.py
+```
