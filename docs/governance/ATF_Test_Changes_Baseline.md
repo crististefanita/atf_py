@@ -367,3 +367,18 @@ testChanges:
       - tests/test_product_name.py
       - tests/test_pytest_adapter.py
 ```
+
+## PY-PLAYWRIGHT-RELEASE-EN
+
+```yaml
+testChanges:
+  - id: PY-PLAYWRIGHT-RELEASE-EN
+    status: VERIFIED
+    evidenceSha256: 2bee2bcb41ab9bf8604898ac0bbe72885340446b09505e64701d73ac1e076dd3
+    base: 85b2c69c5367270c3e4d62cc36e9e3b1fbbbd78d
+    expires: 2027-01-08
+    reason: Verify Playwright release order and first-failure preservation at component level.
+    proof: 'python -m pytest -o junit_family=xunit1 tests/governance/change_proof.py::test_accepts_reviewed_test_changes'
+    paths:
+      - tests/test_pytest_adapter.py
+```
