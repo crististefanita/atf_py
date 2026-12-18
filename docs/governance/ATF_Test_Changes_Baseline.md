@@ -411,6 +411,15 @@ testChanges:
 
 ```yaml
 testChanges:
+  - id: PY-PLAYWRIGHT-RELEASE-FINAL-EN
+    status: VERIFIED
+    evidenceSha256: 439f1ab63b11e79d334c4ec28a801b6e786f94d1c6dc063ce53738c19190c4bf
+    base: 85b2c69c5367270c3e4d62cc36e9e3b1fbbbd78d
+    expires: 2027-01-08
+    reason: Verify Playwright release order and first-failure preservation at component level.
+    proof: 'python -m pytest -o junit_family=xunit1 tests/governance/change_proof.py::test_accepts_reviewed_test_changes'
+    paths:
+      - tests/test_pytest_adapter.py
   - id: PY-PLAYWRIGHT-RELEASE-FINAL-RO
     status: VERIFIED
     evidenceSha256: c1a2f6d8051f1d951b4890809fcdb80b4e0821452a58f430e27d698f25828dd4
