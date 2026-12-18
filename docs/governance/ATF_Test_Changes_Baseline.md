@@ -335,3 +335,18 @@ testChanges:
     paths:
       - tests/test_contracts.py
 ```
+
+## PY-SHOP-PARITY-RO
+
+```yaml
+testChanges:
+  - id: PY-SHOP-PARITY-RO
+    status: VERIFIED
+    evidenceSha256: 8188afb572ad6edc429253416697344a6e040261fbbd29183578934f5b4f0cd1
+    base: d51445cbc2cd93a3df49f903052d47422814802a
+    expires: 2027-01-08
+    reason: Aplică remedierea aprobată a contractului Shop și verifică prin poarta nativă căile protejate declarate.
+    proof: 'python -m pytest -o junit_family=xunit1 tests/governance/change_proof.py::test_accepts_reviewed_test_changes'
+    paths:
+      - tests/shop_acceptance.json
+```
