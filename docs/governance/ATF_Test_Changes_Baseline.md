@@ -420,4 +420,13 @@ testChanges:
     proof: 'python -m pytest -o junit_family=xunit1 tests/governance/change_proof.py::test_accepts_reviewed_test_changes'
     paths:
       - tests/test_pytest_adapter.py
+  - id: PY-PLAYWRIGHT-RELEASE-FINAL-RO
+    status: VERIFIED
+    evidenceSha256: c1a2f6d8051f1d951b4890809fcdb80b4e0821452a58f430e27d698f25828dd4
+    base: d44e4b1d25588db24555e37550f8a41c8cfea9b0
+    expires: 2027-01-08
+    reason: Verifică la nivel de componentă ordinea eliberării și păstrarea primei erori Playwright.
+    proof: 'python -m pytest -o junit_family=xunit1 tests/governance/change_proof.py::test_accepts_reviewed_test_changes'
+    paths:
+      - tests/test_pytest_adapter.py
 ```
