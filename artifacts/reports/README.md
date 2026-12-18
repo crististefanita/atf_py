@@ -107,3 +107,9 @@ Each receipt fingerprints 35 files. The commits above identify the original exec
 Use `--current-source` when qualifying the current checkout. This option requires an exact match between its inputs and the receipt.
 
 [Reporting contract](../../docs/Reporting.md) · [Verification selections](../../docs/testing/README.md)
+
+<a id="shop-shared-pliers"></a>
+
+## Pliers on both engines
+
+One ToolShop instance, one product and a fresh account per engine. The manifest connects all 12 verdicts to the original files and producing source. [Run manifest](shop-shared-pliers/manifest.json)

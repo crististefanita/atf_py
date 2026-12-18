@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 2,
+  "engine": "selenium",
+  "clock": "perf_counter_ns",
+  "reportOpenMillis": 7835.8652,
+  "reportCloseMillis": 22813.2243,
+  "invocations": [
+    {
+      "identity": "atf.shop.CatalogUiIT#selectedProductKeepsItsIdentityOnTheDetailPage",
+      "acquireMillis": 15093.2204,
+      "prepareMillis": 209.6858,
+      "releaseMillis": 35286.9467,
+      "releaseStatus": "RELEASED",
+      "releasePhases": [
+        {
+          "phase": "webdriver-quit",
+          "elapsedMillis": 35152.9874,
+          "status": "COMPLETED"
+        },
+        {
+          "phase": "profile-cleanup",
+          "elapsedMillis": 133.9109,
+          "status": "COMPLETED"
+        }
+      ]
+    },
+    {
+      "identity": "atf.shop.ShopPurchaseUiIT#configuredGuestCanCompletePurchase",
+      "acquireMillis": 8664.4679,
+      "prepareMillis": 331.2072,
+      "releaseMillis": 70342.7733,
+      "releaseStatus": "RELEASED",
+      "releasePhases": [
+        {
+          "phase": "webdriver-quit",
+          "elapsedMillis": 70182.4781,
+          "status": "COMPLETED"
+        },
+        {
+          "phase": "profile-cleanup",
+          "elapsedMillis": 160.209,
+          "status": "COMPLETED"
+        }
+      ]
+    },
+    {
+      "identity": "atf.shop.ShopUiOnlyPurchaseUiIT#configuredGuestCanCompletePurchaseWithUiEvidenceOnly",
+      "acquireMillis": 4184.8056,
+      "prepareMillis": 136.723,
+      "releaseMillis": 80029.8717,
+      "releaseStatus": "RELEASED",
+      "releasePhases": [
+        {
+          "phase": "webdriver-quit",
+          "elapsedMillis": 70073.8072,
+          "status": "COMPLETED"
+        },
+        {
+          "phase": "profile-cleanup",
+          "elapsedMillis": 9956.0216,
+          "status": "COMPLETED"
+        }
+      ]
+    },
+    {
+      "identity": "atf.shop.ShopSingleFlowUiIT#configuredGuestCompletesOneUiOnlyFlow",
+      "acquireMillis": 5693.0794,
+      "prepareMillis": 302.4727,
+      "releaseMillis": 22605.553,
+      "releaseStatus": "RELEASED",
+      "releasePhases": [
+        {
+          "phase": "webdriver-quit",
+          "elapsedMillis": 22519.4853,
+          "status": "COMPLETED"
+        },
+        {
+          "phase": "profile-cleanup",
+          "elapsedMillis": 86.0358,
+          "status": "COMPLETED"
+        }
+      ]
+    },
+    {
+      "identity": "atf.shop.ShopNewAccountUiIT#newAccountCanCompletePurchase",
+      "acquireMillis": 5918.6585,
+      "prepareMillis": 32187.7681,
+      "releaseMillis": 78472.3437,
+      "releaseStatus": "RELEASED",
+      "releasePhases": [
+        {
+          "phase": "webdriver-quit",
+          "elapsedMillis": 70281.0671,
+          "status": "COMPLETED"
+        },
+        {
+          "phase": "profile-cleanup",
+          "elapsedMillis": 8191.1973,
+          "status": "COMPLETED"
+        }
+      ]
+    },
+    {
+      "identity": "atf.shop.ShopAuthenticatedUiIT#existingAccountCanCompletePurchase",
+      "acquireMillis": 34000.0813,
+      "prepareMillis": 4850.114,
+      "releaseMillis": 28499.114,
+      "releaseStatus": "RELEASED",
+      "releasePhases": [
+        {
+          "phase": "webdriver-quit",
+          "elapsedMillis": 28210.1426,
+          "status": "COMPLETED"
+        },
+        {
+          "phase": "profile-cleanup",
+          "elapsedMillis": 288.9392,
+          "status": "COMPLETED"
+        }
+      ]
+    }
+  ]
+}
