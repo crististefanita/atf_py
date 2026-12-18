@@ -107,3 +107,9 @@ Fiecare recipisă păstrează amprentele a 35 de fișiere. Commiturile de mai su
 Folosește `--current-source` când califici checkout-ul curent. Opțiunea cere potrivirea exactă a intrărilor cu recipisa.
 
 [Contractul de raportare](../../docs/Reporting.md) · [Selecțiile de verificare](../../docs/testing/README.md)
+
+<a id="shop-shared-pliers"></a>
+
+## Pliers pe ambele motoare
+
+Aceeași instanță ToolShop, același produs și câte un cont proaspăt pe motor. Manifestul leagă cele 12 verdicte de fișierele originale și de sursa rulării. [Manifestul rulărilor](shop-shared-pliers/manifest.json)
