@@ -350,3 +350,20 @@ testChanges:
     paths:
       - tests/shop_acceptance.json
 ```
+
+## PY-SHOP-COMPONENTS-EN
+
+```yaml
+testChanges:
+  - id: PY-SHOP-COMPONENTS-EN
+    status: VERIFIED
+    evidenceSha256: 2415b4689e254b2bfd788c29a85a502ed48a55affb9a9b49104067589bc65b3f
+    base: 169ae1f64afe6b2e0d5218306d4cb727ac0fbcf1
+    expires: 2027-01-08
+    reason: Apply the requested Shop change and verify its exact protected paths with the native selection.
+    proof: 'python -m pytest -o junit_family=xunit1 tests/governance/change_proof.py::test_accepts_reviewed_test_changes'
+    paths:
+      - tests/governance/test_shop_report_parity.py
+      - tests/test_product_name.py
+      - tests/test_pytest_adapter.py
+```

@@ -29,19 +29,3 @@
 | PY-005 | Reconcile identical PNGs at their first authored checkpoint, where Extent embeds them. | [Artifact reconciliation](../Reporting.md) |
 | PY-006 | Preserve URL observations during Playwright registration redirects. | [Navigation regression](../../tests/test_contracts.py) |
 | PY-002 | Qualify both native browser components and all six Shop scenarios on each engine after Windows startup and reporting repairs. | [Original Extent reports and pytest receipts](../../artifacts/reports/README.md) |
-
-## PY-SHOP-COMPONENTS-EN
-
-```yaml
-testChanges:
-  - id: PY-SHOP-COMPONENTS-EN
-    status: ACTIVE
-    base: 169ae1f64afe6b2e0d5218306d4cb727ac0fbcf1
-    expires: 2027-01-08
-    reason: Apply the requested Shop change and verify its exact protected paths with the native selection.
-    proof: 'python -m pytest -o junit_family=xunit1 tests/governance/change_proof.py::test_accepts_reviewed_test_changes'
-    paths:
-      - tests/governance/test_shop_report_parity.py
-      - tests/test_product_name.py
-      - tests/test_pytest_adapter.py
-```
