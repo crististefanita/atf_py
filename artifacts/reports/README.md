@@ -113,3 +113,7 @@ Use `--current-source` when qualifying the current checkout. This option require
 ## Pliers on both engines
 
 One ToolShop instance, one product and a fresh account per engine. The manifest connects all 12 verdicts to the original files and producing source. [Run manifest](shop-shared-pliers/manifest.json)
+
+## Playwright release component
+
+The Python and Java driver traces separate the process-exit event from directory cleanup. [Comparison](playwright-close-component/measurement.json) · [Python lifecycle](playwright-close-component/lifecycle.json) · [pytest XML](playwright-close-component/pytest.xml)

@@ -1,0 +1,59 @@
+{
+  "scope": "Windows headless Chromium component tests on local pages",
+  "browserVersion": "159.0.8154.112",
+  "clock": "Driver trace milliseconds since the close request. Native lifecycle uses a monotonic clock.",
+  "historicalShopObservation": {
+    "runId": "playwright-9374d2e2-c297-4839-8d86-7c092e5a0984",
+    "identity": "atf.shop.CatalogUiIT#selectedProductKeepsItsIdentityOnTheDetailPage",
+    "browserCloseMillis": 250357.9545,
+    "processTraceAvailable": false
+  },
+  "python": {
+    "sourceRevision": "91c908d07d71211f56b45eef89cf12ab112c087f",
+    "runId": "playwright-78b08147-6990-4888-92a5-eb62e38f1ef0",
+    "nativePassed": 1,
+    "localSuitePassed": 71,
+    "currentSource": "PASSED",
+    "lifecycleSha256": "687e9ee312a25b50539220ed77949fe99096bd31ed83091237a9921397ea9fb4",
+    "pytestXmlSha256": "467e97d94c6165262232ce9dad8195b8a38aef487a5de92c361d57f3ed1853d9",
+    "releasePhases": [
+      {
+        "phase": "context-close",
+        "elapsedMillis": 42.9322,
+        "status": "COMPLETED"
+      },
+      {
+        "phase": "browser-close",
+        "elapsedMillis": 12987.3674,
+        "status": "COMPLETED"
+      },
+      {
+        "phase": "playwright-stop",
+        "elapsedMillis": 108.2546,
+        "status": "COMPLETED"
+      }
+    ],
+    "driverTimelineMillis": {
+      "closeRequested": 0,
+      "processExitObserved": 12896,
+      "directoryCleanupStarted": 12896,
+      "directoryCleanupFinished": 12982
+    },
+    "regressionsFailedBeforeAndPassedAfter": [
+      "test_playwright_applies_the_launch_budget_and_preserves_a_failed_launch",
+      "test_playwright_measures_every_release_after_a_context_failure[True]"
+    ]
+  },
+  "java": {
+    "sourceRevision": "0bbba7221a0138bbb327821feb73f20c2e949c97",
+    "nativePassed": 11,
+    "nativeSelection": "com.atf.playwright.PlaywrightBrowserComponentIT",
+    "driverTimelineMillis": {
+      "closeRequested": 0,
+      "processExitObserved": 1052,
+      "directoryCleanupStarted": 1053,
+      "directoryCleanupFinished": 1115
+    }
+  },
+  "scopeOfConclusion": "The component traces locate their wait before the process-exit event. The historical Shop outlier has no matching driver trace. The native selections use different local fixtures and do not establish a performance ranking."
+}

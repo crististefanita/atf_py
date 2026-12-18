@@ -319,6 +319,16 @@ testChanges:
     paths:
       - tests/test_contracts.py
       - tests/test_pytest_adapter.py
+  - id: SELENIUM-RELEASE-OUTCOME-RO
+    status: VERIFIED
+    evidenceSha256: 43035cb7d5f75f3c593b9f80c59ea157446fa89a510c60bb1a57eaf305bf525b
+    base: a4e80b382c5083a0c5793ecb6a803e21c763d7d7
+    expires: 2027-01-03
+    reason: Pastreaza eroarea comenzii W3C si verifica eliberarea driverului si blocarea temporara a profilului.
+    proof: 'python -m pytest -o junit_family=xunit1 tests/governance/change_proof.py::test_accepts_reviewed_test_changes'
+    paths:
+      - tests/test_contracts.py
+      - tests/test_pytest_adapter.py
 ```
 
 ## REPORT-ARTIFACT-PATH-EN
@@ -334,6 +344,15 @@ testChanges:
     proof: 'python -m pytest -o junit_family=xunit1 tests/governance/change_proof.py::test_accepts_reviewed_test_changes'
     paths:
       - tests/test_contracts.py
+  - id: REPORT-ARTIFACT-PATH-RO
+    status: VERIFIED
+    evidenceSha256: 812275e47bc6d2e6d0a2e13dbe75fac4b87718ea2b7f493457138cd21fc581e6
+    base: 0752ffbbc8e2809c60f4d126862d3424caeeefd4
+    expires: 2027-01-03
+    reason: Fixeaza iesirea rapoartelor sub directorul artifacts si verifica destinatia configurata.
+    proof: 'python -m pytest -o junit_family=xunit1 tests/governance/change_proof.py::test_accepts_reviewed_test_changes'
+    paths:
+      - tests/test_contracts.py
 ```
 
 ## PY-SHOP-PARITY-EN
@@ -346,6 +365,15 @@ testChanges:
     base: 705b6d0c9322634f382ee1c7cca346a6ec6d5622
     expires: 2027-01-08
     reason: Apply the approved Shop contract repair and run the existing native gate for its exact protected paths.
+    proof: 'python -m pytest -o junit_family=xunit1 tests/governance/change_proof.py::test_accepts_reviewed_test_changes'
+    paths:
+      - tests/shop_acceptance.json
+  - id: PY-SHOP-PARITY-RO
+    status: VERIFIED
+    evidenceSha256: 8188afb572ad6edc429253416697344a6e040261fbbd29183578934f5b4f0cd1
+    base: d51445cbc2cd93a3df49f903052d47422814802a
+    expires: 2027-01-08
+    reason: Aplică remedierea aprobată a contractului Shop și verifică prin poarta nativă căile protejate declarate.
     proof: 'python -m pytest -o junit_family=xunit1 tests/governance/change_proof.py::test_accepts_reviewed_test_changes'
     paths:
       - tests/shop_acceptance.json
@@ -366,6 +394,17 @@ testChanges:
       - tests/governance/test_shop_report_parity.py
       - tests/test_product_name.py
       - tests/test_pytest_adapter.py
+  - id: PY-SHOP-COMPONENTS-RO
+    status: VERIFIED
+    evidenceSha256: d094ab91940cbb8246ea6a3125a6a6a2e0f1188d3a1f1890369411d076caa98d
+    base: 2ab998b2e0f9fbf931e2450d79bc03f1c836e14e
+    expires: 2027-01-08
+    reason: Aplică schimbarea Shop cerută și verifică exact căile protejate în selecția nativă.
+    proof: 'python -m pytest -o junit_family=xunit1 tests/governance/change_proof.py::test_accepts_reviewed_test_changes'
+    paths:
+      - tests/governance/test_shop_report_parity.py
+      - tests/test_product_name.py
+      - tests/test_pytest_adapter.py
 ```
 
 ## PY-PLAYWRIGHT-RELEASE-EN
@@ -378,6 +417,15 @@ testChanges:
     base: 85b2c69c5367270c3e4d62cc36e9e3b1fbbbd78d
     expires: 2027-01-08
     reason: Verify Playwright release order and first-failure preservation at component level.
+    proof: 'python -m pytest -o junit_family=xunit1 tests/governance/change_proof.py::test_accepts_reviewed_test_changes'
+    paths:
+      - tests/test_pytest_adapter.py
+  - id: PY-PLAYWRIGHT-RELEASE-RO
+    status: VERIFIED
+    evidenceSha256: 5e0ffbd69305a9f14b1d8d3dfff2b8414c18d8917208ac613d654eaead3078d5
+    base: d44e4b1d25588db24555e37550f8a41c8cfea9b0
+    expires: 2027-01-08
+    reason: Verifică la nivel de componentă ordinea eliberării și păstrarea primei erori Playwright.
     proof: 'python -m pytest -o junit_family=xunit1 tests/governance/change_proof.py::test_accepts_reviewed_test_changes'
     paths:
       - tests/test_pytest_adapter.py

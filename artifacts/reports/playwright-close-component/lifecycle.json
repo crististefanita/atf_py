@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 2,
+  "engine": "playwright",
+  "clock": "perf_counter_ns",
+  "reportOpenMillis": 2107.1784,
+  "reportCloseMillis": 5649.5648,
+  "invocations": [
+    {
+      "identity": "atf.browser.ProviderComponent#test_real_provider_contract",
+      "acquireMillis": 8657.525,
+      "prepareMillis": 361.1247,
+      "releaseMillis": 13152.4552,
+      "releaseStatus": "RELEASED",
+      "releasePhases": [
+        {
+          "phase": "context-close",
+          "elapsedMillis": 42.9322,
+          "status": "COMPLETED"
+        },
+        {
+          "phase": "browser-close",
+          "elapsedMillis": 12987.3674,
+          "status": "COMPLETED"
+        },
+        {
+          "phase": "playwright-stop",
+          "elapsedMillis": 108.2546,
+          "status": "COMPLETED"
+        }
+      ]
+    }
+  ]
+}

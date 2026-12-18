@@ -25,9 +25,14 @@ When two captures contain identical bytes, Extent embeds the first at its author
 
 With two Shop report directories, `reports --shop` admits each run and compares the case inventory, ordered checkpoints and API evidence. Generated identities are checked in the run that produced them.
 
+<details>
+<summary><strong>Compare the original engine runs</strong></summary>
+
 ```powershell
 uv run --locked python -m atf_py.governance reports --shop --current-source path/to/playwright path/to/selenium
 ```
+
+</details>
 
 For a version 3 run record, catalog admission requires the XML property `atf.report.runId`. It rejects XML from a different run even when the selection and verdicts match.
 
@@ -55,13 +60,13 @@ To verify an archived run against its source, use the producing commit from the 
 
 The governance suite compares the two providers' business evidence. A successful audited session requires a runner invocation for every selected pytest item.
 
-The lifecycle measures Selenium WebDriver shutdown and profile cleanup separately. Playwright releases the context, browser and runtime in that order. The first failure remains the verdict and later failures carry their phase as notes. The configured UI timeout applies to browser launch and page actions.
+The lifecycle times context close, browser close and runtime stop. Playwright preserves the first error and records later failures by phase. The configured UI timeout applies to launch and page actions.
 
 Each phase records its duration and outcome. Archived runs retain their aggregate release measurement.
 
-For a long `browser-close`, repeat the [local browser component](testing/README.md) with `DEBUG=pw:browser`. Compare the close request, the driver's process-exit event and the end of temporary-directory cleanup. The lifecycle identifies the slow call and the trace shows where that call spent its time.
+For a long `browser-close`, repeat the [local browser component](testing/README.md) with `DEBUG=pw:browser`. Read the trace from the close request through process exit and directory cleanup.
 
-Selenium closes the session with W3C quit, confirms the local driver has exited and then removes the temporary profile. Pytest retains a failed quit and records any additional cleanup error.
+Selenium times W3C quit and profile cleanup separately. It checks that the driver exits before removing the profile. Pytest retains a failed quit and records any later cleanup error.
 
 On Windows, Selenium retries temporary sharing and lock errors within the profile cleanup budget. Other permission errors fail immediately.
 
