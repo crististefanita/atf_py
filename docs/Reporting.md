@@ -29,9 +29,13 @@ Fiecare fază consemnează durata și rezultatul. Rulările arhivate păstrează
 
 ## Paritate Shop offline
 
-Verificarea pytest offline citește ambele seturi Shop păstrate. Compară identitățile celor șase cazuri, ordinea pașilor, căile și stările API, comparațiile de business și prezența capturilor.
+Cu două directoare Shop, `reports --shop` admite sursa și rezultatul fiecărei rulări, apoi compară cazurile, checkpointurile și dovezile API în ordine. Identitățile generate sunt verificate în rularea care le-a produs.
 
-Inventarul surselor și zona vizibilă trebuie să coincidă între seturi. Testul verifică identificatorii generați și legăturile cu factura în fiecare rulare.
+```powershell
+uv run --locked python -m atf_py.governance reports --shop --current-source path/to/playwright path/to/selenium
+```
+
+Fișa versiunii 3 cere proprietatea `atf.report.runId` din XML la admiterea în catalog. Verificarea respinge XML-ul unei alte rulări chiar dacă selecția și verdictele coincid.
 
 [Testele de componentă ale transportului](../tests/test_extent_transport.py) · [Testul de paritate Shop](../tests/governance/test_shop_report_parity.py)
 
@@ -41,11 +45,11 @@ Inventarul surselor și zona vizibilă trebuie să coincidă între seturi. Test
 |---|---|---|
 | Dovezi păstrate | Dovezile publicate sunt intacte? | Confruntă fazele pytest, identitățile cazurilor, auditul și HTML-ul original. |
 | Selecția Shop | Rularea conține toată selecția Shop? | Adaugă `--shop` pentru a cere verdict de reușită și eliberarea browserului pentru toate cele șase identități din fiecare rulare. |
-| Sursa curentă | Dovezile califică acest checkout? | Adaugă `--current-source` pentru a cere căile și amprentele SHA-256 exacte din recipisă. |
+| Sursa curentă | Dovezile califică acest checkout? | Adaugă `--current-source` pentru a cere căile și amprentele SHA-256 exacte din fișa rulării. |
 
 Commitul producător identifică execuția originală. Verificatorul este checkout-ul din care rulează auditul. Catalogul consemnează producătorul separat de fișierele păstrate.
 
-Pytest captează sursele din commit înainte de colectare și le reverifică după închiderea raportului. Dovada versiunea 2 leagă sursele, lockfile-ul, testele selectate, publicațiile fixate și puntea compilată.
+Pytest captează sursele din commit înainte de colectare și le reverifică după închiderea raportului. Fișa rulării leagă sursele, lockfile-ul, testele selectate, publicațiile fixate și puntea compilată.
 
 `--current-source` cere dovada nouă și aplică verificările Git și SHA-256 folosite de J8. Arhivele existente rămân verificabile în modul pentru dovezi păstrate. [Profilul de sursă](../config/execution-owners.json)
 

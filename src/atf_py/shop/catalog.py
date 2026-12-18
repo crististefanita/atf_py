@@ -1,10 +1,12 @@
 """Catalogue navigation captures the selected product and the detail page it opens."""
 
+import re
 from dataclasses import dataclass
 from urllib.parse import urljoin, urlsplit
 
 from ..core import compare
 from . import contracts as rules
+from .controls import CONTROLS as BY
 from .evidence import ShopEvidence
 from .settings import ShopSettings
 
@@ -16,20 +18,38 @@ class PreparedProduct:
     marker: int
 
 
+def _observe_product_name(evidence: ShopEvidence) -> str:
+    heading = evidence.observe("PRODUCT_NAME")
+    if not heading.visible:
+        return ""
+    if not heading.text.endswith("ECO"):
+        return heading.text
+    badge = evidence.ui.observe(BY["PRODUCT_NAME"] + " > [data-test='eco-badge']")
+    return (
+        re.sub(r"\s+ECO\Z", "", heading.text)
+        if badge.visible and badge.text == "ECO"
+        else heading.text
+    )
+
+
 def inspect_first_product(evidence: ShopEvidence, base: str) -> None:
     evidence.ui.open(base)
     card = evidence.ready("CARDS")
     name = evidence.ready("CARD_NAMES").text
     evidence.click("CARDS", "Open the selected product")
-    detail = evidence.ready("PRODUCT_NAME")
+    detail = evidence.ui.wait(
+        "Product detail appears", lambda: _observe_product_name(evidence), bool
+    )
     purchase = evidence.observe("ADD_TO_CART")
     expected_route = urlsplit(urljoin(base, card.href)).path
     route = urlsplit(evidence.ui.browser.current_url()).path
     evidence.checkpoint(
         "Product detail preserves catalog identity",
         [
-            rules.match("Catalog product identity", "non-empty", name, bool(name.strip())),
-            compare("Product name on detail page", name, detail.text),
+            rules.match(
+                "Catalog product identity", "non-empty", name, bool(name.strip())
+            ),
+            compare("Product name on detail page", name, detail),
             rules.match(
                 "Selected product route",
                 expected_route,
@@ -55,8 +75,12 @@ def prepare_product(
         "Catalog home structure",
         [
             *evidence.controls(("NAVIGATION", "BRAND", "BANNER")),
-            compare("Navigation display", "flex", evidence.observe("NAVIGATION").display),
-            compare("Banner visibility", "visible", evidence.observe("BANNER").visibility),
+            compare(
+                "Navigation display", "flex", evidence.observe("NAVIGATION").display
+            ),
+            compare(
+                "Banner visibility", "visible", evidence.observe("BANNER").visibility
+            ),
         ],
     )
     filters = (
@@ -78,7 +102,9 @@ def prepare_product(
             *evidence.controls(filters),
             rules.match("Price range controls", "at least two", ranges, ranges >= 2),
             compare("Sort display", "block", evidence.observe("SORT").display),
-            compare("Search visibility", "visible", evidence.observe("SEARCH").visibility),
+            compare(
+                "Search visibility", "visible", evidence.observe("SEARCH").visibility
+            ),
         ],
     )
     count = evidence.observe("CARDS").count
@@ -88,7 +114,9 @@ def prepare_product(
         [
             *evidence.controls(grid),
             compare("Product card names", count, evidence.observe("CARD_NAMES").count),
-            compare("Product card images", count, evidence.observe("CARD_IMAGES").count),
+            compare(
+                "Product card images", count, evidence.observe("CARD_IMAGES").count
+            ),
             compare("Product card display", "flex", evidence.observe("CARDS").display),
             compare("Footer display", "block", evidence.observe("FOOTER").display),
         ],
@@ -114,20 +142,22 @@ def prepare_product(
     product_id = path.rsplit("/", 1)[-1]
     marker = evidence.marker()
     evidence.ui.click("Open configured product", selected)
-    state = evidence.ui.wait(
+    name = evidence.ui.wait(
         "Product identity settles",
-        lambda: evidence.observe("PRODUCT_NAME"),
-        lambda item: item.visible and item.text == product,
+        lambda: _observe_product_name(evidence),
+        lambda value: value == product,
     )
     actual_path = urlsplit(evidence.ui.browser.current_url()).path
-    route_matches = path.startswith("/product/") and bool(product_id) and path == actual_path
+    route_matches = (
+        path.startswith("/product/") and bool(product_id) and path == actual_path
+    )
     rows = evidence.controls(
         ("PRODUCT_NAME", "PRICE", "DESCRIPTION", "QUANTITY", "ADD_TO_CART"),
         ("QUANTITY", "ADD_TO_CART"),
     )
     rows.extend(
         [
-            compare("Configured product name", product, state.text),
+            compare("Configured product name", product, name),
             rules.match(
                 "Selected product route",
                 path,
@@ -154,7 +184,9 @@ def prepare_product(
         else ()
     )
     evidence.checkpoint("Configured product is ready to buy", rows, network)
-    expected = rules.OrderExpectation.from_price(evidence.observe("PRICE").text, settings.quantity)
+    expected = rules.OrderExpectation.from_price(
+        evidence.observe("PRICE").text, settings.quantity
+    )
     evidence.fill("QUANTITY", str(expected.quantity))
     marker = evidence.marker()
     evidence.click("ADD_TO_CART", "Add configured product to cart")

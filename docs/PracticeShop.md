@@ -17,4 +17,6 @@ Căutarea păstrează un termen JSON explicit gol. Suma urmează imediat după s
 
 Setează `ATF_SHOP_PRODUCT_NAME` la numele exact al unui produs în stoc înainte de calificare. Păstrează produsul și cantitatea pe ambele motoare și consemnează identitatea în dovada rulării.
 
+Titlul produsului și eticheta ECO sunt citite separat. Numele rămâne o comparație exactă, iar ruta și identitatea din API se verifică în continuare.
+
 [Cazuri și pași](../src/atf_py/shop/__init__.py) · [Comparații de aplicație](../src/atf_py/shop/contracts.py)

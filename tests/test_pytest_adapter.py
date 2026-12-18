@@ -4,11 +4,34 @@ import pytest
 from selenium.webdriver.remote.webdriver import WebDriver as RemoteWebDriver
 
 from atf_py.core import Configuration
-from atf_py.governance import _validate_release_phases
+from atf_py.governance import PYTEST_RUN_ID, _validate_release_phases
 from atf_py.playwright import PlaywrightBrowser
-from atf_py.pytest_adapter import _RUN, _SOURCE, execute, pytest_sessionfinish
+from atf_py.pytest_adapter import (
+    _RUN,
+    _SOURCE,
+    audited_case,
+    execute,
+    pytest_sessionfinish,
+)
 from atf_py.reporting import CaseIdentity
 from atf_py.selenium import SeleniumBrowser, _OwnedChromeDriver
+
+
+def test_audited_owner_records_the_report_identity_once(monkeypatch, tmp_path):
+    marks = []
+    path = tmp_path / "playwright-original-run" / "extent-report.html"
+    monkeypatch.setattr(
+        "atf_py.pytest_adapter.Report", lambda *_: SimpleNamespace(path=path)
+    )
+    config = SimpleNamespace(
+        stash={_SOURCE: {"selection": "shop"}}, getoption=lambda _: True
+    )
+    request = SimpleNamespace(config=config)
+    for _ in range(2):
+        audited_case.__wrapped__(
+            request, None, lambda name, value: marks.append((name, value))
+        )
+    assert marks == [(PYTEST_RUN_ID, path.parent.name)]
 
 
 @pytest.mark.parametrize("stage", ["prepare", "body"])
@@ -37,11 +60,16 @@ def test_only_the_test_body_can_skip_an_owned_invocation(stage):
     browser.description = "Component"
     browser.timeout = 1
     browser.driver = SimpleNamespace(
-        quit=lambda: observed.append("browser-closed"), get_screenshot_as_png=lambda: b""
+        quit=lambda: observed.append("browser-closed"),
+        get_screenshot_as_png=lambda: b"",
     )
-    browser.profile = SimpleNamespace(cleanup=lambda: observed.append("profile-cleaned"))
+    browser.profile = SimpleNamespace(
+        cleanup=lambda: observed.append("profile-cleaned")
+    )
     setup_skip = stage == "prepare"
-    with pytest.raises(RuntimeError if setup_skip else pytest.skip.Exception) as recorded:
+    with pytest.raises(
+        RuntimeError if setup_skip else pytest.skip.Exception
+    ) as recorded:
         execute(
             Configuration.load(),
             report,
@@ -53,10 +81,19 @@ def test_only_the_test_body_can_skip_an_owned_invocation(stage):
     if setup_skip:
         assert isinstance(recorded.value.__cause__, pytest.skip.Exception)
     assert ("failure" if setup_skip else "skip") in observed
-    assert observed[-5:] == ["cleanup", "browser-closed", "profile-cleaned", "released", "finish"]
+    assert observed[-5:] == [
+        "cleanup",
+        "browser-closed",
+        "profile-cleaned",
+        "released",
+        "finish",
+    ]
     assert len(invocations) == 1
     assert invocations[0]["releaseStatus"] == "RELEASED"
-    assert all(invocations[0][phase] >= 0 for phase in ("acquireMillis", "prepareMillis", "releaseMillis"))
+    assert all(
+        invocations[0][phase] >= 0
+        for phase in ("acquireMillis", "prepareMillis", "releaseMillis")
+    )
     assert [row["phase"] for row in invocations[0]["releasePhases"]] == [
         "webdriver-quit",
         "profile-cleanup",
@@ -84,9 +121,13 @@ def test_selenium_attempts_and_measures_profile_cleanup_after_a_driver_failure()
         ("webdriver-quit", "FAILED"),
         ("profile-cleanup", "FAILED"),
     ]
-    _validate_release_phases([{"releaseStatus": "FAILED", "releasePhases": phases}], "selenium")
+    _validate_release_phases(
+        [{"releaseStatus": "FAILED", "releasePhases": phases}], "selenium"
+    )
     with pytest.raises(ValueError, match="REPORT-LIFECYCLE"):
-        _validate_release_phases([{"releaseStatus": "RELEASED", "releasePhases": phases}], "selenium")
+        _validate_release_phases(
+            [{"releaseStatus": "RELEASED", "releasePhases": phases}], "selenium"
+        )
 
 
 def test_selenium_records_a_failed_w3c_quit_and_releases_owned_resources(monkeypatch):
@@ -134,12 +175,18 @@ def test_playwright_measures_every_release_after_a_context_failure(monkeypatch):
         new_cdp_session=lambda _: SimpleNamespace(on=lambda *_: None),
     )
     browser = SimpleNamespace(
-        version="component", new_context=lambda **_: context, close=lambda: observed.append("browser")
+        version="component",
+        new_context=lambda **_: context,
+        close=lambda: observed.append("browser"),
     )
     runtime = SimpleNamespace(
-        chromium=SimpleNamespace(launch=lambda **_: browser), stop=lambda: observed.append("runtime")
+        chromium=SimpleNamespace(launch=lambda **_: browser),
+        stop=lambda: observed.append("runtime"),
     )
-    monkeypatch.setattr("atf_py.playwright.sync_playwright", lambda: SimpleNamespace(start=lambda: runtime))
+    monkeypatch.setattr(
+        "atf_py.playwright.sync_playwright",
+        lambda: SimpleNamespace(start=lambda: runtime),
+    )
     owned = PlaywrightBrowser(Configuration.load())
     with pytest.raises(RuntimeError, match="Context failed"):
         owned.close()
@@ -150,7 +197,8 @@ def test_playwright_measures_every_release_after_a_context_failure(monkeypatch):
         ("playwright-stop", "COMPLETED"),
     ]
     _validate_release_phases(
-        [{"releaseStatus": "FAILED", "releasePhases": owned.release_phases}], "playwright"
+        [{"releaseStatus": "FAILED", "releasePhases": owned.release_phases}],
+        "playwright",
     )
 
 

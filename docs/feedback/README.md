@@ -5,14 +5,14 @@
 | ID | Prioritate | Responsabil | Observație și criteriu de închidere |
 | --- | --- | --- | --- |
 | <a id="shop-terminal-rendering"></a>PY-016 | P2 | [Shop](../testing/README.md) | Plata și confirmarea păstrează verdictul textual. Dovezile din port omit comparațiile de randare pentru cele două elemente pe care Java le verifică prin număr și arie. Verificarea de componentă păstrează ambele comparații în checkpointurile existente și respinge o observație cu arie zero. Fluxul UI consolidat le grupează în același checkpoint. [Implementare](../../src/atf_py/shop/checkout.py#L158) · [Reperul Java](https://github.com/crististefanita/atf_j8/blob/main_RO/atf-shop/src/main/java/com/atf/shop/flow/CheckoutStage.java#L119) |
-| PY-018 | P2 | [Guvernanță](../governance/Governance.md) | Compară așteptările și checkpointurile Playwright și Selenium după admiterea fiecărei rulări. Păstrează ordinea și verdictul. Normalizează identificatorii creați pentru o rulare. Proba de componentă respinge o așteptare modificată între două audituri valide. [Admiterea rapoartelor](../../src/atf_py/governance/__init__.py) |
-| PY-019 | P2 | [Guvernanță](../governance/Governance.md) | Păstrează identitatea raportului în XML-ul pytest. Manifestul leagă fișierele păstrate după rulare. Proba de componentă respinge XML-ul unei alte rulări cu aceeași selecție și aceleași verdicte. [Admiterea lotului](../../src/atf_py/governance/__init__.py) |
 
 ## Livrat
 
 | ID | Schimbare | Dovadă |
 |---|---|---|
 | <a id="shop-order-id-type"></a>PY-017 | Acceptă ID-ul textual nevid și respinge valori numerice sau booleene. | [Fixture de contract](../../tests/shop_acceptance.json) |
+| PY-018 | Compară checkpointurile ordonate ale celor două motoare după admiterea fiecărei rulări. | [Proba de paritate](../../tests/governance/test_shop_report_parity.py) |
+| PY-019 | Leagă XML-ul pytest de raport prin identitatea rulării. | [Probele runnerului](../../tests/test_pytest_adapter.py) · [Admiterea XML](../../tests/governance/test_shop_report_parity.py) |
 | PY-014 | Fixează verificatorul Java prin calea rezolvată și SHA-256. Respinge schimbarea lansatorului înaintea verificării native. | [Pilot RAG](../RAG.md) · [Probă de componentă](../../tests/governance/rag_pilot_proof.py) |
 | PY-013 | Adaugă pilotul opțional LangGraph, cu checkpoint persistent și revizia dovezilor native. | [Pilot RAG](../RAG.md) · [Probă de componentă](../../tests/governance/rag_pilot_proof.py) |
 | PY-012 | Aliniază documentația live cu contractele UI, Extent și RAG. Definește granița integrării opționale cu LangGraph. | [Catalog UI](../architecture/UI.md) · [Revizie RAG](../RAG.md) |
@@ -29,3 +29,19 @@
 | PY-005 | Reconciliază PNG-urile identice la primul punct de control care le-a capturat, unde Extent le inserează. | [Reconcilierea artefactelor](../Reporting.md) |
 | PY-006 | Păstrează observațiile URL în timpul redirecționării Playwright după înregistrare. | [Regresie pentru navigare](../../tests/test_contracts.py) |
 | PY-002 | Califică cele două componente native și toate cele șase scenarii Shop pe fiecare motor, după corecțiile de pornire și raportare pe Windows. | [Rapoarte Extent originale și recipise pytest](../../artifacts/reports/README.md) |
+
+## PY-SHOP-COMPONENTS-RO
+
+```yaml
+testChanges:
+  - id: PY-SHOP-COMPONENTS-RO
+    status: ACTIVE
+    base: 2ab998b2e0f9fbf931e2450d79bc03f1c836e14e
+    expires: 2027-01-08
+    reason: Aplică schimbarea Shop cerută și verifică exact căile protejate în selecția nativă.
+    proof: 'python -m pytest -o junit_family=xunit1 tests/governance/change_proof.py::test_accepts_reviewed_test_changes'
+    paths:
+      - tests/governance/test_shop_report_parity.py
+      - tests/test_product_name.py
+      - tests/test_pytest_adapter.py
+```
