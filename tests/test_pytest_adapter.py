@@ -20,17 +20,11 @@ from atf_py.selenium import SeleniumBrowser, _OwnedChromeDriver
 def test_audited_owner_records_the_report_identity_once(monkeypatch, tmp_path):
     marks = []
     path = tmp_path / "playwright-original-run" / "extent-report.html"
-    monkeypatch.setattr(
-        "atf_py.pytest_adapter.Report", lambda *_: SimpleNamespace(path=path)
-    )
-    config = SimpleNamespace(
-        stash={_SOURCE: {"selection": "shop"}}, getoption=lambda _: True
-    )
+    monkeypatch.setattr("atf_py.pytest_adapter.Report", lambda *_: SimpleNamespace(path=path))
+    config = SimpleNamespace(stash={_SOURCE: {"selection": "shop"}}, getoption=lambda _: True)
     request = SimpleNamespace(config=config)
     for _ in range(2):
-        audited_case.__wrapped__(
-            request, None, lambda name, value: marks.append((name, value))
-        )
+        audited_case.__wrapped__(request, None, lambda name, value: marks.append((name, value)))
     assert marks == [(PYTEST_RUN_ID, path.parent.name)]
 
 
@@ -63,13 +57,9 @@ def test_only_the_test_body_can_skip_an_owned_invocation(stage):
         quit=lambda: observed.append("browser-closed"),
         get_screenshot_as_png=lambda: b"",
     )
-    browser.profile = SimpleNamespace(
-        cleanup=lambda: observed.append("profile-cleaned")
-    )
+    browser.profile = SimpleNamespace(cleanup=lambda: observed.append("profile-cleaned"))
     setup_skip = stage == "prepare"
-    with pytest.raises(
-        RuntimeError if setup_skip else pytest.skip.Exception
-    ) as recorded:
+    with pytest.raises(RuntimeError if setup_skip else pytest.skip.Exception) as recorded:
         execute(
             Configuration.load(),
             report,
@@ -90,10 +80,7 @@ def test_only_the_test_body_can_skip_an_owned_invocation(stage):
     ]
     assert len(invocations) == 1
     assert invocations[0]["releaseStatus"] == "RELEASED"
-    assert all(
-        invocations[0][phase] >= 0
-        for phase in ("acquireMillis", "prepareMillis", "releaseMillis")
-    )
+    assert all(invocations[0][phase] >= 0 for phase in ("acquireMillis", "prepareMillis", "releaseMillis"))
     assert [row["phase"] for row in invocations[0]["releasePhases"]] == [
         "webdriver-quit",
         "profile-cleanup",
@@ -121,13 +108,9 @@ def test_selenium_attempts_and_measures_profile_cleanup_after_a_driver_failure()
         ("webdriver-quit", "FAILED"),
         ("profile-cleanup", "FAILED"),
     ]
-    _validate_release_phases(
-        [{"releaseStatus": "FAILED", "releasePhases": phases}], "selenium"
-    )
+    _validate_release_phases([{"releaseStatus": "FAILED", "releasePhases": phases}], "selenium")
     with pytest.raises(ValueError, match="REPORT-LIFECYCLE"):
-        _validate_release_phases(
-            [{"releaseStatus": "RELEASED", "releasePhases": phases}], "selenium"
-        )
+        _validate_release_phases([{"releaseStatus": "RELEASED", "releasePhases": phases}], "selenium")
 
 
 def test_selenium_records_a_failed_w3c_quit_and_releases_owned_resources(monkeypatch):
@@ -163,11 +146,18 @@ def test_selenium_records_a_failed_w3c_quit_and_releases_owned_resources(monkeyp
     ]
 
 
-def test_playwright_measures_every_release_after_a_context_failure(monkeypatch):
+@pytest.mark.parametrize("later_failure", [False, True])
+def test_playwright_measures_every_release_after_a_context_failure(monkeypatch, later_failure):
     observed = []
+    primary = RuntimeError("Context failed")
 
     def fail_context():
-        raise RuntimeError("Context failed")
+        raise primary
+
+    def close_browser():
+        observed.append("browser")
+        if later_failure:
+            raise RuntimeError("Browser failed")
 
     context = SimpleNamespace(
         close=fail_context,
@@ -177,7 +167,7 @@ def test_playwright_measures_every_release_after_a_context_failure(monkeypatch):
     browser = SimpleNamespace(
         version="component",
         new_context=lambda **_: context,
-        close=lambda: observed.append("browser"),
+        close=close_browser,
     )
     runtime = SimpleNamespace(
         chromium=SimpleNamespace(launch=lambda **_: browser),
@@ -188,18 +178,44 @@ def test_playwright_measures_every_release_after_a_context_failure(monkeypatch):
         lambda: SimpleNamespace(start=lambda: runtime),
     )
     owned = PlaywrightBrowser(Configuration.load())
-    with pytest.raises(RuntimeError, match="Context failed"):
+    with pytest.raises(RuntimeError, match="Context failed") as result:
         owned.close()
+    owned.close()
+    assert result.value is primary
+    assert getattr(primary, "__notes__", []) == (["browser-close: Browser failed"] if later_failure else [])
     assert observed == ["browser", "runtime"]
     assert [(row["phase"], row["status"]) for row in owned.release_phases] == [
         ("context-close", "FAILED"),
-        ("browser-close", "COMPLETED"),
+        ("browser-close", "FAILED" if later_failure else "COMPLETED"),
         ("playwright-stop", "COMPLETED"),
     ]
     _validate_release_phases(
         [{"releaseStatus": "FAILED", "releasePhases": owned.release_phases}],
         "playwright",
     )
+
+
+def test_playwright_applies_the_launch_budget_and_preserves_a_failed_launch(monkeypatch):
+    launch_options = []
+    primary = RuntimeError("Launch failed")
+
+    def launch(**options):
+        launch_options.append(options)
+        raise primary
+
+    def stop():
+        raise RuntimeError("Driver stop failed")
+
+    runtime = SimpleNamespace(chromium=SimpleNamespace(launch=launch), stop=stop)
+    monkeypatch.setattr("atf_py.playwright.sync_playwright", lambda: SimpleNamespace(start=lambda: runtime))
+    config = Configuration.load(overrides={"ui.timeout.seconds": "7"})
+
+    with pytest.raises(RuntimeError, match="Launch failed") as result:
+        PlaywrightBrowser(config)
+
+    assert launch_options[0]["timeout"] == 7000
+    assert result.value is primary
+    assert primary.__notes__ == ["playwright-stop: Driver stop failed"]
 
 
 @pytest.mark.parametrize("owned", [False, True])

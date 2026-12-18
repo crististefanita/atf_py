@@ -55,9 +55,11 @@ To verify an archived run against its source, use the producing commit from the 
 
 The governance suite compares the two providers' business evidence. A successful audited session requires a runner invocation for every selected pytest item.
 
-The lifecycle measures Selenium WebDriver shutdown and profile cleanup separately. For Playwright it measures context close, browser close and runtime stop.
+The lifecycle measures Selenium WebDriver shutdown and profile cleanup separately. Playwright releases the context, browser and runtime in that order. The first failure remains the verdict and later failures carry their phase as notes. The configured UI timeout applies to browser launch and page actions.
 
 Each phase records its duration and outcome. Archived runs retain their aggregate release measurement.
+
+For a long `browser-close`, repeat the [local browser component](testing/README.md) with `DEBUG=pw:browser`. Compare the close request, the driver's process-exit event and the end of temporary-directory cleanup. The lifecycle identifies the slow call and the trace shows where that call spent its time.
 
 Selenium closes the session with W3C quit, confirms the local driver has exited and then removes the temporary profile. Pytest retains a failed quit and records any additional cleanup error.
 
