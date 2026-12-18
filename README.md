@@ -52,7 +52,7 @@ flowchart LR
 | Python 3.13 și uv | Pachet instalabil și dependențe blocate |
 | pytest | Selecție, faze și verdict nativ |
 | Playwright · Selenium | Chromium și Chrome desktop |
-| Java 21 · Maven · Extent j31 | Punte locală și HTML auditabil |
+| Java 21 · Maven · [Publicația Reporting](lib/README.md) | Punte locală și HTML auditabil |
 | Governance Kit g19 și Ruff | Reguli de documentație și calitate Python |
 | LangGraph și SQLite | Checkpoint opțional și reluarea reviziei |
 

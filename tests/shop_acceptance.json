@@ -57,6 +57,18 @@
       "accepted": false
     },
     {
+      "orderId": true,
+      "cart": "cart-a",
+      "invoice": "INV-123",
+      "accepted": false
+    },
+    {
+      "orderId": 123,
+      "cart": "cart-a",
+      "invoice": "INV-123",
+      "accepted": false
+    },
+    {
       "orderId": "order-a",
       "cart": "cart-b",
       "invoice": "INV-123",

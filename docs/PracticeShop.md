@@ -13,4 +13,6 @@ Plata este demo. Prețul unitar observat înainte de adăugare și cantitatea co
 
 Traseele cu dovezi exclusiv UI pot folosi trafic pentru sincronizare. Contul existent se pregătește separat și rămâne local.
 
+Căutarea păstrează un termen JSON explicit gol. Suma urmează imediat după semnul dolarului. Comanda cere un ID textual nevid. [Probele de contract pytest](../tests/test_contracts.py)
+
 [Cazuri și pași](../src/atf_py/shop/__init__.py) · [Comparații de aplicație](../src/atf_py/shop/contracts.py)
