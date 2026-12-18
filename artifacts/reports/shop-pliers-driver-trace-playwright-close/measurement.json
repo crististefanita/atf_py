@@ -1,0 +1,355 @@
+{
+  "scope": "Original Shop Playwright selections for one shared Pliers fixture and fresh accounts",
+  "browserSha256": "4b1329067f1aff5e187ddee67383f26281951f6435569cd5129659b7b429d521",
+  "trace": "Relative driver event times use the pw:browser wall clock. Native release durations use each runtime's monotonic clock.",
+  "historical": {
+    "pythonBrowserCloseMillis": 250357.9545,
+    "driverTraceAvailable": false
+  },
+  "runs": {
+    "atf_j8": {
+      "sourceRevision": "c51a05700dad0bbb9f044450f788f0f77e75e670",
+      "browserVersion": "159.0.8154.112",
+      "runId": "playwright-20261218-202721118-76aa101a",
+      "capturedVia": "native.log",
+      "traceInputSha256": {
+        "native.log": "8a7538ec509487ed6ab7c4b1e36a13cb1994229ed373141903056e28b1f4eadc"
+      },
+      "lifecycleSha256": "4f11a3ab5ad6453c3e064acf464d6e95a7c3c7ba57d123934f45a8d131830681",
+      "invocations": [
+        {
+          "identity": "com.atf.shop.ui.CatalogUiIT#selectedProductKeepsItsIdentityOnTheDetailPage",
+          "releaseMillis": 3234.8686,
+          "driverTimelineMillis": {
+            "closeRequested": 0,
+            "processExitObserved": 2952,
+            "directoryCleanupStarted": 2952,
+            "directoryCleanupFinished": 3033,
+            "gracefulCloseReturned": 3033,
+            "directoryCleanupMillis": 81
+          },
+          "processExitCode": 0,
+          "processSignal": null,
+          "directoryCleanupErrors": []
+        },
+        {
+          "identity": "com.atf.shop.ui.ShopAuthenticatedUiIT#existingAccountCanCompletePurchase",
+          "releaseMillis": 6123.7422,
+          "driverTimelineMillis": {
+            "closeRequested": 0,
+            "processExitObserved": 5767,
+            "directoryCleanupStarted": 5767,
+            "directoryCleanupFinished": 5941,
+            "gracefulCloseReturned": 5941,
+            "directoryCleanupMillis": 174
+          },
+          "processExitCode": 0,
+          "processSignal": null,
+          "directoryCleanupErrors": []
+        },
+        {
+          "identity": "com.atf.shop.ui.ShopNewAccountUiIT#newAccountCanCompletePurchase",
+          "releaseMillis": 20723.4729,
+          "driverTimelineMillis": {
+            "closeRequested": 0,
+            "processExitObserved": 15911,
+            "directoryCleanupStarted": 15912,
+            "directoryCleanupFinished": 16022,
+            "gracefulCloseReturned": 16022,
+            "directoryCleanupMillis": 110
+          },
+          "processExitCode": 0,
+          "processSignal": null,
+          "directoryCleanupErrors": []
+        },
+        {
+          "identity": "com.atf.shop.ui.ShopPurchaseUiIT#configuredGuestCanCompletePurchase",
+          "releaseMillis": 4005.391901,
+          "driverTimelineMillis": {
+            "closeRequested": 0,
+            "processExitObserved": 3665,
+            "directoryCleanupStarted": 3666,
+            "directoryCleanupFinished": 3778,
+            "gracefulCloseReturned": 3779,
+            "directoryCleanupMillis": 112
+          },
+          "processExitCode": 0,
+          "processSignal": null,
+          "directoryCleanupErrors": []
+        },
+        {
+          "identity": "com.atf.shop.ui.ShopSingleFlowUiIT#configuredGuestCompletesOneUiOnlyFlow",
+          "releaseMillis": 5392.7105,
+          "driverTimelineMillis": {
+            "closeRequested": 0,
+            "processExitObserved": 5090,
+            "directoryCleanupStarted": 5090,
+            "directoryCleanupFinished": 5229,
+            "gracefulCloseReturned": 5230,
+            "directoryCleanupMillis": 139
+          },
+          "processExitCode": 0,
+          "processSignal": null,
+          "directoryCleanupErrors": []
+        },
+        {
+          "identity": "com.atf.shop.ui.ShopUiOnlyPurchaseUiIT#configuredGuestCanCompletePurchaseWithUiEvidenceOnly",
+          "releaseMillis": 4872.1544,
+          "driverTimelineMillis": {
+            "closeRequested": 0,
+            "processExitObserved": 4702,
+            "directoryCleanupStarted": 4702,
+            "directoryCleanupFinished": 4754,
+            "gracefulCloseReturned": 4754,
+            "directoryCleanupMillis": 52
+          },
+          "processExitCode": 0,
+          "processSignal": null,
+          "directoryCleanupErrors": []
+        }
+      ],
+      "hostCpu": {
+        "cadenceSeconds": 5,
+        "samplesDuringObservedClose": 6,
+        "meanPercent": 99.7,
+        "maxPercent": 100.0
+      }
+    },
+    "atf_py": {
+      "sourceRevision": "86976383fef6563875c35352897fd84c558e438f",
+      "browserVersion": "159.0.8154.112",
+      "runId": "playwright-b3d819e7-daca-4a24-b382-f9a51596364e",
+      "capturedVia": "native.log",
+      "traceInputSha256": {
+        "native.log": "0c79f7c39ef4e3ffdf2a9fbf6df664c4a75b251080db23a86a2b306f45c9c463"
+      },
+      "lifecycleSha256": "f71e81ab0d69d32580f2281331fcaa78d71e1462222e51da537bdf396ca884bf",
+      "invocations": [
+        {
+          "identity": "atf.shop.CatalogUiIT#selectedProductKeepsItsIdentityOnTheDetailPage",
+          "releaseMillis": 22475.6767,
+          "driverTimelineMillis": {
+            "closeRequested": 0,
+            "processExitObserved": 22277,
+            "directoryCleanupStarted": 22277,
+            "directoryCleanupFinished": 22349,
+            "gracefulCloseReturned": 22349,
+            "directoryCleanupMillis": 72
+          },
+          "processExitCode": 0,
+          "processSignal": null,
+          "directoryCleanupErrors": [],
+          "browserCloseMillis": 22352.2051
+        },
+        {
+          "identity": "atf.shop.ShopPurchaseUiIT#configuredGuestCanCompletePurchase",
+          "releaseMillis": 2010.6378,
+          "driverTimelineMillis": {
+            "closeRequested": 0,
+            "processExitObserved": 1772,
+            "directoryCleanupStarted": 1773,
+            "directoryCleanupFinished": 1849,
+            "gracefulCloseReturned": 1850,
+            "directoryCleanupMillis": 76
+          },
+          "processExitCode": 0,
+          "processSignal": null,
+          "directoryCleanupErrors": [],
+          "browserCloseMillis": 1857.7868
+        },
+        {
+          "identity": "atf.shop.ShopUiOnlyPurchaseUiIT#configuredGuestCanCompletePurchaseWithUiEvidenceOnly",
+          "releaseMillis": 2581.4044,
+          "driverTimelineMillis": {
+            "closeRequested": 0,
+            "processExitObserved": 2359,
+            "directoryCleanupStarted": 2360,
+            "directoryCleanupFinished": 2436,
+            "gracefulCloseReturned": 2436,
+            "directoryCleanupMillis": 76
+          },
+          "processExitCode": 0,
+          "processSignal": null,
+          "directoryCleanupErrors": [],
+          "browserCloseMillis": 2439.7432
+        },
+        {
+          "identity": "atf.shop.ShopSingleFlowUiIT#configuredGuestCompletesOneUiOnlyFlow",
+          "releaseMillis": 17571.0048,
+          "driverTimelineMillis": {
+            "closeRequested": 0,
+            "processExitObserved": 17054,
+            "directoryCleanupStarted": 17055,
+            "directoryCleanupFinished": 17223,
+            "gracefulCloseReturned": 17223,
+            "directoryCleanupMillis": 168
+          },
+          "processExitCode": 0,
+          "processSignal": null,
+          "directoryCleanupErrors": [],
+          "browserCloseMillis": 17256.5241
+        },
+        {
+          "identity": "atf.shop.ShopNewAccountUiIT#newAccountCanCompletePurchase",
+          "releaseMillis": 3634.8121,
+          "driverTimelineMillis": {
+            "closeRequested": 0,
+            "processExitObserved": 3097,
+            "directoryCleanupStarted": 3099,
+            "directoryCleanupFinished": 3220,
+            "gracefulCloseReturned": 3221,
+            "directoryCleanupMillis": 121
+          },
+          "processExitCode": 0,
+          "processSignal": null,
+          "directoryCleanupErrors": [],
+          "browserCloseMillis": 3231.0188
+        },
+        {
+          "identity": "atf.shop.ShopAuthenticatedUiIT#existingAccountCanCompletePurchase",
+          "releaseMillis": 3160.4123,
+          "driverTimelineMillis": {
+            "closeRequested": 0,
+            "processExitObserved": 2876,
+            "directoryCleanupStarted": 2877,
+            "directoryCleanupFinished": 2973,
+            "gracefulCloseReturned": 2973,
+            "directoryCleanupMillis": 96
+          },
+          "processExitCode": 0,
+          "processSignal": null,
+          "directoryCleanupErrors": [],
+          "browserCloseMillis": 2976.3932
+        }
+      ],
+      "hostCpu": {
+        "cadenceSeconds": 5,
+        "samplesDuringObservedClose": 11,
+        "meanPercent": 100.0,
+        "maxPercent": 100.0
+      }
+    }
+  },
+  "interruptedAttempts": [
+    {
+      "scope": "Overlapping Java and Python Playwright selections interrupted by a VM restart",
+      "status": "INTERRUPTED",
+      "hostCpu": {
+        "cadenceSeconds": 5,
+        "samplesDuringObservedClose": 5,
+        "meanPercent": 100.0,
+        "maxPercent": 100.0
+      },
+      "lastObservedClose": {
+        "atf_j8": {
+          "traceInputSha256": "26207999e7b80a15598a2d7e034611195acb38ee13544f16a22d9fac0f24c0e0",
+          "lastObservedBrowser": 1,
+          "driverTimelineMillis": {
+            "closeRequested": 0
+          },
+          "processExitObserved": false,
+          "directoryCleanupObserved": false,
+          "completedClosesBeforeInterruption": []
+        },
+        "atf_py": {
+          "traceInputSha256": "15840d41cb5efec7185946e8146526144b175b46779d7642bf111a9f7c0155c4",
+          "lastObservedBrowser": 1,
+          "driverTimelineMillis": {
+            "closeRequested": 0,
+            "killRequested": 22818,
+            "forceKillAttempted": 22819
+          },
+          "processExitObserved": false,
+          "directoryCleanupObserved": false,
+          "completedClosesBeforeInterruption": []
+        }
+      }
+    },
+    {
+      "scope": "Serial Playwright selection interrupted by a VM restart",
+      "status": "INTERRUPTED",
+      "hostCpu": {
+        "cadenceSeconds": 5,
+        "samplesDuringObservedClose": 44,
+        "meanPercent": 100.0,
+        "maxPercent": 100.0
+      },
+      "lastObservedClose": {
+        "atf_j8": {
+          "traceInputSha256": "6e0b46999d5989ac023ac85d1c6054fc18f4e9bbcb1f99a4dd638cbbc700168e",
+          "lastObservedBrowser": 6,
+          "driverTimelineMillis": {
+            "closeRequested": 0,
+            "killRequested": 29931,
+            "forceKillAttempted": 29944
+          },
+          "processExitObserved": false,
+          "directoryCleanupObserved": false,
+          "completedClosesBeforeInterruption": [
+            {
+              "browserOrdinal": 1,
+              "driverTimelineMillis": {
+                "closeRequested": 0,
+                "processExitObserved": 1117,
+                "directoryCleanupStarted": 1117,
+                "directoryCleanupFinished": 1200,
+                "gracefulCloseReturned": 1201
+              },
+              "directoryCleanupMillis": 83
+            },
+            {
+              "browserOrdinal": 2,
+              "driverTimelineMillis": {
+                "closeRequested": 0,
+                "killRequested": 30026,
+                "forceKillAttempted": 30037,
+                "processExitObserved": 39479,
+                "directoryCleanupStarted": 39480,
+                "directoryCleanupFinished": 40166,
+                "gracefulCloseReturned": 40171
+              },
+              "directoryCleanupMillis": 686
+            },
+            {
+              "browserOrdinal": 3,
+              "driverTimelineMillis": {
+                "closeRequested": 0,
+                "killRequested": 30119,
+                "forceKillAttempted": 30126,
+                "processExitObserved": 46180,
+                "directoryCleanupStarted": 46194,
+                "directoryCleanupFinished": 52221,
+                "gracefulCloseReturned": 52224
+              },
+              "directoryCleanupMillis": 6027
+            },
+            {
+              "browserOrdinal": 4,
+              "driverTimelineMillis": {
+                "closeRequested": 0,
+                "killRequested": 30093,
+                "forceKillAttempted": 30100,
+                "processExitObserved": 75909,
+                "directoryCleanupStarted": 75933,
+                "directoryCleanupFinished": 76422,
+                "gracefulCloseReturned": 76422
+              },
+              "directoryCleanupMillis": 489
+            },
+            {
+              "browserOrdinal": 5,
+              "driverTimelineMillis": {
+                "closeRequested": 0,
+                "processExitObserved": 28754,
+                "directoryCleanupStarted": 28775,
+                "directoryCleanupFinished": 29262,
+                "gracefulCloseReturned": 29264
+              },
+              "directoryCleanupMillis": 487
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
