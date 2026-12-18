@@ -68,12 +68,15 @@ class ShopSettings:
             )
         }
         api = http_url(os.environ.get("ATF_SHOP_API_URL", needed("api.url")), "shop.api.url")
+        product = os.environ.get("ATF_SHOP_PRODUCT_NAME", needed("product.name")).strip()
+        if not product:
+            raise ValueError("Shop product name must contain text.")
         url = urlsplit(api)
         if url.scheme != "https" or url.path not in {"", "/"} or url.query:
             raise ValueError("shop.api.url must be a credential-free HTTPS origin.")
         return cls(
             api,
-            needed("product.name"),
+            product,
             quantity,
             needed("payment.method"),
             guest,

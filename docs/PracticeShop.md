@@ -15,4 +15,6 @@ UI evidence paths can use traffic for synchronization. The existing account is p
 
 Search preserves an explicit empty JSON query. The amount follows the dollar sign directly. Orders require a nonblank JSON string ID. [pytest contract checks](../tests/test_contracts.py)
 
+Set `ATF_SHOP_PRODUCT_NAME` to the exact name of an in-stock purchase product before qualification. Keep that product and quantity for both engines and record the selected identity with the original results.
+
 [Cases and steps](../src/atf_py/shop/__init__.py) · [Application comparisons](../src/atf_py/shop/contracts.py)
