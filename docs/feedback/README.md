@@ -38,7 +38,7 @@ testChanges:
     base: d51445cbc2cd93a3df49f903052d47422814802a
     expires: 2027-01-08
     reason: Aplică remedierea aprobată a contractului Shop și verifică prin poarta nativă căile protejate declarate.
-    proof: 'uv run --locked python -m pytest -o junit_family=xunit1 tests/governance/change_proof.py::test_accepts_reviewed_test_changes'
+    proof: 'python -m pytest -o junit_family=xunit1 tests/governance/change_proof.py::test_accepts_reviewed_test_changes'
     paths:
       - tests/shop_acceptance.json
 ```
