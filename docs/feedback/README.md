@@ -29,19 +29,3 @@
 | PY-005 | Reconciliază PNG-urile identice la primul punct de control care le-a capturat, unde Extent le inserează. | [Reconcilierea artefactelor](../Reporting.md) |
 | PY-006 | Păstrează observațiile URL în timpul redirecționării Playwright după înregistrare. | [Regresie pentru navigare](../../tests/test_contracts.py) |
 | PY-002 | Califică cele două componente native și toate cele șase scenarii Shop pe fiecare motor, după corecțiile de pornire și raportare pe Windows. | [Rapoarte Extent originale și recipise pytest](../../artifacts/reports/README.md) |
-
-## PY-SHOP-COMPONENTS-RO
-
-```yaml
-testChanges:
-  - id: PY-SHOP-COMPONENTS-RO
-    status: ACTIVE
-    base: 2ab998b2e0f9fbf931e2450d79bc03f1c836e14e
-    expires: 2027-01-08
-    reason: Aplică schimbarea Shop cerută și verifică exact căile protejate în selecția nativă.
-    proof: 'python -m pytest -o junit_family=xunit1 tests/governance/change_proof.py::test_accepts_reviewed_test_changes'
-    paths:
-      - tests/governance/test_shop_report_parity.py
-      - tests/test_product_name.py
-      - tests/test_pytest_adapter.py
-```
