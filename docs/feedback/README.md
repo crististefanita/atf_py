@@ -27,3 +27,20 @@
 | PY-005 | Reconcile identical PNGs at their first authored checkpoint, where Extent embeds them. | [Artifact reconciliation](../Reporting.md) |
 | PY-006 | Preserve URL observations during Playwright registration redirects. | [Navigation regression](../../tests/test_contracts.py) |
 | PY-002 | Qualify both native browser components and all six Shop scenarios on each engine after Windows startup and reporting repairs. | [Original Extent reports and pytest receipts](../../artifacts/reports/README.md) |
+
+<details>
+<summary><strong>Shop contract parity approval</strong></summary>
+
+```yaml
+testChanges:
+  - id: PY-SHOP-PARITY-EN
+    status: ACTIVE
+    base: 705b6d0c9322634f382ee1c7cca346a6ec6d5622
+    expires: 2027-01-08
+    reason: Apply the approved Shop contract repair and run the existing native gate for its exact protected paths.
+    proof: 'uv run --locked python -m pytest -o junit_family=xunit1 tests/governance/change_proof.py::test_accepts_reviewed_test_changes'
+    paths:
+      - tests/shop_acceptance.json
+```
+
+</details>

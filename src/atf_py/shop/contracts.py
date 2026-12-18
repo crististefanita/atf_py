@@ -53,9 +53,9 @@ def invoice(confirmation: str) -> str:
 
 def money(name: str, expected: int, observed: str) -> Comparison:
     value = observed.strip()
-    return match(
-        name, "$" + amount(expected), observed, value.startswith("$") and cents(value[1:]) == expected
-    )
+    price = value[1:]
+    accepted = value.startswith("$") and price == price.lstrip() and cents(price) == expected
+    return match(name, "$" + amount(expected), observed, accepted)
 
 
 def _object(raw: str) -> dict:
@@ -94,7 +94,10 @@ def is_product_detail(row: Exchange, product_id: str) -> bool:
 
 
 def search(row: Exchange, name: str, identity: str) -> NetworkValidation:
-    query = _object(row.request_json).get("q") or parse_qs(urlsplit(row.url).query).get("q", [""])[0]
+    query = _object(row.request_json).get("q")
+    if query is None:
+        parameters = parse_qs(urlsplit(row.url).query, keep_blank_values=True)
+        query = parameters.get("q", [""])[0]
     found = any(
         item.get("id") == identity and item.get("name") == name
         for item in _rows(_object(row.response_json), "data")
@@ -115,8 +118,8 @@ def product(row: Exchange, name: str, identity: str) -> NetworkValidation:
     detail = _object(row.response_json)
     return _validation(
         row,
-        compare("API product name", name, detail.get("name")),
         compare("API product id", identity, detail.get("id")),
+        compare("API product name", name, detail.get("name")),
     )
 
 
@@ -161,7 +164,7 @@ def cart_state(row: Exchange, identity: str, quantity: int) -> NetworkValidation
         and entry["quantity"] == quantity
         for entry in _rows(_object(row.response_json), "cart_items")
     )
-    expected = f"{identity} x {quantity}"
+    expected = f"{identity} quantity={quantity}"
     return _validation(
         row,
         match(
@@ -190,16 +193,23 @@ def payment(row: Exchange, configured: str) -> NetworkValidation:
 def order(row: Exchange, confirmation: str, expected: OrderExpectation, cart: str) -> NetworkValidation:
     body = _object(row.response_json)
     invoice_number = body.get("invoice_number", "")
-    order_id, total = body.get("id"), body.get("total")
+    order_id = body.get("id")
+    order_id = order_id if isinstance(order_id, str) else ""
+    total = body.get("total")
     return _validation(
         row,
         match(
             "API order id",
-            "non-empty",
+            "nonblank text",
             order_id,
-            isinstance(order_id, (str, int, float)) and bool(str(order_id).strip()),
+            bool(order_id.strip()),
         ),
-        match("API invoice number", "non-empty", invoice_number, bool(invoice_number)),
+        match(
+            "API invoice number",
+            "nonblank text",
+            invoice_number,
+            isinstance(invoice_number, str) and bool(invoice_number.strip()),
+        ),
         compare("UI/API invoice correlation", invoice_number, invoice(confirmation)),
         match(
             "API order total",

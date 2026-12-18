@@ -52,7 +52,7 @@ flowchart LR
 | Python 3.13 and uv | Installable package and locked dependencies |
 | pytest | Selection, phases and native verdict |
 | Playwright · Selenium | Desktop Chromium and Chrome |
-| Java 21 · Maven · Extent j31 | Local bridge and auditable HTML |
+| Java 21 · Maven · [Reporting publication](lib/README.md) | Local bridge and auditable HTML |
 | Governance Kit g19 and Ruff | Documentation and Python quality rules |
 | LangGraph and SQLite | Optional review checkpoint and resume |
 

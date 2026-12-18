@@ -13,4 +13,6 @@ Payment is a demo operation. The unit price observed before adding and the confi
 
 UI evidence paths can use traffic for synchronization. The existing account is prepared separately and stays local.
 
+Search preserves an explicit empty JSON query. The amount follows the dollar sign directly. Orders require a nonblank JSON string ID. [pytest contract checks](../tests/test_contracts.py)
+
 [Cases and steps](../src/atf_py/shop/__init__.py) · [Application comparisons](../src/atf_py/shop/contracts.py)
