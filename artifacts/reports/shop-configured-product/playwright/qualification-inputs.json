@@ -1,0 +1,12 @@
+{
+  "sourceRevision": "00bc0706d8eef43624a4bfab3f7a911579e871e1",
+  "engine": "playwright",
+  "runId": "playwright-489372e7-3b2a-4f86-a535-08576f4ba834",
+  "application": "https://practicesoftwaretesting.com",
+  "product": "Mini Screwdriver",
+  "productId": "01MA4Q8A8HXCSNWYGTAK4S3T6W",
+  "unitPrice": 13.96,
+  "quantity": 2,
+  "independentPurchaseObservations": 5,
+  "accountIdentitySha256": "07d705479a2028cc194e5cc315fe268071599c50c7988e795afbf0412a9480ae"
+}

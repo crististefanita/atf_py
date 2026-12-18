@@ -11,6 +11,19 @@ Download the Extent report from the [Shop results](#shop-pliers-flow-parity) and
 - **API evidence.** In scenarios with API checks, read the browser request, response and the comparisons made on them.
 - **Verdict.** Match the scenario class in Audit JSON to the bracketed identifier in pytest XML. Audit JSON also preserves the steps and comparisons in order.
 
+<a id="shop-configured-product"></a>
+
+## Shop with a configured product
+
+The six scenarios passed on each engine. Purchases used two in-stock Mini Screwdrivers. Each engine used a fresh synthetic account and passed source verification.
+
+[Run manifest](shop-configured-product/manifest.json)
+
+| Engine | Report | Native result | Audit and timing |
+| --- | --- | --- | --- |
+| Playwright · 6/6 | [Extent](shop-configured-product/playwright/playwright-489372e7-3b2a-4f86-a535-08576f4ba834/extent-report.html) | [pytest XML](shop-configured-product/playwright/playwright-489372e7-3b2a-4f86-a535-08576f4ba834/pytest.xml) | [Audit JSON](shop-configured-product/playwright/playwright-489372e7-3b2a-4f86-a535-08576f4ba834/audit.json) · [Lifecycle](shop-configured-product/playwright/playwright-489372e7-3b2a-4f86-a535-08576f4ba834/lifecycle.json) |
+| Selenium · 6/6 | [Extent](shop-configured-product/selenium/selenium-6b70ab65-fe15-4ee2-b79c-f5c404aeb12c/extent-report.html) | [pytest XML](shop-configured-product/selenium/selenium-6b70ab65-fe15-4ee2-b79c-f5c404aeb12c/pytest.xml) | [Audit JSON](shop-configured-product/selenium/selenium-6b70ab65-fe15-4ee2-b79c-f5c404aeb12c/audit.json) · [Lifecycle](shop-configured-product/selenium/selenium-6b70ab65-fe15-4ee2-b79c-f5c404aeb12c/lifecycle.json) |
+
 <a id="shop-pliers-flow-parity"></a>
 
 ## Shop flow qualification
