@@ -29,3 +29,17 @@
 | PY-005 | Reconciliază PNG-urile identice la primul punct de control care le-a capturat, unde Extent le inserează. | [Reconcilierea artefactelor](../Reporting.md) |
 | PY-006 | Păstrează observațiile URL în timpul redirecționării Playwright după înregistrare. | [Regresie pentru navigare](../../tests/test_contracts.py) |
 | PY-002 | Califică cele două componente native și toate cele șase scenarii Shop pe fiecare motor, după corecțiile de pornire și raportare pe Windows. | [Rapoarte Extent originale și recipise pytest](../../artifacts/reports/README.md) |
+
+## PY-PLAYWRIGHT-RELEASE-FINAL-RO
+
+```yaml
+testChanges:
+  - id: PY-PLAYWRIGHT-RELEASE-FINAL-RO
+    status: ACTIVE
+    base: d44e4b1d25588db24555e37550f8a41c8cfea9b0
+    expires: 2027-01-08
+    reason: Verifică la nivel de componentă ordinea eliberării și păstrarea primei erori Playwright.
+    proof: 'python -m pytest -o junit_family=xunit1 tests/governance/change_proof.py::test_accepts_reviewed_test_changes'
+    paths:
+      - tests/test_pytest_adapter.py
+```
