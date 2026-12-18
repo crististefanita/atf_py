@@ -38,7 +38,7 @@ testChanges:
     base: 705b6d0c9322634f382ee1c7cca346a6ec6d5622
     expires: 2027-01-08
     reason: Apply the approved Shop contract repair and run the existing native gate for its exact protected paths.
-    proof: 'uv run --locked python -m pytest -o junit_family=xunit1 tests/governance/change_proof.py::test_accepts_reviewed_test_changes'
+    proof: 'python -m pytest -o junit_family=xunit1 tests/governance/change_proof.py::test_accepts_reviewed_test_changes'
     paths:
       - tests/shop_acceptance.json
 ```
