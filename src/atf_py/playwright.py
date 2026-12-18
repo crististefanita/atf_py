@@ -1,5 +1,6 @@
 """Playwright Chromium provider with one context per invocation."""
 
+from collections.abc import Callable
 from contextlib import ExitStack
 from functools import partial
 
@@ -13,19 +14,21 @@ from .ui import OBSERVE_ELEMENT, Observation, measure_release
 class PlaywrightBrowser:
     def __init__(self, config: Configuration) -> None:
         self.release_phases: list[dict] = []
+        timeout = config.timeout * 1000
         with ExitStack() as stack:
             runtime = sync_playwright().start()
-            stack.callback(measure_release, self.release_phases, "playwright-stop", runtime.stop)
+            self._track_release(stack, "playwright-stop", runtime.stop)
             browser = runtime.chromium.launch(
                 channel="chromium" if config.browser_binary is None else None,
                 headless=config.headless,
                 executable_path=config.browser_binary,
+                timeout=timeout,
             )
-            stack.callback(measure_release, self.release_phases, "browser-close", browser.close)
+            self._track_release(stack, "browser-close", browser.close)
             context = browser.new_context(viewport={"width": config.width, "height": config.height})
-            stack.callback(measure_release, self.release_phases, "context-close", context.close)
+            self._track_release(stack, "context-close", context.close)
             self.page = context.new_page()
-            self.page.set_default_timeout(config.timeout * 1000)
+            self.page.set_default_timeout(timeout)
             self._browser = browser
             self._context = context
             self.description = f"Playwright Chromium {browser.version}"
@@ -35,6 +38,18 @@ class PlaywrightBrowser:
             self._event_failure: Exception | None = None
             self._closed = False
             self.resources = stack.pop_all()
+
+    def _track_release(self, stack: ExitStack, phase: str, operation: Callable[[], None]) -> None:
+        def release(_type, primary: BaseException | None, _traceback) -> None:
+            try:
+                measure_release(self.release_phases, phase, operation)
+            except BaseException as failure:
+                if primary is None:
+                    raise
+                if failure is not primary:
+                    primary.add_note(f"{phase}: {failure}")
+
+        stack.push(release)
 
     def _accept(self, traffic: Traffic, event: str, params: dict) -> None:
         if self._event_failure is not None:
@@ -133,7 +148,7 @@ class PlaywrightBrowser:
             except BaseException as failure:  # Release the remaining session after any failure.
                 if primary is None:
                     primary = failure
-                else:
+                elif primary is not failure:
                     primary.add_note(f"CDP session cleanup: {failure}")
         return primary
 
@@ -141,12 +156,7 @@ class PlaywrightBrowser:
         if self._closed:
             return
         self._closed = True
-        failure = self._close_sessions((self._page_cdp, self._browser_cdp))
-        try:
-            self.resources.close()
-        except BaseException as cleanup:
-            if failure is None:
-                raise
-            failure.add_note(f"Browser cleanup: {cleanup}")
-        if failure is not None:
-            raise failure
+        with self.resources:
+            failure = self._close_sessions((self._page_cdp, self._browser_cdp))
+            if failure is not None:
+                raise failure

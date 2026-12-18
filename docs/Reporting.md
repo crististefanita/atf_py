@@ -13,7 +13,9 @@ Java inspectează HTML-ul original după închidere. Python reconciliază verdic
 
 Când două capturi au octeți identici, Extent inserează prima la punctul de control inițial. Auditul păstrează fiecare captură, iar inspectorul verifică ordinea imaginilor inserate.
 
-Fișierul de măsurători separă închiderea Selenium WebDriver de curățarea profilului. Pentru Playwright, măsoară închiderea contextului, închiderea browserului și oprirea runtime-ului.
+Fișierul de măsurători separă închiderea Selenium WebDriver de curățarea profilului. Playwright eliberează contextul, browserul și runtime-ul în această ordine. Prima eroare stabilește verdictul, iar erorile ulterioare apar ca note cu faza lor. Limita UI configurată se aplică pornirii browserului și acțiunilor din pagină.
+
+Pentru un `browser-close` lent, reia [proba cu browser local](testing/README.md) cu `DEBUG=pw:browser`. Compară cererea de închidere, evenimentul de ieșire a procesului raportat de driver și sfârșitul curățării directoarelor temporare. Fișierul de măsurători arată apelul lent, iar urma arată unde a așteptat acel apel.
 
 Selenium închide sesiunea prin comanda W3C, confirmă oprirea driverului local și apoi curăță profilul temporar. Pytest păstrează eroarea de închidere și consemnează orice eroare suplimentară de curățare.
 
