@@ -11,6 +11,19 @@ Descarcă raportul Extent din [rezultatele Shop](#shop-pliers-flow-parity) și d
 - **Dovadă API.** În scenariile cu verificări API, găsești cererea din browser, răspunsul și comparațiile făcute pe baza lor.
 - **Verdict.** Caută clasa scenariului din Audit JSON între parantezele drepte din XML-ul pytest. Audit JSON păstrează și ordinea pașilor și comparațiilor.
 
+<a id="shop-configured-product"></a>
+
+## Shop cu produs configurabil
+
+Cele șase scenarii au trecut pe fiecare motor. Cumpărările au folosit două bucăți Mini Screwdriver din stoc. Fiecare motor a folosit un cont sintetic proaspăt și a trecut verificarea sursei.
+
+[Manifestul rulărilor](shop-configured-product/manifest.json)
+
+| Motor | Raport | Rezultat nativ | Audit și timpi |
+| --- | --- | --- | --- |
+| Playwright · 6/6 | [Extent](shop-configured-product/playwright/playwright-489372e7-3b2a-4f86-a535-08576f4ba834/extent-report.html) | [pytest XML](shop-configured-product/playwright/playwright-489372e7-3b2a-4f86-a535-08576f4ba834/pytest.xml) | [Audit JSON](shop-configured-product/playwright/playwright-489372e7-3b2a-4f86-a535-08576f4ba834/audit.json) · [Lifecycle](shop-configured-product/playwright/playwright-489372e7-3b2a-4f86-a535-08576f4ba834/lifecycle.json) |
+| Selenium · 6/6 | [Extent](shop-configured-product/selenium/selenium-6b70ab65-fe15-4ee2-b79c-f5c404aeb12c/extent-report.html) | [pytest XML](shop-configured-product/selenium/selenium-6b70ab65-fe15-4ee2-b79c-f5c404aeb12c/pytest.xml) | [Audit JSON](shop-configured-product/selenium/selenium-6b70ab65-fe15-4ee2-b79c-f5c404aeb12c/audit.json) · [Lifecycle](shop-configured-product/selenium/selenium-6b70ab65-fe15-4ee2-b79c-f5c404aeb12c/lifecycle.json) |
+
 <a id="shop-pliers-flow-parity"></a>
 
 ## Calificarea fluxului Shop
