@@ -113,3 +113,7 @@ Folosește `--current-source` când califici checkout-ul curent. Opțiunea cere 
 ## Pliers pe ambele motoare
 
 Aceeași instanță ToolShop, același produs și câte un cont proaspăt pe motor. Manifestul leagă cele 12 verdicte de fișierele originale și de sursa rulării. [Manifestul rulărilor](shop-shared-pliers/manifest.json)
+
+## Probă de componentă pentru închiderea Playwright
+
+Urmele driverului în Python și Java separă ieșirea procesului de curățarea directoarelor. [Comparație](playwright-close-component/measurement.json) · [Jurnalul Python](playwright-close-component/lifecycle.json) · [XML pytest](playwright-close-component/pytest.xml)

@@ -13,14 +13,6 @@ Java inspectează HTML-ul original după închidere. Python reconciliază verdic
 
 Când două capturi au octeți identici, Extent inserează prima la punctul de control inițial. Auditul păstrează fiecare captură, iar inspectorul verifică ordinea imaginilor inserate.
 
-Fișierul de măsurători separă închiderea Selenium WebDriver de curățarea profilului. Playwright eliberează contextul, browserul și runtime-ul în această ordine. Prima eroare stabilește verdictul, iar erorile ulterioare apar ca note cu faza lor. Limita UI configurată se aplică pornirii browserului și acțiunilor din pagină.
-
-Pentru un `browser-close` lent, reia [proba cu browser local](testing/README.md) cu `DEBUG=pw:browser`. Compară cererea de închidere, evenimentul de ieșire a procesului raportat de driver și sfârșitul curățării directoarelor temporare. Fișierul de măsurători arată apelul lent, iar urma arată unde a așteptat acel apel.
-
-Selenium închide sesiunea prin comanda W3C, confirmă oprirea driverului local și apoi curăță profilul temporar. Pytest păstrează eroarea de închidere și consemnează orice eroare suplimentară de curățare.
-
-Fiecare fază consemnează durata și rezultatul. Rulările arhivate păstrează durata totală a eliberării.
-
 ## Închiderea transportului
 
 | Situație | Comportamentul transportului |
@@ -33,9 +25,14 @@ Fiecare fază consemnează durata și rezultatul. Rulările arhivate păstrează
 
 Cu două directoare Shop, `reports --shop` admite sursa și rezultatul fiecărei rulări, apoi compară cazurile, checkpointurile și dovezile API în ordine. Identitățile generate sunt verificate în rularea care le-a produs.
 
+<details>
+<summary><strong>Compară rulările originale ale motoarelor</strong></summary>
+
 ```powershell
 uv run --locked python -m atf_py.governance reports --shop --current-source path/to/playwright path/to/selenium
 ```
+
+</details>
 
 Fișa versiunii 3 cere proprietatea `atf.report.runId` din XML la admiterea în catalog. Verificarea respinge XML-ul unei alte rulări chiar dacă selecția și verdictele coincid.
 
@@ -59,9 +56,17 @@ Pentru Toolshop izolat, setează `ATF_APP_BASE_URL`, `ATF_SHOP_API_URL` și `ATF
 
 Pentru a verifica sursa unei rulări arhivate, folosește commitul producător din manifest și reconstruiește artefactele de execuție declarate. Păstrează raportul sub identificatorul de rulare consemnat.
 
-`uv run --locked python -m atf_py.governance catalog <dosar>` verifică inventarul, amprentele SHA-256, sursa și eliberarea browserului. Apoi confruntă XML-ul pytest cu dovada nativă și cu Extent.
+`uv run --locked python -m atf_py.governance catalog <cohort>` verifică inventarul, amprentele SHA-256, sursa și eliberarea browserului. Apoi confruntă XML-ul pytest cu dovada nativă și cu Extent.
 
 Suita de guvernanță compară dovezile funcționale dintre motoare. O sesiune auditată poate reuși dacă fiecare test selectat a intrat în runner.
+
+Jurnalul cronometrează contextul, browserul și runtime-ul. Playwright păstrează prima eroare și consemnează erorile ulterioare pe faze. Limita UI se aplică pornirii și acțiunilor din pagină.
+
+Fiecare fază consemnează durata și rezultatul. Rulările arhivate păstrează durata totală a eliberării.
+
+Pentru un `browser-close` lent, reia [proba cu browser local](testing/README.md) cu `DEBUG=pw:browser`. Urmărește cererea de închidere, ieșirea procesului și curățarea directoarelor.
+
+Selenium măsoară separat comanda W3C quit și curățarea profilului. Verifică ieșirea driverului înainte de curățare. Pytest păstrează eșecul comenzii și consemnează erorile ulterioare.
 
 Pe Windows, Selenium reîncearcă în limita de curățare când profilul este blocat temporar. Celelalte erori de permisiune sunt raportate imediat.
 

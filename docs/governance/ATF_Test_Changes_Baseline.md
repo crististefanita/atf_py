@@ -309,6 +309,16 @@ testChanges:
 
 ```yaml
 testChanges:
+  - id: SELENIUM-RELEASE-OUTCOME-EN
+    status: VERIFIED
+    evidenceSha256: c8c893c02413e0e694b88a0b10b75d3897f7bf484f942d028bb9a05d807caa0b
+    base: 27955bc41aa29fe4d76780f252015c630ad5922b
+    expires: 2027-01-03
+    reason: Preserve the W3C quit failure while releasing the owned driver and retrying profile sharing errors.
+    proof: 'python -m pytest -o junit_family=xunit1 tests/governance/change_proof.py::test_accepts_reviewed_test_changes'
+    paths:
+      - tests/test_contracts.py
+      - tests/test_pytest_adapter.py
   - id: SELENIUM-RELEASE-OUTCOME-RO
     status: VERIFIED
     evidenceSha256: 43035cb7d5f75f3c593b9f80c59ea157446fa89a510c60bb1a57eaf305bf525b
@@ -325,6 +335,15 @@ testChanges:
 
 ```yaml
 testChanges:
+  - id: REPORT-ARTIFACT-PATH-EN
+    status: VERIFIED
+    evidenceSha256: 5f76ca7403422e25bcd21086ee55e19bd843c11a133072eb7581f275bc7e96d7
+    base: 8eee5363608adec74acde469ca395ad310a1802e
+    expires: 2027-01-03
+    reason: Move the actual report output below the project artifacts root and verify the configured path.
+    proof: 'python -m pytest -o junit_family=xunit1 tests/governance/change_proof.py::test_accepts_reviewed_test_changes'
+    paths:
+      - tests/test_contracts.py
   - id: REPORT-ARTIFACT-PATH-RO
     status: VERIFIED
     evidenceSha256: 812275e47bc6d2e6d0a2e13dbe75fac4b87718ea2b7f493457138cd21fc581e6
@@ -340,6 +359,15 @@ testChanges:
 
 ```yaml
 testChanges:
+  - id: PY-SHOP-PARITY-EN
+    status: VERIFIED
+    evidenceSha256: 17cddba91f177b241396873bc654fc35f7721925dabf8b4cf084ab1d7c1acd40
+    base: 705b6d0c9322634f382ee1c7cca346a6ec6d5622
+    expires: 2027-01-08
+    reason: Apply the approved Shop contract repair and run the existing native gate for its exact protected paths.
+    proof: 'python -m pytest -o junit_family=xunit1 tests/governance/change_proof.py::test_accepts_reviewed_test_changes'
+    paths:
+      - tests/shop_acceptance.json
   - id: PY-SHOP-PARITY-RO
     status: VERIFIED
     evidenceSha256: 8188afb572ad6edc429253416697344a6e040261fbbd29183578934f5b4f0cd1
@@ -355,6 +383,17 @@ testChanges:
 
 ```yaml
 testChanges:
+  - id: PY-SHOP-COMPONENTS-EN
+    status: VERIFIED
+    evidenceSha256: 2415b4689e254b2bfd788c29a85a502ed48a55affb9a9b49104067589bc65b3f
+    base: 169ae1f64afe6b2e0d5218306d4cb727ac0fbcf1
+    expires: 2027-01-08
+    reason: Apply the requested Shop change and verify its exact protected paths with the native selection.
+    proof: 'python -m pytest -o junit_family=xunit1 tests/governance/change_proof.py::test_accepts_reviewed_test_changes'
+    paths:
+      - tests/governance/test_shop_report_parity.py
+      - tests/test_product_name.py
+      - tests/test_pytest_adapter.py
   - id: PY-SHOP-COMPONENTS-RO
     status: VERIFIED
     evidenceSha256: d094ab91940cbb8246ea6a3125a6a6a2e0f1188d3a1f1890369411d076caa98d
@@ -372,6 +411,15 @@ testChanges:
 
 ```yaml
 testChanges:
+  - id: PY-PLAYWRIGHT-RELEASE-EN
+    status: VERIFIED
+    evidenceSha256: 2bee2bcb41ab9bf8604898ac0bbe72885340446b09505e64701d73ac1e076dd3
+    base: 85b2c69c5367270c3e4d62cc36e9e3b1fbbbd78d
+    expires: 2027-01-08
+    reason: Verify Playwright release order and first-failure preservation at component level.
+    proof: 'python -m pytest -o junit_family=xunit1 tests/governance/change_proof.py::test_accepts_reviewed_test_changes'
+    paths:
+      - tests/test_pytest_adapter.py
   - id: PY-PLAYWRIGHT-RELEASE-RO
     status: VERIFIED
     evidenceSha256: 5e0ffbd69305a9f14b1d8d3dfff2b8414c18d8917208ac613d654eaead3078d5
