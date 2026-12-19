@@ -3,12 +3,43 @@
 from collections.abc import Callable
 from contextlib import ExitStack
 from functools import partial
+import logging
 
-from playwright.sync_api import CDPSession, Error, sync_playwright
+from playwright.sync_api import Browser, CDPSession, Error, Playwright, TimeoutError, sync_playwright
 
 from .api import Exchange, Traffic
 from .core import Configuration
 from .ui import OBSERVE_ELEMENT, Observation, measure_release
+
+_log = logging.getLogger(__name__)
+
+
+def _launch_chromium(config: Configuration, timeout: int) -> tuple[Playwright, Browser]:
+    first_timeout = None
+    for attempt in range(2):
+        runtime = sync_playwright().start()
+        try:
+            return runtime, runtime.chromium.launch(
+                channel="chromium" if config.browser_binary is None else None,
+                headless=config.headless,
+                executable_path=config.browser_binary,
+                timeout=timeout,
+            )
+        except BaseException as failure:
+            try:
+                runtime.stop()
+            except BaseException as cleanup:
+                if cleanup is failure:
+                    raise
+                failure.add_note(f"playwright-stop: {cleanup}")
+                raise failure from cleanup
+            if attempt:
+                raise failure from first_timeout
+            if not isinstance(failure, TimeoutError):
+                raise
+            first_timeout = failure
+            _log.warning("Chromium launch timed out. Retrying once with a fresh Playwright driver.")
+    raise AssertionError("Unreachable Chromium launch state")
 
 
 class PlaywrightBrowser:
@@ -16,14 +47,8 @@ class PlaywrightBrowser:
         self.release_phases: list[dict] = []
         timeout = config.timeout * 1000
         with ExitStack() as stack:
-            runtime = sync_playwright().start()
+            runtime, browser = _launch_chromium(config, timeout)
             self._track_release(stack, "playwright-stop", runtime.stop)
-            browser = runtime.chromium.launch(
-                channel="chromium" if config.browser_binary is None else None,
-                headless=config.headless,
-                executable_path=config.browser_binary,
-                timeout=timeout,
-            )
             self._track_release(stack, "browser-close", browser.close)
             context = browser.new_context(viewport={"width": config.width, "height": config.height})
             self._track_release(stack, "context-close", context.close)

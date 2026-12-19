@@ -22,7 +22,7 @@ def complete_checkout(
 ) -> None:
     cart = _cart(evidence, settings.product, product, api)
     _identity(evidence, settings, authenticated)
-    _billing(evidence, settings, authenticated)
+    _billing(evidence, settings)
     _payment(evidence, settings.payment, api)
     _order(evidence, product, cart, api)
 
@@ -71,6 +71,12 @@ def _cart(evidence: ShopEvidence, name: str, product: PreparedProduct, api: bool
 
 def _identity(evidence: ShopEvidence, settings: ShopSettings, authenticated: bool) -> None:
     if authenticated:
+        # The address form is already mounted. Let it hydrate before step entry can start a second load.
+        evidence.ui.wait(
+            "Saved billing address is populated",
+            lambda: evidence.observe("POSTAL_CODE"),
+            lambda field: bool(field.value.strip()),
+        )
         evidence.ready("AUTHENTICATED_PROCEED")
         controls = ("AUTHENTICATED_PROCEED",)
         evidence.checkpoint("Authenticated checkout is ready", evidence.controls(controls, controls))
@@ -103,15 +109,9 @@ def _identity(evidence: ShopEvidence, settings: ShopSettings, authenticated: boo
     evidence.click("GUEST_PROCEED", "Proceed as the configured guest")
 
 
-def _billing(evidence: ShopEvidence, settings: ShopSettings, authenticated: bool) -> None:
+def _billing(evidence: ShopEvidence, settings: ShopSettings) -> None:
     a = settings.billing
     evidence.ready("COUNTRY")
-    if authenticated:
-        evidence.ui.wait(
-            "Saved billing address is populated",
-            lambda: evidence.observe("POSTAL_CODE"),
-            lambda field: field.visible and bool(field.value.strip()),
-        )
     marker = evidence.marker()
     evidence.ui.select("Select billing country", BY["COUNTRY"], a["country"])
     evidence.fill("POSTAL_CODE", a["postalCode"])
