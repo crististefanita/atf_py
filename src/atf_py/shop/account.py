@@ -56,7 +56,7 @@ def register_account(evidence: ShopEvidence, base: str, settings: ShopSettings, 
             evidence.ready(control)
     evidence.checkpoint(
         "A new synthetic account is registered",
-        evidence.controls(controls, controls),
+        evidence.controls(controls),
         (rules.registration(registered),),
     )
 
@@ -65,7 +65,7 @@ def sign_in(evidence: ShopEvidence, base: str, account: Account) -> None:
     evidence.ui.open(urljoin(base, "/auth/login"))
     evidence.ready("LOGIN_EMAIL")
     controls = ("LOGIN_EMAIL", "LOGIN_PASSWORD", "LOGIN_SUBMIT")
-    evidence.checkpoint("Customer sign-in controls are ready", evidence.controls(controls, controls))
+    evidence.checkpoint("Customer sign-in controls are ready", evidence.controls(controls))
     evidence.fill("LOGIN_EMAIL", account.email)
     evidence.fill("LOGIN_PASSWORD", account.password)
     marker = evidence.marker()

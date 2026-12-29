@@ -4,7 +4,7 @@
 
 The [test strategy](ATF_TestingStrategy.md) owns test levels and evidence. This page maps them to the existing selections.
 
-Use the [testing guide](ATF_TestingGuide.md) to choose a level and an executable selection.
+[Choose the test level](ATF_TestingStrategy.md#choose-test-level) · [Native selections](ATF_TestingStrategy.md#native-selections)
 
 | Selection | What it checks | Dependencies |
 |---|---|---|

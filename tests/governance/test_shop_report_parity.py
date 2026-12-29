@@ -107,6 +107,38 @@ def test_pair_refuses_changed_expectation_after_individual_admission(monkeypatch
 
 
 @pytest.mark.parametrize(
+    "name", ["Rendered · navigation", "Catalog home structure · Rendered · navigation"]
+)
+def test_rendered_evidence_accepts_different_positive_browser_measurements(name):
+    playwright = {
+        "name": name,
+        "expected": "count >= 1 and area > 0",
+        "actual": "count=1; area=1440x81",
+    }
+    selenium = {**playwright, "actual": "count=1; area=1425x81"}
+
+    assert shop_parity._comparison_values(playwright) == shop_parity._comparison_values(
+        selenium
+    )
+    assert playwright["actual"] == "count=1; area=1440x81"
+    assert selenium["actual"] == "count=1; area=1425x81"
+
+
+@pytest.mark.parametrize(
+    "actual", ["count=0; area=1440x81", "count=1; area=0x81", "count=1; area=1440x0"]
+)
+def test_rendered_evidence_refuses_a_nonpositive_measurement(actual):
+    row = {
+        "name": "Rendered · navigation",
+        "expected": "count >= 1 and area > 0",
+        "actual": actual,
+    }
+
+    with pytest.raises(ValueError, match="expected a positive measured area"):
+        shop_parity._comparison_values(row)
+
+
+@pytest.mark.parametrize(
     ("version", "markers", "accepted"),
     [
         (2, [], True),

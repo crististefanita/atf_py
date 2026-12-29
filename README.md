@@ -85,4 +85,4 @@ uv run --locked pytest
 
 Use the testing strategy to choose a selection. The evidence catalog links to the original results for both engines.
 
-[Documentation map](docs/README.md) · [Testing strategy](docs/testing/README.md) · [Evidence catalog](artifacts/reports/README.md)
+[Documentation map](docs/README.md) · [Testing strategy](docs/testing/ATF_TestingStrategy.md) · [Evidence catalog](artifacts/reports/README.md)

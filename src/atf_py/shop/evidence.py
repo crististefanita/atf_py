@@ -2,6 +2,7 @@
 
 from collections.abc import Callable, Sequence
 from dataclasses import replace
+from math import floor
 
 from ..api import Exchange
 from ..core import Comparison
@@ -12,6 +13,16 @@ from .controls import CONTROLS as BY
 
 def control_name(control: str) -> str:
     return control.lower().replace("_", " ")
+
+
+def rendered(control: str, state: Observation) -> Comparison:
+    width, height = state.width, state.height
+    return rules.match(
+        f"Rendered · {control_name(control)}",
+        "count >= 1 and area > 0",
+        f"count={state.count}; area={floor(width + 0.5)}x{floor(height + 0.5)}",
+        state.visible and state.count > 0 and width > 0 and height > 0,
+    )
 
 
 class ShopEvidence:
@@ -32,29 +43,21 @@ class ShopEvidence:
         )
 
     def controls(self, names: Sequence[str], interactive: Sequence[str] = ()) -> list[Comparison]:
-        rendered: list[Comparison] = []
+        boxes: list[Comparison] = []
         usable: list[Comparison] = []
         for control in names:
             state = self.observe(control)
-            name = control_name(control)
-            rendered.append(
-                rules.match(
-                    f"Rendered · {name}",
-                    "at least one visible element",
-                    f"count={state.count}, visible={state.visible}",
-                    state.count > 0 and state.visible,
-                )
-            )
+            boxes.append(rendered(control, state))
             if control in interactive:
                 usable.append(
                     rules.match(
-                        f"Interactive · {name}",
+                        f"Interactive · {control_name(control)}",
                         "visible and enabled",
-                        f"visible={state.visible}, enabled={state.enabled}",
+                        f"visible={str(state.visible).lower()}; enabled={str(state.enabled).lower()}",
                         state.visible and state.enabled,
                     )
                 )
-        return rendered + usable
+        return boxes + usable
 
     def checkpoint(
         self,

@@ -34,36 +34,31 @@ def _observe_product_name(evidence: ShopEvidence) -> str:
 
 def inspect_first_product(evidence: ShopEvidence, base: str) -> None:
     evidence.ui.open(base)
-    card = evidence.ready("CARDS")
     name = evidence.ready("CARD_NAMES").text
+    name_check = "Catalog product has a name"
+    evidence.checkpoint(name_check, [rules.match(name_check, "nonblank text", name, bool(name.strip()))])
+
+    card = evidence.ready("CARDS")
+    expected_route = urlsplit(urljoin(evidence.ui.browser.current_url(), card.href)).path
     evidence.click("CARDS", "Open the selected product")
+    route = evidence.ui.wait(
+        "Product page opens",
+        lambda: urlsplit(evidence.ui.browser.current_url()).path,
+        lambda path: path.startswith("/product/"),
+    )
+    evidence.checkpoint("Product detail preserves catalog route", [compare("Selected product route", expected_route, route)])
+
     detail = evidence.ui.wait(
-        "Product detail appears", lambda: _observe_product_name(evidence), bool
+        "Product detail name appears", lambda: _observe_product_name(evidence), lambda value: bool(value.strip())
     )
+    name_preserved = "Selected product name is preserved"
+    evidence.checkpoint(name_preserved, [compare(name_preserved, name, detail)])
+
     purchase = evidence.observe("ADD_TO_CART")
-    expected_route = urlsplit(urljoin(base, card.href)).path
-    route = urlsplit(evidence.ui.browser.current_url()).path
-    evidence.checkpoint(
-        "Product detail preserves catalog identity",
-        [
-            rules.match(
-                "Catalog product identity", "non-empty", name, bool(name.strip())
-            ),
-            compare("Product name on detail page", name, detail),
-            rules.match(
-                "Selected product route",
-                expected_route,
-                route,
-                route.startswith("/product/") and route == expected_route,
-            ),
-            rules.match(
-                "Product detail offers its purchase action",
-                "Add to cart",
-                purchase.text,
-                purchase.visible and purchase.text == "Add to cart",
-            ),
-        ],
-    )
+    purchase_action = "Product detail offers its purchase action"
+    evidence.checkpoint(purchase_action, [rules.match(
+        purchase_action, "Add to cart", purchase.text, purchase.visible and purchase.text == "Add to cart"
+    )])
 
 
 def prepare_product(
@@ -100,7 +95,7 @@ def prepare_product(
         "Catalog filters",
         [
             *evidence.controls(filters),
-            rules.match("Price range controls", "at least two", ranges, ranges >= 2),
+            rules.match("Price range controls", ">= 2", ranges, ranges >= 2),
             compare("Sort display", "block", evidence.observe("SORT").display),
             compare(
                 "Search visibility", "visible", evidence.observe("SEARCH").visibility
