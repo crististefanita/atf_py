@@ -123,3 +123,9 @@ The Python and Java driver traces separate the process-exit event from directory
 ## Pliers and browser shutdown
 
 [Run manifest](shop-pliers-driver-trace/manifest.json) · [Playwright driver traces](shop-pliers-driver-trace-playwright-close/measurement.json)
+
+<a id="shop-checkpoint-parity"></a>
+
+## Shop checkpoint parity
+
+Both engines pass the six Shop cases against the same checkpoint and API contract. [Native receipts](shop-checkpoint-parity/manifest.json)
