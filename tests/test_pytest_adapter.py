@@ -1,11 +1,12 @@
 from types import SimpleNamespace
 
 import pytest
+from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 from selenium.webdriver.remote.webdriver import WebDriver as RemoteWebDriver
 
 from atf_py.core import Configuration
 from atf_py.governance import PYTEST_RUN_ID, _validate_release_phases
-from atf_py.playwright import PlaywrightBrowser
+from atf_py.playwright import PlaywrightBrowser, _launch_chromium
 from atf_py.pytest_adapter import (
     _RUN,
     _SOURCE,
@@ -216,6 +217,29 @@ def test_playwright_applies_the_launch_budget_and_preserves_a_failed_launch(monk
     assert launch_options[0]["timeout"] == 7000
     assert result.value is primary
     assert primary.__notes__ == ["playwright-stop: Driver stop failed"]
+
+
+def test_playwright_replaces_the_driver_after_a_chromium_launch_timeout(monkeypatch):
+    observed = []
+    browser = object()
+
+    def launch_first(**options):
+        observed.append(("first", options["timeout"]))
+        raise PlaywrightTimeoutError("Chromium startup timed out")
+
+    def launch_second(**options):
+        observed.append(("second", options["timeout"]))
+        return browser
+
+    first = SimpleNamespace(
+        chromium=SimpleNamespace(launch=launch_first), stop=lambda: observed.append("stopped")
+    )
+    second = SimpleNamespace(chromium=SimpleNamespace(launch=launch_second))
+    runtimes = iter((first, second))
+    monkeypatch.setattr("atf_py.playwright.sync_playwright", lambda: SimpleNamespace(start=lambda: next(runtimes)))
+
+    assert _launch_chromium(Configuration.load(), 7000) == (second, browser)
+    assert observed == [("first", 7000), "stopped", ("second", 7000)]
 
 
 @pytest.mark.parametrize("owned", [False, True])

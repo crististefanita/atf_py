@@ -85,4 +85,4 @@ uv run --locked pytest
 
 Alege o selecție din strategia de testare. Catalogul dovezilor trimite la rezultatele originale pentru ambele motoare.
 
-[Harta documentației](docs/README.md) · [Strategia de testare](docs/testing/README.md) · [Catalogul dovezilor](artifacts/reports/README.md)
+[Harta documentației](docs/README.md) · [Strategia de testare](docs/testing/ATF_TestingStrategy.md) · [Catalogul dovezilor](artifacts/reports/README.md)

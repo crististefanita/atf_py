@@ -8,6 +8,9 @@ from urllib.parse import urlsplit
 from . import match_run
 
 _ULID = re.compile(r"[0-7][0-9A-HJKMNP-TV-Z]{25}", re.IGNORECASE)
+_RENDERED_LABEL = re.compile(r"(?:^| · )Rendered · [^·]+$")
+_RENDERED_BOX = re.compile(r"count=[1-9][0-9]*; area=[1-9][0-9]*x[1-9][0-9]*")
+_RENDERED_EXPECTATION = "count >= 1 and area > 0"
 _CONFIRMATION = "Order confirmation"
 _ORDER_ID = "API order id"
 _INVOICE_ID = "API invoice number"
@@ -24,6 +27,17 @@ def _require(condition, explanation: str) -> None:
 
 def _comparison_name(label: str) -> str:
     return label.rsplit(" · ", 1)[-1]
+
+
+def _comparison_values(row):
+    expected, actual = row["expected"], row["actual"]
+    if expected != _RENDERED_EXPECTATION or not _RENDERED_LABEL.search(row["name"]):
+        return expected, actual
+    _require(
+        isinstance(actual, str) and _RENDERED_BOX.fullmatch(actual),
+        f"{row['name']}: expected a positive measured area",
+    )
+    return expected, "<positive area>"
 
 
 def _project_case(case: dict, policy: str):
@@ -100,7 +114,7 @@ def _project_case(case: dict, policy: str):
             (
                 row["name"],
                 *replacements.get(
-                    _comparison_name(row["name"]), (row["expected"], row["actual"])
+                    _comparison_name(row["name"]), _comparison_values(row)
                 ),
                 row["passed"],
             )

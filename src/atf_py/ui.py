@@ -12,6 +12,7 @@ OBSERVE_ELEMENT = """element => {
     const style = getComputedStyle(element);
     const box = element.getBoundingClientRect();
     return {visible: box.width > 0 && box.height > 0 && style.visibility === 'visible',
+        width: box.width, height: box.height,
         enabled: !element.matches(':disabled') && element.getAttribute('aria-disabled') !== 'true',
         text: (element.innerText ?? element.textContent ?? '').trim(), value: element.value ?? '',
         href: element.href ?? '', display: style.display, visibility: style.visibility,
@@ -31,6 +32,8 @@ class Observation:
     visibility: str = ""
     read_only: bool = False
     selected_text: str = ""
+    width: float = 0
+    height: float = 0
 
 
 def measure_release(phases: list[dict], phase: str, operation: Callable[[], None]) -> None:

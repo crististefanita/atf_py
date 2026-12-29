@@ -225,12 +225,22 @@ def test_shop_acceptance_matches_the_java_fixture():
         assert all(row.passed for row in result.comparisons) is order["accepted"], order
 
 
-def test_catalog_requires_the_selected_product_purchase_action():
+def test_catalog_requires_the_selected_product_route_and_purchase_action():
     root = project_root()
     fixture = json.loads((root / "tests/shop_acceptance.json").read_text(encoding="utf-8"))
     base = "https://shop.example.test"
     selected = f"{base}/product/product-a"
-    for case in fixture["catalog"]:
+    action_check = "Product detail offers its purchase action"
+    route_check = "Selected product route"
+    cases = [(case, selected, action_check) for case in fixture["catalog"]]
+    cases.append(
+        (
+            {"action": "Add to cart", "visible": True, "accepted": False},
+            f"{base}/product/product-b",
+            route_check,
+        )
+    )
+    for case, current_url, rejected_check in cases:
         observations = {
             CONTROLS["CARDS"]: Observation(visible=True, href=selected),
             CONTROLS["CARD_NAMES"]: Observation(visible=True, text="Pliers"),
@@ -242,7 +252,7 @@ def test_catalog_requires_the_selected_product_purchase_action():
             navigate=lambda _: None,
             click=lambda _: None,
             observe=observations.__getitem__,
-            current_url=lambda: selected,
+            current_url=lambda: current_url,
             screenshot=lambda: b"checkpoint",
         )
         ui = Ui(browser, recorded.append, 1)
@@ -250,10 +260,17 @@ def test_catalog_requires_the_selected_product_purchase_action():
         journey.prepare(ui)
         if case["accepted"]:
             journey.run(ui)
+            assert [event.title for event in recorded if event.comparisons] == [
+                "Catalog product has a name",
+                "Product detail preserves catalog route",
+                "Selected product name is preserved",
+                "Product detail offers its purchase action",
+            ]
         else:
-            with pytest.raises(AssertionError, match="Product detail offers its purchase action"):
+            with pytest.raises(AssertionError, match=rejected_check):
                 journey.run(ui)
-        assert recorded[-1].comparisons[-1].passed is case["accepted"]
+        failures = [row.name for row in recorded[-1].comparisons if not row.passed]
+        assert failures == ([] if case["accepted"] else [rejected_check])
 
 
 @pytest.mark.parametrize(

@@ -4,7 +4,7 @@
 
 [Strategia de testare](ATF_TestingStrategy.md) stabilește nivelurile și dovezile. Această pagină le leagă de selecțiile existente.
 
-Folosește [ghidul de testare](ATF_TestingGuide.md) pentru a alege nivelul și selecția executabilă.
+[Alegerea nivelului](ATF_TestingStrategy.md#choose-test-level) · [Selecții native](ATF_TestingStrategy.md#native-selections)
 
 | Selecție | Ce verifică | Dependențe |
 |---|---|---|
